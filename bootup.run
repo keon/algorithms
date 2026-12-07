@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+
+# Run the existing finite sorting test suite without pytest.
+PYTHONPATH=. exec python3 tests/test_sorting.py -v
