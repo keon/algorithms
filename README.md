@@ -114,6 +114,10 @@ print(knuth_morris_pratt("abxabcabcaby", "abcaby"))
 # 6   (starting index of match)
 ```
 
+Run the red-black tree example now, within your browser:
+
+[![Run now on env.now](https://env.now/badges/run-now.svg)](https://env.now/bash+python/gh/keon/algorithms?entrypoint=algorithms/data_structures/red_black_tree.py)
+
 ### Run Tests
 
 ```bash
