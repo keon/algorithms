@@ -122,7 +122,7 @@ python -m pytest tests/
 
 Run it now, within your browser:
 
-https://env.now/bash+python/gh/keon/algorithms?entrypoint=bootup.run
+[![Run now on env.now](https://env.now/badges/run-now.svg)](https://env.now/bash+python/gh/keon/algorithms?entrypoint=bootup.run)
 
 ## Project Structure
 
