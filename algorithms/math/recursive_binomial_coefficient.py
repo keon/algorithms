@@ -2,7 +2,9 @@
 Recursive Binomial Coefficient
 
 Calculate the binomial coefficient C(n, k) using a recursive formula with
-the identity C(n, k) = (n/k) * C(n-1, k-1).
+the identity C(n, k) = (n/k) * C(n-1, k-1). The product n * C(n-1, k-1) is
+always divisible by k, so the result is computed with exact integer
+arithmetic.
 
 Reference: https://en.wikipedia.org/wiki/Binomial_coefficient
 
@@ -37,6 +39,6 @@ def recursive_binomial_coefficient(n: int, k: int) -> int:
         raise ValueError("Invalid Inputs, ensure that n >= k")
     if k == 0 or n == k:
         return 1
-    if k > n / 2:
+    if 2 * k > n:
         return recursive_binomial_coefficient(n, n - k)
-    return int((n / k) * recursive_binomial_coefficient(n - 1, k - 1))
+    return n * recursive_binomial_coefficient(n - 1, k - 1) // k
