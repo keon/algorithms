@@ -54,5 +54,9 @@ def is_strobogrammatic2(num: str) -> bool:
         True
         >>> is_strobogrammatic2("14")
         False
+        >>> is_strobogrammatic2("2")
+        False
     """
+    if any(digit not in "01689" for digit in num):
+        return False
     return num == num[::-1].replace("6", "#").replace("9", "6").replace("#", "9")
