@@ -397,7 +397,7 @@ All core data structures live in [`algorithms/data_structures/`](algorithms/data
 - [primes_sieve_of_eratosthenes](algorithms/math/primes_sieve_of_eratosthenes.py) &mdash; generate primes up to n using the Sieve of Eratosthenes
 - [pythagoras](algorithms/math/pythagoras.py) &mdash; Pythagorean theorem calculations
 - [rabin_miller](algorithms/math/rabin_miller.py) &mdash; Miller-Rabin probabilistic primality test
-- [recursive_binomial_coefficient](algorithms/math/recursive_binomial_coefficient.py) &mdash; binomial coefficient via Pascal's triangle recursion
+- [recursive_binomial_coefficient](algorithms/math/recursive_binomial_coefficient.py) &mdash; binomial coefficient via the recursion C(n, k) = (n/k) * C(n-1, k-1)
 - [rsa](algorithms/math/rsa.py) &mdash; RSA public-key encryption and decryption
 - [sqrt_precision_factor](algorithms/math/sqrt_precision_factor.py) &mdash; square root to arbitrary precision (Newton's method)
 - [summing_digits](algorithms/math/summing_digits.py) &mdash; recursively sum the digits of a number

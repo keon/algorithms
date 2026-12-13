@@ -1,3 +1,4 @@
+import math
 import unittest
 
 import pytest
@@ -44,6 +45,7 @@ from algorithms.math import (
     power_recur,
     prime_check,
     pythagoras,
+    recursive_binomial_coefficient,
     strobogrammatic_in_range,
     trailing_zero,
 )
@@ -376,6 +378,29 @@ class TestCombination(unittest.TestCase):
     def test_combination_memo(self):
         self.assertEqual(10272278170, combination_memo(50, 10))
         self.assertEqual(847660528, combination_memo(40, 10))
+
+
+class TestRecursiveBinomialCoefficient(unittest.TestCase):
+    def test_small_values(self):
+        self.assertEqual(1, recursive_binomial_coefficient(5, 0))
+        self.assertEqual(1, recursive_binomial_coefficient(5, 5))
+        self.assertEqual(28, recursive_binomial_coefficient(8, 2))
+
+    def test_no_float_precision_loss(self):
+        self.assertEqual(3432, recursive_binomial_coefficient(14, 7))
+        self.assertEqual(126410606437752, recursive_binomial_coefficient(50, 25))
+
+    def test_matches_math_comb(self):
+        for n in range(40):
+            for k in range(n + 1):
+                with self.subTest(n=n, k=k):
+                    self.assertEqual(
+                        math.comb(n, k), recursive_binomial_coefficient(n, k)
+                    )
+
+    def test_k_greater_than_n_raises(self):
+        with pytest.raises(ValueError):
+            recursive_binomial_coefficient(3, 4)
 
 
 class TestFactorial(unittest.TestCase):
