@@ -228,6 +228,22 @@ class TestIsStrobogrammatic(unittest.TestCase):
         self.assertTrue(is_strobogrammatic2("69"))
         self.assertFalse(is_strobogrammatic2("14"))
 
+    def test_non_rotatable_digits(self):
+        for num in ("2", "5", "2332", "7447"):
+            with self.subTest(num=num):
+                self.assertFalse(is_strobogrammatic(num))
+                self.assertFalse(is_strobogrammatic2(num))
+
+    def test_matches_brute_force(self):
+        rotated = {"0": "0", "1": "1", "6": "9", "8": "8", "9": "6"}
+        for n in range(100000):
+            num = str(n)
+            expected = all(d in rotated for d in num) and num == "".join(
+                rotated[d] for d in reversed(num)
+            )
+            self.assertEqual(expected, is_strobogrammatic(num), num)
+            self.assertEqual(expected, is_strobogrammatic2(num), num)
+
 
 class TestModularInverse(unittest.TestCase):
     """[summary]
