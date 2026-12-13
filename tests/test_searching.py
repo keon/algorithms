@@ -114,6 +114,22 @@ class TestSuite(unittest.TestCase):
         array = [10, 20, -1, 0, 1, 2, 3, 4, 5]
         self.assertEqual(-1, find_min_rotate_recur(array, 0, 8))
 
+    def test_find_min_rotate_recur_last_element(self):
+        self.assertEqual(1, find_min_rotate_recur([2, 1], 0, 1))
+        self.assertEqual(1, find_min_rotate_recur([5, 1, 2, 3, 4], 0, 4))
+        self.assertEqual(7, find_min_rotate_recur([7], 0, 0))
+
+    def test_find_min_rotate_all_rotations(self):
+        for base in ([1], [1, 2], [1, 2, 3], [-5, 0, 3, 8, 13], list(range(10))):
+            for shift in range(len(base)):
+                array = base[shift:] + base[:shift]
+                with self.subTest(array=array):
+                    self.assertEqual(min(array), find_min_rotate(array))
+                    self.assertEqual(
+                        min(array),
+                        find_min_rotate_recur(array, 0, len(array) - 1),
+                    )
+
     def test_search_rotate(self):
         array = [15, 16, 19, 20, 25, 1, 3, 4, 5, 7, 10, 14]
         self.assertEqual(8, search_rotate(array, 5))
