@@ -13,14 +13,15 @@ Complexity:
 
 from __future__ import annotations
 
+from typing import TypeVar
 
-class Node:
-    def __init__(self, x: object) -> None:
-        self.val = x
-        self.next: Node | None = None
+from algorithms.common.list_node import ListNode
+from algorithms.common.list_node import Node as Node
+
+T = TypeVar("T")
 
 
-def first_cyclic_node(head: Node | None) -> Node | None:
+def first_cyclic_node(head: ListNode[T] | None) -> ListNode[T] | None:
     """Find the first node of a cycle in the linked list.
 
     Args:

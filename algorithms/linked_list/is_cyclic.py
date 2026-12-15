@@ -13,14 +13,15 @@ Complexity:
 
 from __future__ import annotations
 
+from typing import TypeVar
 
-class Node:
-    def __init__(self, x: object) -> None:
-        self.val = x
-        self.next: Node | None = None
+from algorithms.common.list_node import ListNode
+from algorithms.common.list_node import Node as Node
+
+T = TypeVar("T")
 
 
-def is_cyclic(head: Node | None) -> bool:
+def is_cyclic(head: ListNode[T] | None) -> bool:
     """Determine whether a linked list contains a cycle.
 
     Args:
@@ -40,7 +41,7 @@ def is_cyclic(head: Node | None) -> bool:
     if not head:
         return False
     runner = head
-    walker: Node | None = head
+    walker: ListNode[T] | None = head
     while runner.next and runner.next.next and walker:
         runner = runner.next.next
         walker = walker.next

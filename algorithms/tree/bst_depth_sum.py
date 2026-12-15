@@ -18,15 +18,16 @@ For example:
 
 import unittest
 
+from algorithms.common import TreeNode
 from algorithms.data_structures.bst import BST
 
 
-def depth_sum(root, n):
+def depth_sum(root: TreeNode | None, n: int) -> int:
     """Weight the root at depth one. The legacy n argument is unused."""
     return recur_depth_sum(root, 1)
 
 
-def recur_depth_sum(root, n):
+def recur_depth_sum(root: TreeNode | None, n: int) -> int:
     if root is None:
         return 0
     elif root.left is None and root.right is None:

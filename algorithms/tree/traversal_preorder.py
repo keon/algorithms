@@ -2,17 +2,10 @@
 Time complexity : O(n)
 """
 
-
-class Node:
-    """This is a class of Node"""
-
-    def __init__(self, val, left=None, right=None):
-        self.val = val
-        self.left = left
-        self.right = right
+from algorithms.common.tree_node import TreeNode as Node
 
 
-def preorder(root):
+def preorder(root: Node | None) -> list[int]:
     """Function to Preorder"""
     res: list[int] = []
     if not root:
@@ -29,7 +22,7 @@ def preorder(root):
     return res
 
 
-def preorder_rec(root, res=None):
+def preorder_rec(root: Node | None, res: list[int] | None = None) -> list[int]:
     """Recursive Implementation"""
     if root is None:
         return []

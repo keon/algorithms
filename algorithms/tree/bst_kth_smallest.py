@@ -1,8 +1,4 @@
-class Node:
-    def __init__(self, val, left=None, right=None):
-        self.val = val
-        self.left = left
-        self.right = right
+from algorithms.common.tree_node import TreeNode as Node
 
 
 def kth_smallest(root, k):

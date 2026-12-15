@@ -13,14 +13,17 @@ Complexity:
 
 from __future__ import annotations
 
+from typing import TypeVar
 
-class Node:
-    def __init__(self, val: object = None) -> None:
-        self.val = val
-        self.next: Node | None = None
+from algorithms.common.list_node import ListNode
+from algorithms.common.list_node import OptionalNode as Node
+
+__all__ = ["Node", "intersection"]
+
+T = TypeVar("T")
 
 
-def intersection(h1: Node | None, h2: Node | None) -> Node | None:
+def intersection(h1: ListNode[T] | None, h2: ListNode[T] | None) -> ListNode[T] | None:
     """Find the intersection node of two linked lists.
 
     Args:

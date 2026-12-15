@@ -14,14 +14,17 @@ Complexity (hash set):
 
 from __future__ import annotations
 
+from typing import TypeVar
 
-class Node:
-    def __init__(self, val: object = None) -> None:
-        self.val = val
-        self.next: Node | None = None
+from algorithms.common.list_node import ListNode
+from algorithms.common.list_node import OptionalNode as Node
+
+__all__ = ["Node", "remove_dups", "remove_dups_wothout_set"]
+
+T = TypeVar("T")
 
 
-def remove_dups(head: Node | None) -> None:
+def remove_dups(head: ListNode[T] | None) -> None:
     """Remove duplicates from an unsorted linked list using a hash set.
 
     Args:
@@ -37,8 +40,10 @@ def remove_dups(head: Node | None) -> None:
         >>> a.next.val
         2
     """
-    seen: set[object] = set()
-    prev = Node()
+    if head is None:
+        return
+    seen: set[T] = set()
+    prev = head
     while head:
         if head.val in seen:
             prev.next = head.next
@@ -48,7 +53,7 @@ def remove_dups(head: Node | None) -> None:
         head = head.next
 
 
-def remove_dups_wothout_set(head: Node | None) -> None:
+def remove_dups_wothout_set(head: ListNode[T] | None) -> None:
     """Remove duplicates from an unsorted linked list without extra space.
 
     Uses a runner pointer to check for duplicates of each node value.

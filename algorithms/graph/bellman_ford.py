@@ -14,8 +14,10 @@ Complexity:
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 
-def bellman_ford(graph: dict[str, dict[str, float]], source: str) -> bool:
+
+def bellman_ford(graph: Mapping[str, Mapping[str, float]], source: str) -> bool:
     """Compute shortest paths from *source* and detect negative cycles.
 
     Args:
@@ -56,7 +58,7 @@ def bellman_ford(graph: dict[str, dict[str, float]], source: str) -> bool:
 
 
 def _initialize_single_source(
-    graph: dict[str, dict[str, float]],
+    graph: Mapping[str, Mapping[str, float]],
     source: str,
     distance: dict[str, float],
     predecessor: dict[str, str | None],
@@ -80,7 +82,7 @@ def _initialize_single_source(
 
 
 def bellman_ford_paths(
-    graph: dict[str, dict[str, float]], source: str
+    graph: Mapping[str, Mapping[str, float]], source: str
 ) -> tuple[dict[str, float] | None, dict[str, str | None] | None, bool]:
     """Compute shortest-path distances and predecessors via Bellman-Ford."""
     distance: dict[str, float] = {}

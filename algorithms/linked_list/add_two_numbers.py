@@ -14,14 +14,11 @@ Complexity:
 
 from __future__ import annotations
 
-
-class Node:
-    def __init__(self, x: int) -> None:
-        self.val = x
-        self.next: Node | None = None
+from algorithms.common.list_node import ListNode
+from algorithms.common.list_node import Node as Node
 
 
-def add_two_numbers(left: Node, right: Node) -> Node:
+def add_two_numbers(left: ListNode[int], right: ListNode[int]) -> ListNode[int]:
     """Add two numbers represented as reversed linked lists.
 
     Args:
@@ -41,8 +38,8 @@ def add_two_numbers(left: Node, right: Node) -> Node:
     head = Node(0)
     current = head
     carry = 0
-    a: Node | None = left
-    b: Node | None = right
+    a: ListNode[int] | None = left
+    b: ListNode[int] | None = right
     while a or b:
         carry //= 10
         if a:
@@ -59,7 +56,7 @@ def add_two_numbers(left: Node, right: Node) -> Node:
     return head.next
 
 
-def convert_to_list(number: int) -> Node | None:
+def convert_to_list(number: int) -> ListNode[int] | None:
     """Convert a non-negative integer into a reversed linked list.
 
     Args:
@@ -88,7 +85,7 @@ def convert_to_list(number: int) -> Node | None:
     return head.next
 
 
-def convert_to_str(node: Node | None) -> str:
+def convert_to_str(node: ListNode[int] | None) -> str:
     """Convert a linked list of digits to a string.
 
     Args:

@@ -16,7 +16,7 @@ from __future__ import annotations
 from algorithms.common.list_node import ListNode
 
 
-def is_sorted(head: ListNode | None) -> bool:
+def is_sorted(head: ListNode[int] | None) -> bool:
     """Check if a linked list is sorted in non-decreasing order.
 
     Args:

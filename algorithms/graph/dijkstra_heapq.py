@@ -17,17 +17,18 @@ Complexity:
 from __future__ import annotations
 
 import heapq
+from collections.abc import Mapping
 
 
 def dijkstra(
-    graph: dict[str, dict[str, int | float]],
+    graph: Mapping[str, Mapping[str, float]],
     source: str,
     target: str = "",
 ) -> tuple[int | float, list[str]]:
     """Return the shortest distance and path from *source* to *target*.
 
     Args:
-        graph: Adjacency-list mapping each vertex to a dict of
+        graph: Graph or adjacency mapping from each vertex to
                {neighbour: weight}.
         source: Starting vertex.
         target: Destination vertex.  When empty, compute shortest

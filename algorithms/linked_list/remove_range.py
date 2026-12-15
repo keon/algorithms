@@ -13,10 +13,14 @@ Complexity:
 
 from __future__ import annotations
 
+from typing import TypeVar
+
 from algorithms.common.list_node import ListNode
 
+T = TypeVar("T")
 
-def remove_range(head: ListNode | None, start: int, end: int) -> ListNode | None:
+
+def remove_range(head: ListNode[T] | None, start: int, end: int) -> ListNode[T] | None:
     """Remove nodes from index start to end (inclusive) from a linked list.
 
     Args:

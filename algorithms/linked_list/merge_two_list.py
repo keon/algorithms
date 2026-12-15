@@ -13,14 +13,13 @@ Complexity:
 
 from __future__ import annotations
 
-
-class Node:
-    def __init__(self, x: int) -> None:
-        self.val = x
-        self.next: Node | None = None
+from algorithms.common.list_node import ListNode
+from algorithms.common.list_node import Node as Node
 
 
-def merge_two_list(l1: Node | None, l2: Node | None) -> Node | None:
+def merge_two_list(
+    l1: ListNode[int] | None, l2: ListNode[int] | None
+) -> ListNode[int] | None:
     """Merge two sorted linked lists iteratively.
 
     Args:
@@ -37,7 +36,7 @@ def merge_two_list(l1: Node | None, l2: Node | None) -> Node | None:
         >>> result.val
         1
     """
-    sentinel = current = Node(0)
+    sentinel = current = ListNode(0)
     while l1 and l2:
         if l1.val < l2.val:
             current.next = l1
@@ -50,7 +49,9 @@ def merge_two_list(l1: Node | None, l2: Node | None) -> Node | None:
     return sentinel.next
 
 
-def merge_two_list_recur(l1: Node | None, l2: Node | None) -> Node | None:
+def merge_two_list_recur(
+    l1: ListNode[int] | None, l2: ListNode[int] | None
+) -> ListNode[int] | None:
     """Merge two sorted linked lists recursively.
 
     Args:

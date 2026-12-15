@@ -13,14 +13,17 @@ Complexity (two-pointer):
 
 from __future__ import annotations
 
+from typing import TypeVar
 
-class Node:
-    def __init__(self, val: object = None) -> None:
-        self.val = val
-        self.next: Node | None = None
+from algorithms.common.list_node import ListNode
+from algorithms.common.list_node import OptionalNode as Node
+
+__all__ = ["Node", "kth_to_last_eval", "kth_to_last_dict", "kth_to_last"]
+
+T = TypeVar("T")
 
 
-def kth_to_last_eval(head: Node | None, k: int) -> Node | bool:
+def kth_to_last_eval(head: ListNode[T] | None, k: int) -> ListNode[T] | bool:
     """Find the kth to last element using a safe iterative loop.
 
     Args:
@@ -39,7 +42,7 @@ def kth_to_last_eval(head: Node | None, k: int) -> Node | bool:
         return False
 
     while head:
-        seeker: Node | None = head
+        seeker: ListNode[T] | None = head
         for _ in range(k):
             if seeker is None:
                 return False
@@ -51,7 +54,7 @@ def kth_to_last_eval(head: Node | None, k: int) -> Node | bool:
     return False
 
 
-def kth_to_last_dict(head: Node | None, k: int) -> Node | bool:
+def kth_to_last_dict(head: ListNode[T] | None, k: int) -> ListNode[T] | bool:
     """Find the kth to last element using a dictionary.
 
     Args:
@@ -68,7 +71,7 @@ def kth_to_last_dict(head: Node | None, k: int) -> Node | bool:
     """
     if not isinstance(k, int) or k < 1 or head is None:
         return False
-    index_map: dict[int, Node] = {}
+    index_map: dict[int, ListNode[T]] = {}
     count = 0
     while head:
         index_map[count] = head
@@ -77,7 +80,7 @@ def kth_to_last_dict(head: Node | None, k: int) -> Node | bool:
     return len(index_map) - k in index_map and index_map[len(index_map) - k]
 
 
-def kth_to_last(head: Node | None, k: int) -> Node | bool:
+def kth_to_last(head: ListNode[T] | None, k: int) -> ListNode[T] | bool:
     """Find the kth to last element using two pointers.
 
     Advances the first pointer k steps ahead, then moves both pointers
@@ -100,8 +103,8 @@ def kth_to_last(head: Node | None, k: int) -> Node | bool:
     """
     if not isinstance(k, int) or k < 1 or head is None:
         return False
-    ahead: Node | None = head
-    behind: Node | None = head
+    ahead: ListNode[T] | None = head
+    behind: ListNode[T] | None = head
     for _ in range(1, k + 1):
         if ahead is None:
             raise IndexError

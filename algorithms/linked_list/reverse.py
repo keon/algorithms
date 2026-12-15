@@ -13,10 +13,14 @@ Complexity:
 
 from __future__ import annotations
 
+from typing import TypeVar
+
 from algorithms.common.list_node import ListNode
 
+T = TypeVar("T")
 
-def reverse_list(head: ListNode | None) -> ListNode | None:
+
+def reverse_list(head: ListNode[T] | None) -> ListNode[T] | None:
     """Reverse a singly linked list iteratively.
 
     Args:
@@ -40,7 +44,7 @@ def reverse_list(head: ListNode | None) -> ListNode | None:
     return prev
 
 
-def reverse_list_recursive(head: ListNode | None) -> ListNode | None:
+def reverse_list_recursive(head: ListNode[T] | None) -> ListNode[T] | None:
     """Reverse a singly linked list recursively.
 
     Args:

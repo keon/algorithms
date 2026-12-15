@@ -13,14 +13,15 @@ Complexity:
 
 from __future__ import annotations
 
+from typing import TypeVar
 
-class Node:
-    def __init__(self, x: int) -> None:
-        self.val = x
-        self.next: Node | None = None
+from algorithms.common.list_node import ListNode
+from algorithms.common.list_node import Node as Node
+
+T = TypeVar("T")
 
 
-def delete_node(node: Node | None) -> None:
+def delete_node(node: ListNode[T] | None) -> None:
     """Delete the given node from a singly linked list in-place.
 
     The node must not be the tail node. The deletion is performed by copying

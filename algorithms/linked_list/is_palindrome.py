@@ -13,12 +13,16 @@ Complexity (reverse-half):
 
 from __future__ import annotations
 
+from typing import TypeVar
+
 from algorithms.common.list_node import ListNode
 
 from .reverse import reverse_list
 
+T = TypeVar("T")
 
-def is_palindrome(head: ListNode | None) -> bool:
+
+def is_palindrome(head: ListNode[T] | None) -> bool:
     """Check if a linked list is a palindrome by reversing the second half.
 
     Args:
@@ -51,7 +55,7 @@ def is_palindrome(head: ListNode | None) -> bool:
         slow.next = reverse_list(second)
 
 
-def is_palindrome_stack(head: ListNode | None) -> bool:
+def is_palindrome_stack(head: ListNode[T] | None) -> bool:
     """Check if a linked list is a palindrome using a stack.
 
     Args:
@@ -68,8 +72,8 @@ def is_palindrome_stack(head: ListNode | None) -> bool:
         return True
 
     slow = head
-    fast: ListNode | None = head
-    current: ListNode | None = head
+    fast: ListNode[T] | None = head
+    current: ListNode[T] | None = head
     while fast and fast.next:
         assert slow.next is not None
         fast, slow = fast.next.next, slow.next
@@ -87,7 +91,7 @@ def is_palindrome_stack(head: ListNode | None) -> bool:
     return True
 
 
-def is_palindrome_dict(head: ListNode | None) -> bool:
+def is_palindrome_dict(head: ListNode[T] | None) -> bool:
     """Check if a linked list is a palindrome using a dictionary of positions.
 
     Builds a dictionary mapping each value to its list of positions, then
@@ -107,7 +111,7 @@ def is_palindrome_dict(head: ListNode | None) -> bool:
         return True
     positions: dict[object, list[int]] = {}
     pos = 0
-    current: ListNode | None = head
+    current: ListNode[T] | None = head
     while current:
         if current.val in positions:
             positions[current.val].append(pos)

@@ -13,10 +13,14 @@ Complexity:
 
 from __future__ import annotations
 
+from typing import TypeVar
+
 from algorithms.common.list_node import ListNode
 
+T = TypeVar("T")
 
-def rotate_right(head: ListNode | None, k: int) -> ListNode | None:
+
+def rotate_right(head: ListNode[T] | None, k: int) -> ListNode[T] | None:
     """Rotate a linked list to the right by k positions.
 
     Args:

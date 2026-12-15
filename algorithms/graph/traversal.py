@@ -12,14 +12,15 @@ Complexity:
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Iterable, Mapping
 from typing import Any
 
 
-def dfs_traverse(graph: dict[Any, list[Any]], start: Any) -> set[Any]:
+def dfs_traverse(graph: Mapping[Any, Iterable[Any]], start: Any) -> set[Any]:
     """Traverse the graph from *start* using iterative DFS.
 
     Args:
-        graph: Adjacency list.
+        graph: Graph or mapping from vertices to iterable neighbors.
         start: Starting node.
 
     Returns:
@@ -35,17 +36,17 @@ def dfs_traverse(graph: dict[Any, list[Any]], start: Any) -> set[Any]:
         node = stack.pop()
         if node not in visited:
             visited.add(node)
-            for next_node in graph[node]:
+            for next_node in graph.get(node, ()):
                 if next_node not in visited:
                     stack.append(next_node)
     return visited
 
 
-def bfs_traverse(graph: dict[Any, list[Any]], start: Any) -> set[Any]:
+def bfs_traverse(graph: Mapping[Any, Iterable[Any]], start: Any) -> set[Any]:
     """Traverse the graph from *start* using BFS.
 
     Args:
-        graph: Adjacency list.
+        graph: Graph or mapping from vertices to iterable neighbors.
         start: Starting node.
 
     Returns:
@@ -61,21 +62,21 @@ def bfs_traverse(graph: dict[Any, list[Any]], start: Any) -> set[Any]:
         node = queue.popleft()
         if node not in visited:
             visited.add(node)
-            for next_node in graph[node]:
+            for next_node in graph.get(node, ()):
                 if next_node not in visited:
                     queue.append(next_node)
     return visited
 
 
 def dfs_traverse_recursive(
-    graph: dict[Any, list[Any]],
+    graph: Mapping[Any, Iterable[Any]],
     start: Any,
     visited: set[Any] | None = None,
 ) -> set[Any]:
     """Traverse the graph from *start* using recursive DFS.
 
     Args:
-        graph: Adjacency list.
+        graph: Graph or mapping from vertices to iterable neighbors.
         start: Starting node.
         visited: Already-visited set (internal use).
 
@@ -89,7 +90,7 @@ def dfs_traverse_recursive(
     if visited is None:
         visited = set()
     visited.add(start)
-    for next_node in graph[start]:
+    for next_node in graph.get(start, ()):
         if next_node not in visited:
             dfs_traverse_recursive(graph, next_node, visited)
     return visited

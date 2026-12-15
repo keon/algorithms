@@ -1,18 +1,15 @@
-"""Singly linked list node shared across all linked list algorithms.
-
-This module provides the universal ListNode used by every linked list
-algorithm in this library. Using a single shared type means you can
-compose algorithms: merge two lists, reverse the result, check if
-it's a palindrome.
-"""
+"""Shared node for singly linked lists, including legacy constructors."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Generic, TypeVar, cast, overload
+
+T = TypeVar("T")
 
 
 @dataclass
-class ListNode:
+class ListNode(Generic[T]):
     """A node in a singly linked list.
 
     Attributes:
@@ -27,5 +24,48 @@ class ListNode:
         2
     """
 
-    val: int = 0
-    next: ListNode | None = None
+    val: T
+    next: ListNode[T] | None = None
+
+    @overload
+    def __init__(self: ListNode[int], *, next: ListNode[T] | None = None) -> None: ...
+
+    @overload
+    def __init__(self, val: T, next: ListNode[T] | None = None) -> None: ...
+
+    def __init__(self, val: T | int = 0, next: ListNode[T] | None = None) -> None:
+        # Only the integer specialization supports the original zero default.
+        self.val = cast(T, val)
+        self.next = next
+
+    @property
+    def value(self) -> T:
+        """Alias used by SinglyLinkedListNode."""
+        return self.val
+
+    @value.setter
+    def value(self, value: T) -> None:
+        self.val = value
+
+
+class LegacyListNode(ListNode[T]):
+    """Preserve identity comparisons and hashing for older node classes."""
+
+    def __eq__(self, other: object) -> bool:
+        return self is other
+
+    __hash__ = object.__hash__
+
+
+class Node(LegacyListNode[T]):
+    """Compatibility constructor for algorithms that accepted Node(x=...)."""
+
+    def __init__(self, x: T) -> None:
+        super().__init__(x)
+
+
+class OptionalNode(LegacyListNode[object]):
+    """Compatibility constructor for algorithms that defaulted val to None."""
+
+    def __init__(self, val: object = None) -> None:
+        super().__init__(val)

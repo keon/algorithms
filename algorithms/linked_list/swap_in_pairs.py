@@ -13,14 +13,15 @@ Complexity:
 
 from __future__ import annotations
 
+from typing import TypeVar
 
-class Node:
-    def __init__(self, x: int) -> None:
-        self.val = x
-        self.next: Node | None = None
+from algorithms.common.list_node import ListNode
+from algorithms.common.list_node import Node as Node
+
+T = TypeVar("T")
 
 
-def swap_pairs(head: Node | None) -> Node | None:
+def swap_pairs(head: ListNode[T] | None) -> ListNode[T] | None:
     """Swap every two adjacent nodes in a linked list.
 
     Args:
@@ -37,7 +38,7 @@ def swap_pairs(head: Node | None) -> Node | None:
     """
     if not head:
         return head
-    sentinel = Node(0)
+    sentinel = ListNode(head.val)
     sentinel.next = head
     current = sentinel
     while current.next and current.next.next:

@@ -14,26 +14,33 @@ Operations and complexities (n = number of nodes):
 """
 from __future__ import annotations
 
+from algorithms.common.tree_node import TreeNode
 
-class Node:
+
+class Node(TreeNode):
+    """Keep the original BST constructor and node identity semantics."""
+
     def __init__(self, data: int) -> None:
-        self.data: int = data
-        self.left: Node | None = None
-        self.right: Node | None = None
+        super().__init__(data)
+
+    def __eq__(self, other: object) -> bool:
+        return self is other
+
+    __hash__ = object.__hash__
 
 
 class BST:
     def __init__(self) -> None:
-        self.root: Node | None = None
+        self.root: TreeNode | None = None
 
-    def get_root(self) -> Node | None:
+    def get_root(self) -> TreeNode | None:
         return self.root
 
     def size(self) -> int:
         """Return the number of nodes in the tree. Complexity: O(n)."""
         return self._recur_size(self.root)
 
-    def _recur_size(self, root: Node | None) -> int:
+    def _recur_size(self, root: TreeNode | None) -> int:
         if root is None:
             return 0
         return 1 + self._recur_size(root.left) + self._recur_size(root.right)
@@ -42,7 +49,7 @@ class BST:
         """Return True if data exists in the tree. Complexity: O(log n) average."""
         return self._recur_search(self.root, data)
 
-    def _recur_search(self, root: Node | None, data: int) -> bool:
+    def _recur_search(self, root: TreeNode | None, data: int) -> bool:
         if root is None:
             return False
         if root.data == data:
@@ -64,7 +71,7 @@ class BST:
             self.root = Node(data)
             return True
 
-    def _recur_insert(self, root: Node, data: int) -> bool:
+    def _recur_insert(self, root: TreeNode, data: int) -> bool:
         if root.data == data:
             return False
         elif data < root.data:
@@ -80,7 +87,7 @@ class BST:
                 root.right = Node(data)
                 return True
 
-    def preorder(self, root: Node | None) -> list[int]:
+    def preorder(self, root: TreeNode | None) -> list[int]:
         """Return list of node values in preorder (root, left, right)."""
         result: list[int] = []
         if root:
@@ -89,7 +96,7 @@ class BST:
             result.extend(self.preorder(root.right))
         return result
 
-    def inorder(self, root: Node | None) -> list[int]:
+    def inorder(self, root: TreeNode | None) -> list[int]:
         """Return list of node values in inorder (left, root, right)."""
         result: list[int] = []
         if root:
@@ -98,7 +105,7 @@ class BST:
             result.extend(self.inorder(root.right))
         return result
 
-    def postorder(self, root: Node | None) -> list[int]:
+    def postorder(self, root: TreeNode | None) -> list[int]:
         """Return list of node values in postorder (left, right, root)."""
         result: list[int] = []
         if root:

@@ -13,8 +13,14 @@ Complexity:
 
 from __future__ import annotations
 
+from typing import TypeVar
 
-class SinglyLinkedListNode:
+from algorithms.common.list_node import LegacyListNode
+
+T = TypeVar("T")
+
+
+class SinglyLinkedListNode(LegacyListNode[T]):
     """A node in a singly linked list.
 
     Attributes:
@@ -22,9 +28,8 @@ class SinglyLinkedListNode:
         next: Reference to the next node, or None.
     """
 
-    def __init__(self, value: object) -> None:
-        self.value = value
-        self.next: SinglyLinkedListNode | None = None
+    def __init__(self, value: T) -> None:
+        super().__init__(value)
 
 
 class DoublyLinkedListNode:

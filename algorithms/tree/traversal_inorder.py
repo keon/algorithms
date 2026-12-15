@@ -2,15 +2,10 @@
 Time complexity : O(n)
 """
 
-
-class Node:
-    def __init__(self, val, left=None, right=None):
-        self.val = val
-        self.left = left
-        self.right = right
+from algorithms.common.tree_node import TreeNode as Node
 
 
-def inorder(root):
+def inorder(root: Node | None) -> list[int]:
     """In order function"""
     res: list[int] = []
     if not root:
@@ -26,7 +21,7 @@ def inorder(root):
     return res
 
 
-def inorder_rec(root, res=None):
+def inorder_rec(root: Node | None, res: list[int] | None = None) -> list[int]:
     """Recursive Implementation"""
     if root is None:
         return []

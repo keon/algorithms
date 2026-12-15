@@ -1,7 +1,7 @@
 """Shared data types used across all algorithm categories.
 
-These types are the connective tissue of the library — every algorithm
-accepts and returns these types, making them composable.
+Use these types for weighted adjacency mappings, singly linked lists and
+binary trees. Specialized algorithms document their own input formats.
 
     >>> from algorithms.common import TreeNode, ListNode, Graph
 """

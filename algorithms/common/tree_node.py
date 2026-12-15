@@ -1,9 +1,4 @@
-"""Binary tree node shared across all tree algorithms.
-
-This module provides the universal TreeNode used by every tree algorithm
-in this library. Using a single shared type means you can compose
-algorithms freely: build a BST, invert it, then traverse it.
-"""
+"""Shared binary tree node for BSTs and tree algorithms."""
 
 from __future__ import annotations
 
@@ -30,3 +25,12 @@ class TreeNode:
     val: int = 0
     left: TreeNode | None = None
     right: TreeNode | None = None
+
+    @property
+    def data(self) -> int:
+        """Alias used by the binary search tree."""
+        return self.val
+
+    @data.setter
+    def data(self, value: int) -> None:
+        self.val = value

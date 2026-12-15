@@ -1,18 +1,13 @@
-"""Graph type shared across all graph algorithms.
-
-This module provides the universal Graph used by every graph algorithm
-in this library. Using a single shared type means you can compose
-algorithms: build a graph, run BFS to check connectivity, then run
-Dijkstra for shortest paths — all on the same object.
-"""
+"""Weighted adjacency mapping for traversals and shortest paths."""
 
 from __future__ import annotations
 
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
 
 
 @dataclass
-class Graph:
+class Graph(Mapping[str, dict[str, float]]):
     """A weighted directed graph using adjacency dict representation.
 
     Supports weighted/unweighted and directed/undirected graphs. The
@@ -36,6 +31,15 @@ class Graph:
     adj: dict[str, dict[str, float]] = field(default_factory=dict)
     directed: bool = True
 
+    def __getitem__(self, node: str) -> dict[str, float]:
+        return self.adj[node]
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self.adj)
+
+    def __len__(self) -> int:
+        return len(self.adj)
+
     @classmethod
     def unweighted(cls, adj: dict[str, list[str]], directed: bool = True) -> Graph:
         """Create a graph from an unweighted adjacency list.
@@ -52,11 +56,11 @@ class Graph:
             >>> g.adj["b"]
             {'c': 1}
         """
-        weighted: dict[str, dict[str, float]] = {
-            node: {neighbor: 1 for neighbor in neighbors}
-            for node, neighbors in adj.items()
-        }
-        return cls(adj=weighted, directed=directed)
+        graph = cls(adj={node: {} for node in adj}, directed=directed)
+        for node, neighbors in adj.items():
+            for neighbor in neighbors:
+                graph.add_edge(node, neighbor)
+        return graph
 
     def nodes(self) -> set[str]:
         """Return all nodes in the graph.
