@@ -13,6 +13,11 @@ def main() -> None:
     if not location.is_relative_to(Path(sys.prefix).resolve()):
         raise SystemExit(f"Expected an installed package, imported {location}")
 
+    if "algorithms.data_structures" in sys.modules:
+        raise SystemExit("Importing algorithms loaded the entire container package")
+    if algorithms.data_structures is not import_module("algorithms.data_structures"):
+        raise SystemExit("Top-level data_structures export is inconsistent")
+
     names = ["algorithms"]
     names.extend(
         info.name for info in walk_packages(algorithms.__path__, "algorithms.")

@@ -1,18 +1,12 @@
 import unittest
 
+from algorithms import TreeNode as Node
 from algorithms.data_structures.b_tree import BTree
 from algorithms.data_structures.fenwick_tree import Fenwick_Tree
 from algorithms.tree import construct_tree_postorder_preorder as ctpp
 from algorithms.tree.traversal_inorder import inorder, inorder_rec
 from algorithms.tree.traversal_postorder import postorder, postorder_rec
 from algorithms.tree.traversal_preorder import preorder, preorder_rec
-
-
-class Node:
-    def __init__(self, val, left=None, right=None):
-        self.val = val
-        self.left = left
-        self.right = right
 
 
 class TestTraversal(unittest.TestCase):
