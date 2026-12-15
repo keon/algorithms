@@ -60,6 +60,9 @@ class Fenwick_Tree:  # noqa: N801
         added to bit_tree[i] and all of its ancestors in tree.
         """
 
+        if not 0 <= i < self.n:
+            raise IndexError("Fenwick tree index out of range")
+
         # index in bit_ree[] is 1 more than the index in arr[]
         i += 1
 

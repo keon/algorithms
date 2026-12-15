@@ -31,7 +31,7 @@ def count_paths(rows: int, cols: int) -> int:
     """
     if rows < 1 or cols < 1:
         return -1
-    count = [[None for _ in range(cols)] for _ in range(rows)]
+    count = [[0 for _ in range(cols)] for _ in range(rows)]
 
     for i in range(cols):
         count[0][i] = 1

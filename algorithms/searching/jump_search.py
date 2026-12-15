@@ -37,7 +37,7 @@ def jump_search(array: list[int], target: int) -> int:
     block_prev = 0
     block = block_size
 
-    if array[length - 1] < target:
+    if not array or array[length - 1] < target:
         return -1
     while block <= length and array[block - 1] < target:
         block_prev = block

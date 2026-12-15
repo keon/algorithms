@@ -34,7 +34,7 @@ class ZigZagIterator:
             v1: First input list.
             v2: Second input list.
         """
-        self.queue: deque[list[int]] = deque(lst for lst in (v1, v2) if lst)
+        self.queue: deque[deque[int]] = deque(deque(lst) for lst in (v1, v2) if lst)
 
     def next(self) -> int:
         """Return the next element in zigzag order.
@@ -43,7 +43,7 @@ class ZigZagIterator:
             The next interleaved element.
         """
         current_list = self.queue.popleft()
-        ret = current_list.pop(0)
+        ret = current_list.popleft()
         if current_list:
             self.queue.append(current_list)
         return ret

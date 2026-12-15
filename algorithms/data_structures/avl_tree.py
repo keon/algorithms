@@ -1,6 +1,15 @@
-"""Imports TreeNodes"""
+"""AVL tree with a height and balance factor stored per subtree."""
 
-from algorithms.common.tree_node import TreeNode
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass
+class _AvlNode:
+    val: int
+    left: AvlTree
+    right: AvlTree
 
 
 class AvlTree:
@@ -8,22 +17,18 @@ class AvlTree:
     An avl tree.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         # Root node of the tree.
-        self.node = None
+        self.node: _AvlNode | None = None
         self.height = -1
         self.balance = 0
 
-    def insert(self, key):
+    def insert(self, key: int) -> None:
         """
         Insert new key into node
         """
-        # Create new node
-        node = TreeNode(key)
         if not self.node:
-            self.node = node
-            self.node.left = AvlTree()
-            self.node.right = AvlTree()
+            self.node = _AvlNode(key, AvlTree(), AvlTree())
         elif key < self.node.val:
             self.node.left.insert(key)
         elif key > self.node.val:
@@ -38,6 +43,7 @@ class AvlTree:
         self.update_balances(False)
 
         while self.balance < -1 or self.balance > 1:
+            assert self.node is not None
             if self.balance > 1:
                 if self.node.left.balance < 0:
                     self.node.left.rotate_left()
@@ -91,6 +97,7 @@ class AvlTree:
         """
         Right rotation
         """
+        assert self.node is not None and self.node.left.node is not None
         new_root = self.node.left.node
         new_left_sub = new_root.right.node
         old_root = self.node
@@ -103,6 +110,7 @@ class AvlTree:
         """
         Left rotation
         """
+        assert self.node is not None and self.node.right.node is not None
         new_root = self.node.right.node
         new_left_sub = new_root.left.node
         old_root = self.node
@@ -115,7 +123,7 @@ class AvlTree:
         """
         In-order traversal of the tree
         """
-        result = []
+        result: list[int] = []
 
         if not self.node:
             return result

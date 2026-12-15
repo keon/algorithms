@@ -45,7 +45,7 @@ def krishnamurthy_number(n: int) -> bool:
         >>> krishnamurthy_number(357)
         False
     """
-    if n == 0:
+    if n <= 0:
         return False
     sum_of_digits = 0
     temp = n

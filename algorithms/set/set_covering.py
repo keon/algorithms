@@ -67,7 +67,7 @@ def optimal_set_cover(
         for name in subset:
             covered.update(subsets[name])
             cost += costs[name]
-        if len(covered) == len(universe) and cost < best_cost:
+        if universe <= covered and cost < best_cost:
             best_set = subset
             best_cost = cost
     return best_set
@@ -96,23 +96,21 @@ def greedy_set_cover(
         >>> greedy_set_cover(universe, subsets, costs)
         ['S3', 'S2']
     """
-    all_elements = set(e for s in subsets.values() for e in s)
-    if all_elements != universe:
-        return None
-
-    covered: set[int] = set()
+    remaining = universe.copy()
     cover_sets: list[str] = []
 
-    while covered != universe:
+    while remaining:
         min_cost_elem_ratio = float("inf")
         min_set: str | None = None
         for name, elements in subsets.items():
-            new_elements = len(elements - covered)
+            new_elements = len(elements & remaining)
             if new_elements != 0:
                 cost_elem_ratio = costs[name] / new_elements
                 if cost_elem_ratio < min_cost_elem_ratio:
                     min_cost_elem_ratio = cost_elem_ratio
                     min_set = name
+        if min_set is None:
+            return None
         cover_sets.append(min_set)
-        covered |= subsets[min_set]
+        remaining -= subsets[min_set]
     return cover_sets

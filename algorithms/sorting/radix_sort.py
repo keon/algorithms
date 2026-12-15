@@ -28,6 +28,8 @@ def radix_sort(array: list[int]) -> list[int]:
         >>> radix_sort([170, 45, 75, 90, 802, 24, 2, 66])
         [2, 24, 45, 66, 75, 90, 170, 802]
     """
+    if not array:
+        return []
     position = 1
     max_number = max(array)
 

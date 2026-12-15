@@ -12,7 +12,7 @@ Complexity:
 
 from __future__ import annotations
 
-from algorithms.graph.graph import DirectedGraph
+from algorithms.graph.graph import DirectedGraph, Node
 
 
 class Tarjan:
@@ -25,44 +25,38 @@ class Tarjan:
             dict_graph: Adjacency dict ``{vertex: [neighbours]}``.
         """
         self.graph = DirectedGraph(dict_graph)
-        self.index = 0
-        self.stack: list = []
-
+        self.stack: list[Node] = []
+        self._on_stack: set[Node] = set()
+        self._indices: dict[Node, int] = {}
+        self._lowlinks: dict[Node, int] = {}
+        self.sccs: list[list[Node]] = []
         for vertex in self.graph.nodes:
-            vertex.index = None
+            if vertex not in self._indices:
+                self._strongconnect(vertex)
 
-        self.sccs: list[list] = []
-        for vertex in self.graph.nodes:
-            if vertex.index is None:
-                self._strongconnect(vertex, self.sccs)
-
-    def _strongconnect(self, vertex: object, sccs: list[list]) -> None:
-        """Process *vertex* and discover its SCC.
-
-        Args:
-            vertex: Current vertex node.
-            sccs: Accumulated list of SCCs.
-        """
-        vertex.index = self.index
-        vertex.lowlink = self.index
-        self.index += 1
+    def _strongconnect(self, vertex: Node) -> None:
+        """Visit a vertex and emit its component if it is the root."""
+        index = len(self._indices)
+        self._indices[vertex] = self._lowlinks[vertex] = index
         self.stack.append(vertex)
-        vertex.on_stack = True
+        self._on_stack.add(vertex)
 
         for adjacent in self.graph.adjacency_list[vertex]:
-            if adjacent.index is None:
-                self._strongconnect(adjacent, sccs)
-                vertex.lowlink = min(vertex.lowlink, adjacent.lowlink)
-            elif adjacent.on_stack:
-                vertex.lowlink = min(vertex.lowlink, adjacent.index)
+            if adjacent not in self._indices:
+                self._strongconnect(adjacent)
+                candidate = self._lowlinks[adjacent]
+            elif adjacent in self._on_stack:
+                candidate = self._indices[adjacent]
+            else:
+                continue
+            self._lowlinks[vertex] = min(self._lowlinks[vertex], candidate)
 
-        if vertex.lowlink == vertex.index:
-            scc: list = []
+        if self._lowlinks[vertex] == index:
+            component = []
             while True:
-                adjacent = self.stack.pop()
-                adjacent.on_stack = False
-                scc.append(adjacent)
-                if adjacent == vertex:
+                member = self.stack.pop()
+                self._on_stack.remove(member)
+                component.append(member)
+                if member == vertex:
                     break
-            scc.sort()
-            sccs.append(scc)
+            self.sccs.append(sorted(component))

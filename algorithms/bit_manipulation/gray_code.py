@@ -25,6 +25,8 @@ def gray_code(n: int) -> list[int]:
 
 def gray_to_binary(gray: int) -> int:
     """Convert a Gray-coded integer back to standard binary."""
+    if gray < 0:
+        raise ValueError("Expected non-negative input")
     mask = gray >> 1
     while mask:
         gray ^= mask

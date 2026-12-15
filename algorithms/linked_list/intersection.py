@@ -20,7 +20,7 @@ class Node:
         self.next: Node | None = None
 
 
-def intersection(h1: Node, h2: Node) -> Node | None:
+def intersection(h1: Node | None, h2: Node | None) -> Node | None:
     """Find the intersection node of two linked lists.
 
     Args:
@@ -37,41 +37,10 @@ def intersection(h1: Node, h2: Node) -> Node | None:
         >>> intersection(a, b).val
         7
     """
-    count = 0
-    flag = None
-    h1_orig = h1
-    h2_orig = h2
-
-    while h1 or h2:
-        count += 1
-
-        if not flag and (h1.next is None or h2.next is None):
-            flag = (count, h1.next, h2.next)
-
-        if h1:
-            h1 = h1.next
-        if h2:
-            h2 = h2.next
-
-    long_len = count
-    short_len = flag[0]
-
-    if flag[1] is None:
-        shorter = h1_orig
-        longer = h2_orig
-    elif flag[2] is None:
-        shorter = h2_orig
-        longer = h1_orig
-
-    while longer and shorter:
-        while long_len > short_len:
-            longer = longer.next
-            long_len -= 1
-
-        if longer == shorter:
-            return longer
-        else:
-            longer = longer.next
-            shorter = shorter.next
-
-    return None
+    # Switching heads makes both pointers travel the same total distance.
+    # Disjoint paths meet at None after traversing both lists.
+    left, right = h1, h2
+    while left is not right:
+        left = left.next if left is not None else h2
+        right = right.next if right is not None else h1
+    return left

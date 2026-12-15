@@ -35,6 +35,8 @@ def max_sliding_window(arr: list[int], k: int) -> list[int]:
         >>> max_sliding_window([1, 3, -1, -3, 5, 3, 6, 7], 3)
         [3, 3, 5, 5, 6, 7]
     """
+    if k <= 0:
+        raise ValueError("Window size must be positive")
     index_deque: collections.deque[int] = collections.deque()
     result: list[int] = []
     for i, value in enumerate(arr):

@@ -58,26 +58,29 @@ def dijkstra(
     prev: dict[str, str | None] = {v: None for v in graph}
     heap: list[tuple[int | float, str]] = [(0, source)]
 
+    last = source
     while heap:
         d, u = heapq.heappop(heap)
         if d > dist[u]:
             continue
-        if u == target:
+        if target and u == target:
             break
-        for v, weight in graph[u].items():
+        for v, weight in graph.get(u, {}).items():
             alt = dist[u] + weight
             if alt < dist.get(v, float("inf")):
                 dist[v] = alt
                 prev[v] = u
+                last = v
                 heapq.heappush(heap, (alt, v))
 
     # Reconstruct path
     path: list[str] = []
-    node: str | None = target if target else None
-    if node and dist.get(node, float("inf")) < float("inf"):
+    destination = target or last
+    node: str | None = destination
+    if dist.get(destination, float("inf")) < float("inf"):
         while node is not None:
             path.append(node)
             node = prev.get(node)
         path.reverse()
 
-    return (dist.get(target, float("inf")), path) if target else (0, [])
+    return dist.get(destination, float("inf")), path

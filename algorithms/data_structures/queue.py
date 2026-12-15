@@ -73,12 +73,8 @@ class ArrayQueue(AbstractQueue):
         self._rear = 0
 
     def __iter__(self) -> Iterator[object]:
-        probe = self._front
-        while True:
-            if probe == self._rear:
-                return
-            yield self._array[probe]
-            probe += 1
+        for offset in range(self._size):
+            yield self._array[(self._front + offset) % len(self._array)]
 
     def enqueue(self, value: object) -> None:
         """Add an item to the rear of the queue.
@@ -86,10 +82,10 @@ class ArrayQueue(AbstractQueue):
         Args:
             value: The value to enqueue.
         """
-        if self._rear == len(self._array):
+        if self._size == len(self._array):
             self._expand()
         self._array[self._rear] = value
-        self._rear += 1
+        self._rear = (self._rear + 1) % len(self._array)
         self._size += 1
 
     def dequeue(self) -> object:
@@ -105,7 +101,7 @@ class ArrayQueue(AbstractQueue):
             raise IndexError("Queue is empty")
         value = self._array[self._front]
         self._array[self._front] = None
-        self._front += 1
+        self._front = (self._front + 1) % len(self._array)
         self._size -= 1
         return value
 
@@ -124,7 +120,9 @@ class ArrayQueue(AbstractQueue):
 
     def _expand(self) -> None:
         """Double the size of the underlying array."""
-        self._array += [None] * len(self._array)
+        self._array = list(self) + [None] * max(1, self._size)
+        self._front = 0
+        self._rear = self._size
 
 
 class QueueNode:
@@ -165,7 +163,7 @@ class LinkedListQueue(AbstractQueue):
             value: The value to enqueue.
         """
         node = QueueNode(value)
-        if self._front is None:
+        if self._rear is None:
             self._front = node
             self._rear = node
         else:
@@ -182,7 +180,7 @@ class LinkedListQueue(AbstractQueue):
         Raises:
             IndexError: If the queue is empty.
         """
-        if self.is_empty():
+        if self._front is None:
             raise IndexError("Queue is empty")
         value = self._front.value
         if self._front is self._rear:
@@ -202,6 +200,6 @@ class LinkedListQueue(AbstractQueue):
         Raises:
             IndexError: If the queue is empty.
         """
-        if self.is_empty():
+        if self._front is None:
             raise IndexError("Queue is empty")
         return self._front.value

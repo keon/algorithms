@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import heapq
 from collections import defaultdict, deque
+from typing import BinaryIO
 
 
 class Node:
@@ -54,7 +55,7 @@ class Node:
 class HuffmanReader:
     """Reads Huffman-encoded binary data from a file."""
 
-    def __init__(self, file: object) -> None:
+    def __init__(self, file: BinaryIO) -> None:
         self.file = file
         self.buffer: list[str] = []
         self.is_last_byte: bool = False
@@ -65,8 +66,13 @@ class HuffmanReader:
         Returns:
             The number of additional padding bits in the last byte.
         """
-        bin_num = self.get_bit() + self.get_bit() + self.get_bit()
-        return int(bin_num, 2)
+        return int("".join(self._header_bit() for _ in range(3)), 2)
+
+    def _header_bit(self) -> str:
+        bit = self.get_bit(0)
+        if not isinstance(bit, str):
+            raise ValueError("Truncated Huffman header")
+        return bit
 
     def load_tree(self) -> Node:
         """Reconstruct the Huffman tree from the file header.
@@ -81,7 +87,7 @@ class HuffmanReader:
         current_node = root
         is_end_of_tree = False
         while not is_end_of_tree:
-            current_bit = self.get_bit()
+            current_bit = self._header_bit()
             if current_bit == "0":
                 current_node.left = Node()
                 current_node.right = Node()
@@ -106,8 +112,10 @@ class HuffmanReader:
         leaves_queue.reverse()
         while leaves_queue:
             node = leaves_queue.pop()
-            char_value = int(self.get_byte(), 2)
-            node.sign = char_value
+            bits = self.get_byte()
+            if not isinstance(bits, str):
+                raise ValueError("Truncated Huffman tree")
+            node.sign = int(bits, 2)
 
     def _load_byte(self, buff_limit: int = 8) -> bool:
         """Load the next byte into the buffer if needed.
@@ -145,7 +153,7 @@ class HuffmanReader:
         Returns:
             An 8-character binary string, or -1 if at end of file.
         """
-        if self._load_byte():
+        if len(self.buffer) >= 8 or self._load_byte():
             byte_list = self.buffer[:8]
             self.buffer = self.buffer[8:]
             return "".join(byte_list)
@@ -155,7 +163,7 @@ class HuffmanReader:
 class HuffmanWriter:
     """Writes Huffman-encoded binary data to a file."""
 
-    def __init__(self, file: object) -> None:
+    def __init__(self, file: BinaryIO) -> None:
         self.file = file
         self.buffer: str = ""
         self.saved_bits: int = 0
@@ -254,13 +262,14 @@ class TreeFinder:
             True if a symbol was found at the current node.
         """
         if bit == "0":
-            self.current_node = self.current_node.left
+            child = self.current_node.left
         elif bit == "1":
-            self.current_node = self.current_node.right
+            child = self.current_node.right
         else:
-            self._reset()
-            return True
-
+            raise ValueError("Expected a binary digit")
+        if child is None:
+            raise ValueError("Invalid Huffman code")
+        self.current_node = child
         if self.current_node.sign is not None:
             self._reset(self.current_node.sign)
             return True
@@ -291,6 +300,8 @@ class HuffmanCoding:
             file_out_name: Path to the decoded output file.
         """
         with open(file_in_name, "rb") as file_in, open(file_out_name, "wb") as file_out:
+            if not file_in.peek(1):
+                return
             reader = HuffmanReader(file_in)
             additional_bits = reader.get_number_of_additional_bits_in_the_last_byte()
             tree = reader.load_tree()
@@ -300,7 +311,7 @@ class HuffmanCoding:
 
     @staticmethod
     def _decode_and_write_signs_to_file(
-        file: object,
+        file: BinaryIO,
         reader: HuffmanReader,
         tree: Node,
         additional_bits: int,
@@ -314,21 +325,20 @@ class HuffmanCoding:
             additional_bits: Number of padding bits in the last byte.
         """
         tree_finder = TreeFinder(tree)
-        is_end_of_file = False
-
-        while not is_end_of_file:
-            bit = reader.get_bit()
-            if bit != -1:
-                while not tree_finder.find(bit):
-                    bit = reader.get_bit(0)
+        # get_bit keeps the last byte buffered until padding can be removed.
+        def consume(bit: str) -> None:
+            if tree_finder.find(bit):
+                assert isinstance(tree_finder.found, int)
                 file.write(bytes([tree_finder.found]))
-            else:
-                is_end_of_file = True
-                last_byte = reader.buffer
-                last_byte = last_byte[:-additional_bits]
-                for bit in last_byte:
-                    if tree_finder.find(bit):
-                        file.write(bytes([tree_finder.found]))
+
+        while isinstance(bit := reader.get_bit(), str):
+            consume(bit)
+        if additional_bits > len(reader.buffer):
+            raise ValueError("Invalid Huffman padding")
+        for digit in reader.buffer[: len(reader.buffer) - additional_bits]:
+            consume(digit)
+        if tree_finder.current_node is not tree:
+            raise ValueError("Truncated Huffman code")
 
     @staticmethod
     def encode_file(file_in_name: str, file_out_name: str) -> None:
@@ -343,6 +353,11 @@ class HuffmanCoding:
             open(file_out_name, mode="wb+") as file_out,
         ):
             signs_frequency = HuffmanCoding._get_char_frequency(file_in)
+            if not signs_frequency:
+                return
+            if len(signs_frequency) == 1:
+                # Give the sole symbol a one-bit code instead of an empty code.
+                signs_frequency[next(iter(signs_frequency)) ^ 1] = 0
             file_in.seek(0)
             tree = HuffmanCoding._create_tree(signs_frequency)
             codes = HuffmanCoding._generate_codes(tree)
@@ -355,7 +370,7 @@ class HuffmanCoding:
 
     @staticmethod
     def _encode_and_write_signs_to_file(
-        file: object, writer: HuffmanWriter, codes: dict[int, str]
+        file: BinaryIO, writer: HuffmanWriter, codes: dict[int, str]
     ) -> None:
         """Read bytes from file and write their Huffman codes.
 
@@ -371,7 +386,7 @@ class HuffmanCoding:
             sign = file.read(1)
 
     @staticmethod
-    def _get_char_frequency(file: object) -> dict[int, int]:
+    def _get_char_frequency(file: BinaryIO) -> dict[int, int]:
         """Count byte frequencies in a file.
 
         Args:

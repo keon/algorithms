@@ -15,7 +15,9 @@ class TestMisraGreis(unittest.TestCase):
     def test_misra_incorrect(self):
         self.assertEqual(None, misras_gries([1, 2, 5, 4, 5, 4, 4, 5, 4, 4, 5]))
         self.assertEqual(None, misras_gries([0, 0, 0, 2, 1, 1, 1]))
-        self.assertEqual(None, misras_gries([0, 0, 0, 1, 1, 1]))
+
+    def test_exact_threshold(self):
+        self.assertEqual({"0": 3, "1": 3}, misras_gries([0, 0, 0, 1, 1, 1]))
 
 
 class TestOneSparse(unittest.TestCase):

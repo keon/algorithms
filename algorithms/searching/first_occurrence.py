@@ -39,6 +39,6 @@ def first_occurrence(array: list[int], query: int) -> int:
             low = mid + 1
         else:
             high = mid
-    if array[low] == query:
+    if array and array[low] == query:
         return low
     return -1

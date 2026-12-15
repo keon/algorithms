@@ -13,8 +13,10 @@ Complexity:
 
 from __future__ import annotations
 
+from algorithms.common.list_node import ListNode
 
-def rotate_right(head: object | None, k: int) -> object | None:
+
+def rotate_right(head: ListNode | None, k: int) -> ListNode | None:
     """Rotate a linked list to the right by k positions.
 
     Args:
@@ -38,6 +40,7 @@ def rotate_right(head: object | None, k: int) -> object | None:
     current.next = head
     k = k % length
     for _ in range(length - k):
+        assert current.next is not None  # The list is circular here.
         current = current.next
     head = current.next
     current.next = None

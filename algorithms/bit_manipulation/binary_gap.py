@@ -31,6 +31,8 @@ def binary_gap(number: int) -> int:
         >>> binary_gap(8)
         0
     """
+    if number < 0:
+        raise ValueError("Expected non-negative input")
     last_one_position = None
     longest_gap = 0
     index = 0

@@ -13,6 +13,8 @@ Complexity:
 
 from __future__ import annotations
 
+from algorithms.map.valid_sudoku import is_valid_sudoku
+
 
 class Sudoku:
     """A Sudoku board solver."""
@@ -68,14 +70,19 @@ class Sudoku:
         Returns:
             True if a solution was found.
         """
-        if len(self.val) == 0:
+        if not is_valid_sudoku(self.board):
+            return False
+        return self._solve()
+
+    def _solve(self) -> bool:
+        if not self.val:
             return True
         kee = min(self.val.keys(), key=lambda x: len(self.val[x]))
         nums = self.val[kee]
         for n in nums:
-            update: dict[tuple[int, int], str | list[str]] = {kee: self.val[kee]}
-            if self._valid_one(n, kee, update) and self.solve():
-                    return True
+            update: dict[tuple[int, int], list[str]] = {kee: self.val[kee]}
+            if self._valid_one(n, kee, update) and self._solve():
+                return True
             self._undo(kee, update)
         return False
 
@@ -83,7 +90,7 @@ class Sudoku:
         self,
         n: str,
         kee: tuple[int, int],
-        update: dict[tuple[int, int], str | list[str]],
+        update: dict[tuple[int, int], list[str]],
     ) -> bool:
         """Place digit *n* at *kee* and propagate constraints.
 
@@ -104,16 +111,16 @@ class Sudoku:
                 or ind[1] == j
                 or (ind[0] // 3, ind[1] // 3) == (i // 3, j // 3)
             ):
-                    update[ind] = n
-                    self.val[ind].remove(n)
-                    if len(self.val[ind]) == 0:
-                        return False
+                update[ind] = self.val[ind].copy()
+                self.val[ind].remove(n)
+                if not self.val[ind]:
+                    return False
         return True
 
     def _undo(
         self,
         kee: tuple[int, int],
-        update: dict[tuple[int, int], str | list[str]],
+        update: dict[tuple[int, int], list[str]],
     ) -> None:
         """Revert the placement at *kee* using *update*.
 
@@ -122,11 +129,7 @@ class Sudoku:
             update: Undo log.
         """
         self.board[kee[0]][kee[1]] = "."
-        for k in update:
-            if k not in self.val:
-                self.val[k] = update[k]
-            else:
-                self.val[k].append(update[k])
+        self.val.update(update)
 
     def __str__(self) -> str:
         """Return a string representation of the board.

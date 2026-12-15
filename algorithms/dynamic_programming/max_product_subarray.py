@@ -16,8 +16,6 @@ Complexity:
 
 from __future__ import annotations
 
-from functools import reduce
-
 
 def max_product(nums: list[int]) -> int:
     """Find the maximum product of a contiguous subarray.
@@ -33,7 +31,8 @@ def max_product(nums: list[int]) -> int:
         6
     """
     lmin = lmax = gmax = nums[0]
-    for num in nums[1:]:
+    for i in range(1, len(nums)):
+        num = nums[i]
         t_1 = num * lmax
         t_2 = num * lmin
         lmax = max(max(t_1, t_2), num)
@@ -56,28 +55,21 @@ def subarray_with_max_product(arr: list[int]) -> tuple[int, list[int]]:
         >>> subarray_with_max_product([-2, -3, 6, 0, -7, -5])
         (36, [-2, -3, 6])
     """
-    length = len(arr)
-    product_so_far = max_product_end = 1
-    max_start_i = 0
-    so_far_start_i = so_far_end_i = 0
-    all_negative_flag = True
+    if not arr:
+        raise ValueError("Expected a nonempty array")
 
-    for i in range(length):
-        max_product_end *= arr[i]
-        if arr[i] > 0:
-            all_negative_flag = False
-
-        if max_product_end <= 0:
-            max_product_end = arr[i]
-            max_start_i = i
-
-        if product_so_far <= max_product_end:
-            product_so_far = max_product_end
-            so_far_end_i = i
-            so_far_start_i = max_start_i
-
-    if all_negative_flag:
-        product = reduce(lambda x, y: x * y, arr)
-        return product, arr
-
-    return product_so_far, arr[so_far_start_i : so_far_end_i + 1]
+    # A negative factor can turn the smallest product into the largest.
+    smallest = largest = best = arr[0]
+    small_start = large_start = start = end = 0
+    for i in range(1, len(arr)):
+        value = arr[i]
+        candidates = (
+            (value, i),
+            (smallest * value, small_start),
+            (largest * value, large_start),
+        )
+        smallest, small_start = min(candidates)
+        largest, large_start = max(candidates)
+        if largest > best:
+            best, start, end = largest, large_start, i
+    return best, arr[start : end + 1]

@@ -31,24 +31,20 @@ def check_bipartite(adj_list: list[list[int]]) -> bool:
     """
     vertices = len(adj_list)
 
-    set_type = [-1 for _ in range(vertices)]
-    set_type[0] = 0
-
-    queue = deque([0])
-
-    while queue:
-        current = queue.popleft()
-
-        if adj_list[current][current]:
-            return False
-
-        for adjacent in range(vertices):
-            if adj_list[current][adjacent]:
-                if set_type[adjacent] == set_type[current]:
+    colors = [-1] * vertices
+    for start in range(vertices):
+        if colors[start] != -1:
+            continue
+        colors[start] = 0
+        queue = deque([start])
+        while queue:
+            current = queue.popleft()
+            for adjacent, edge in enumerate(adj_list[current]):
+                if not edge:
+                    continue
+                if colors[adjacent] == colors[current]:
                     return False
-
-                if set_type[adjacent] == -1:
-                    set_type[adjacent] = 1 - set_type[current]
+                if colors[adjacent] == -1:
+                    colors[adjacent] = 1 - colors[current]
                     queue.append(adjacent)
-
     return True

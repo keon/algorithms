@@ -56,7 +56,7 @@ def find_min_rotate_recur(array: list[int], low: int, high: int) -> int:
         0
     """
     mid = (low + high) // 2
-    if mid == low:
+    if low == high:
         return array[low]
     if array[mid] > array[high]:
         return find_min_rotate_recur(array, mid + 1, high)

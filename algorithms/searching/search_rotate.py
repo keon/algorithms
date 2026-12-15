@@ -8,7 +8,7 @@ order; we identify that half and decide which side to search.
 Reference: https://en.wikipedia.org/wiki/Binary_search_algorithm
 
 Complexity:
-    Time:  O(1) best / O(log n) average / O(log n) worst
+    Time:  O(1) best / O(log n) average / O(n) worst with duplicates
     Space: O(1) iterative, O(log n) recursive
 """
 
@@ -38,7 +38,10 @@ def search_rotate(array: list[int], val: int) -> int:
         if val == array[mid]:
             return mid
 
-        if array[low] <= array[mid]:
+        if array[low] == array[mid] == array[high]:
+            low += 1
+            high -= 1
+        elif array[low] <= array[mid]:
             if array[low] <= val <= array[mid]:
                 high = mid - 1
             else:
@@ -74,6 +77,9 @@ def search_rotate_recur(
         >>> search_rotate_recur([4, 5, 6, 7, 0, 1, 2], 0, 6, 0)
         4
     """
+    while low < high and array[low] == array[high] != val:
+        low += 1
+        high -= 1
     if low > high:
         return -1
     mid = (low + high) // 2

@@ -33,10 +33,15 @@ def quick_sort(array: list[int]) -> list[int]:
 
 def _quick_sort_recursive(array: list[int], first: int, last: int) -> None:
     """Recursively sort *array[first..last]* in-place."""
-    if first < last:
+    # Recurse only on the smaller partition to bound stack depth.
+    while first < last:
         pivot = _partition(array, first, last)
-        _quick_sort_recursive(array, first, pivot - 1)
-        _quick_sort_recursive(array, pivot + 1, last)
+        if pivot - first < last - pivot:
+            _quick_sort_recursive(array, first, pivot - 1)
+            first = pivot + 1
+        else:
+            _quick_sort_recursive(array, pivot + 1, last)
+            last = pivot - 1
 
 
 def _partition(array: list[int], first: int, last: int) -> int:

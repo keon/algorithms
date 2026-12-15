@@ -48,10 +48,12 @@ def copy_random_pointer_v1(head: RandomListNode | None) -> RandomListNode | None
         current = current.next
     current = head
     while current:
-        node_map[current].next = node_map.get(current.next)
-        node_map[current].random = node_map.get(current.random)
+        node_map[current].next = node_map[current.next] if current.next else None
+        node_map[current].random = (
+            node_map.get(current.random) if current.random else None
+        )
         current = current.next
-    return node_map.get(head)
+    return node_map[head] if head else None
 
 
 def copy_random_pointer_v2(head: RandomListNode | None) -> RandomListNode | None:
@@ -70,14 +72,14 @@ def copy_random_pointer_v2(head: RandomListNode | None) -> RandomListNode | None
         >>> copied.label == 1 and copied.random is copied
         True
     """
-    copy: defaultdict[RandomListNode | None, RandomListNode | None] = defaultdict(
+    copies: defaultdict[RandomListNode, RandomListNode] = defaultdict(
         lambda: RandomListNode(0)
     )
-    copy[None] = None
     node = head
     while node:
-        copy[node].label = node.label
-        copy[node].next = copy[node.next]
-        copy[node].random = copy[node.random]
+        clone = copies[node]
+        clone.label = node.label
+        clone.next = copies[node.next] if node.next else None
+        clone.random = copies[node.random] if node.random else None
         node = node.next
-    return copy[head]
+    return copies[head] if head else None

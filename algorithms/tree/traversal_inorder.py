@@ -12,10 +12,10 @@ class Node:
 
 def inorder(root):
     """In order function"""
-    res = []
+    res: list[int] = []
     if not root:
         return res
-    stack = []
+    stack: list[Node] = []
     while root or stack:
         while root:
             stack.append(root)

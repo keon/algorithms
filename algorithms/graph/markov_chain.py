@@ -51,7 +51,7 @@ def next_state(chain: dict[Any, dict[Any, float]], current_state: Any) -> Any:
         >>> next_state(c, 'A')
         'A'
     """
-    next_state_map = chain.get(current_state)
+    next_state_map = chain[current_state]
     return _choose_state(next_state_map)
 
 

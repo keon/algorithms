@@ -10,7 +10,7 @@ def serialize(root):
         else:
             vals.append("#")
 
-    vals = []
+    vals: list[str] = []
     build_string(root)
     return " ".join(vals)
 

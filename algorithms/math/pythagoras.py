@@ -36,13 +36,24 @@ def pythagoras(
         >>> pythagoras(3, 4, "?")
         'Hypotenuse = 5.0'
     """
-    try:
-        if opposite == "?":
-            return "Opposite = " + str(((hypotenuse**2) - (adjacent**2)) ** 0.5)
-        if adjacent == "?":
-            return "Adjacent = " + str(((hypotenuse**2) - (opposite**2)) ** 0.5)
-        if hypotenuse == "?":
-            return "Hypotenuse = " + str(((opposite**2) + (adjacent**2)) ** 0.5)
-        return "You already know the answer!"
-    except Exception as err:
-        raise ValueError("invalid argument(s) were given.") from err
+    if (
+        opposite == "?"
+        and not isinstance(adjacent, str)
+        and not isinstance(hypotenuse, str)
+    ):
+        return "Opposite = " + str((hypotenuse**2 - adjacent**2) ** 0.5)
+    if (
+        adjacent == "?"
+        and not isinstance(opposite, str)
+        and not isinstance(hypotenuse, str)
+    ):
+        return "Adjacent = " + str((hypotenuse**2 - opposite**2) ** 0.5)
+    if (
+        hypotenuse == "?"
+        and not isinstance(opposite, str)
+        and not isinstance(adjacent, str)
+    ):
+        return "Hypotenuse = " + str((opposite**2 + adjacent**2) ** 0.5)
+    if "?" in (opposite, adjacent, hypotenuse):
+        raise ValueError("invalid argument(s) were given.")
+    return "You already know the answer!"

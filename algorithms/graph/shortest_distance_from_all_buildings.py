@@ -41,13 +41,14 @@ def shortest_distance(grid: list[list[int]]) -> int:
                 _bfs(grid, matrix, i, j, count)
                 count += 1
 
-    res = float("inf")
+    res: int | None = None
     for i in range(len(matrix)):
         for j in range(len(matrix[0])):
             if matrix[i][j][1] == count:
-                res = min(res, matrix[i][j][0])
+                distance = matrix[i][j][0]
+                res = distance if res is None else min(res, distance)
 
-    return res if res != float("inf") else -1
+    return res if res is not None else -1
 
 
 def _bfs(

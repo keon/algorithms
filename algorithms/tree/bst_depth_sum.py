@@ -22,8 +22,8 @@ from algorithms.data_structures.bst import BST
 
 
 def depth_sum(root, n):
-    if root:
-        return recur_depth_sum(root, 1)
+    """Weight the root at depth one. The legacy n argument is unused."""
+    return recur_depth_sum(root, 1)
 
 
 def recur_depth_sum(root, n):

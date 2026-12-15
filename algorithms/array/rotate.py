@@ -31,7 +31,9 @@ def rotate_v1(array: list[int], k: int) -> list[int]:
     """
     array = array[:]
     length = len(array)
-    for _ in range(k):
+    if not length:
+        return []
+    for _ in range(k % length):
         temp = array[length - 1]
         for position in range(length - 1, 0, -1):
             array[position] = array[position - 1]
@@ -61,6 +63,8 @@ def rotate_v2(array: list[int], k: int) -> list[int]:
             left += 1
             right -= 1
 
+    if not array:
+        return []
     length = len(array)
     k = k % length
     _reverse(array, 0, length - k - 1)
@@ -85,6 +89,8 @@ def rotate_v3(array: list[int] | None, k: int) -> list[int] | None:
     """
     if array is None:
         return None
+    if not array:
+        return []
     length = len(array)
     k = k % length
     return array[length - k :] + array[: length - k]

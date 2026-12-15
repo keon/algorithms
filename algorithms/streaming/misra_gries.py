@@ -34,12 +34,14 @@ def misras_gries(array: list[int], k: int = 2) -> dict[str, int] | None:
         >>> misras_gries([0, 0, 0, 0, 1, 1, 1, 2, 2], 3)
         {'0': 4, '1': 3}
     """
+    if k <= 0:
+        raise ValueError("k must be positive")
     keys: dict[str, int] = {}
     for item in array:
         val = str(item)
         if val in keys:
             keys[val] += 1
-        elif len(keys) < k - 1:
+        elif len(keys) < k:  # Keep ties at exactly n/k occurrences.
             keys[val] = 1
         else:
             for key in list(keys):
@@ -51,7 +53,7 @@ def misras_gries(array: list[int], k: int = 2) -> dict[str, int] | None:
     frequencies: dict[str, int] = {}
     for suspect in suspects:
         freq = _count_frequency(array, int(suspect))
-        if freq >= len(array) / k:
+        if freq * k >= len(array):
             frequencies[suspect] = freq
 
     return frequencies if frequencies else None

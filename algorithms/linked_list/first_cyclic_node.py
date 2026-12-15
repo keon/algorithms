@@ -36,7 +36,7 @@ def first_cyclic_node(head: Node | None) -> Node | None:
         2
     """
     runner = walker = head
-    while runner and runner.next:
+    while runner and runner.next and walker:
         runner = runner.next.next
         walker = walker.next
         if runner is walker:
@@ -46,6 +46,6 @@ def first_cyclic_node(head: Node | None) -> Node | None:
         return None
 
     walker = head
-    while runner is not walker:
+    while runner is not None and walker is not None and runner is not walker:
         runner, walker = runner.next, walker.next
     return runner

@@ -40,7 +40,7 @@ def planting_trees(trees: list[int], length: int, width: int) -> float:
 
     target_locations = [location * space_between_pairs for location in range(n_pairs)]
 
-    cmatrix = [[0 for _ in range(n_pairs + 1)] for _ in range(n_pairs + 1)]
+    cmatrix = [[0.0 for _ in range(n_pairs + 1)] for _ in range(n_pairs + 1)]
     for r_i in range(1, n_pairs + 1):
         cmatrix[r_i][0] = cmatrix[r_i - 1][0] + sqrt(
             width + abs(trees[r_i] - target_locations[r_i - 1]) ** 2

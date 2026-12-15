@@ -10,8 +10,8 @@ Complexity:
         Time:  O(n^2)
         Space: O(n)
     longest_increasing_subsequence_optimized:
-        Time:  O(n * log(x))  where x is the max element
-        Space: O(x)
+        Time:  O(n * log(n))
+        Space: O(n)
     longest_increasing_subsequence_optimized2:
         Time:  O(n * log(n))
         Space: O(n)
@@ -39,11 +39,11 @@ def longest_increasing_subsequence(sequence: list[int]) -> int:
         for j in range(0, i):
             if sequence[i] > sequence[j]:
                 counts[i] = max(counts[i], counts[j] + 1)
-    return max(counts)
+    return max(counts, default=0)
 
 
 def longest_increasing_subsequence_optimized(sequence: list[int]) -> int:
-    """Find length of LIS using a segment tree for O(n*log(x)) time.
+    """Find length of LIS using a segment tree for O(n*log(n)) time.
 
     Args:
         sequence: List of integers.
@@ -55,8 +55,10 @@ def longest_increasing_subsequence_optimized(sequence: list[int]) -> int:
         >>> longest_increasing_subsequence_optimized([10, 9, 2, 5, 3, 7, 101, 18])
         4
     """
-    max_val = max(sequence)
-    tree = [0] * (max_val << 2)
+    # Rank the values so negative and sparse inputs use linear space.
+    ranks = {value: i for i, value in enumerate(sorted(set(sequence)))}
+    max_val = len(ranks) - 1
+    tree = [0] * (4 * len(ranks))
 
     def _update(pos: int, left: int, right: int, target: int, vertex: int) -> None:
         if left == right:
@@ -81,7 +83,8 @@ def longest_increasing_subsequence_optimized(sequence: list[int]) -> int:
         )
 
     ans = 0
-    for element in sequence:
+    for value in sequence:
+        element = ranks[value]
         cur = _get_max(1, 0, max_val, 0, element - 1) + 1
         ans = max(ans, cur)
         _update(1, 0, max_val, element, cur)

@@ -27,6 +27,8 @@ def pigeonhole_sort(array: list[int]) -> list[int]:
         >>> pigeonhole_sort([3, 1, 2])
         [1, 2, 3]
     """
+    if not array:
+        return []
     max_value = max(array)
     min_value = min(array)
     size = max_value - min_value + 1

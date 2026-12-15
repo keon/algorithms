@@ -29,7 +29,7 @@ def longest_non_repeat_v1(string: str) -> int:
     """
     if string is None:
         return 0
-    char_index = {}
+    char_index: dict[str, int] = {}
     max_length = 0
     start = 0
     for index in range(len(string)):
@@ -56,7 +56,7 @@ def longest_non_repeat_v2(string: str) -> int:
     if string is None:
         return 0
     start, max_length = 0, 0
-    used_char = {}
+    used_char: dict[str, int] = {}
     for index, char in enumerate(string):
         if char in used_char and start <= used_char[char]:
             start = used_char[char] + 1
@@ -82,7 +82,7 @@ def get_longest_non_repeat_v1(string: str) -> tuple[int, str]:
     if string is None:
         return 0, ""
     substring = ""
-    char_index = {}
+    char_index: dict[str, int] = {}
     max_length = 0
     start = 0
     for index in range(len(string)):
@@ -112,7 +112,7 @@ def get_longest_non_repeat_v2(string: str) -> tuple[int, str]:
         return 0, ""
     substring = ""
     start, max_length = 0, 0
-    used_char = {}
+    used_char: dict[str, int] = {}
     for index, char in enumerate(string):
         if char in used_char and start <= used_char[char]:
             start = used_char[char] + 1
@@ -138,7 +138,7 @@ def get_longest_non_repeat_v3(string: str) -> tuple[int, str]:
         (3, 'abc')
     """
     longest_substring = ""
-    seen = set()
+    seen: set[str] = set()
     start_index = 0
     for i in range(len(string)):
         while string[i] in seen:

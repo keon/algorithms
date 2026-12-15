@@ -12,7 +12,7 @@ class Node:
 
 def postorder(root):
     res_temp = []
-    res = []
+    res: list[int] = []
     if not root:
         return res
     stack = []

@@ -28,6 +28,8 @@ def bucket_sort(array: list[int]) -> list[int]:
         >>> bucket_sort([3, 1, 2, 4])
         [1, 2, 3, 4]
     """
+    if not array:
+        return []
     num_buckets = len(array)
     buckets: list[list[int]] = [[] for _ in range(num_buckets)]
 

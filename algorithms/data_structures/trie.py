@@ -10,7 +10,9 @@ import collections
 
 class TrieNode:
     def __init__(self):
-        self.children = collections.defaultdict(TrieNode)
+        self.children: collections.defaultdict[str, TrieNode] = collections.defaultdict(
+            TrieNode
+        )
         self.is_word = False
 
 
@@ -27,15 +29,17 @@ class Trie:
     def search(self, word):
         current = self.root
         for letter in word:
-            current = current.children.get(letter)
-            if current is None:
+            child = current.children.get(letter)
+            if child is None:
                 return False
+            current = child
         return current.is_word
 
     def starts_with(self, prefix):
         current = self.root
         for letter in prefix:
-            current = current.children.get(letter)
-            if current is None:
+            child = current.children.get(letter)
+            if child is None:
                 return False
+            current = child
         return True

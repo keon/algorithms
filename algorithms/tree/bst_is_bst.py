@@ -21,13 +21,16 @@ Binary tree [1,2,3], return false.
 """
 
 
-def is_bst(root):
+from algorithms.common.tree_node import TreeNode
+
+
+def is_bst(root: TreeNode | None) -> bool:
     """
     :type root: TreeNode
     :rtype: bool
     """
 
-    stack = []
+    stack: list[TreeNode] = []
     pre = None
 
     while root or stack:

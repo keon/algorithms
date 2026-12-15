@@ -28,7 +28,7 @@ def two_sum(array: list[int], target: int) -> tuple[int, int] | None:
         >>> two_sum([2, 7, 11, 15], 9)
         (0, 1)
     """
-    seen = {}
+    seen: dict[int, int] = {}
     for index, num in enumerate(array):
         if num in seen:
             return seen[num], index

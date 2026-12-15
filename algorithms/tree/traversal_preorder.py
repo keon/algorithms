@@ -14,7 +14,7 @@ class Node:
 
 def preorder(root):
     """Function to Preorder"""
-    res = []
+    res: list[int] = []
     if not root:
         return res
     stack = []

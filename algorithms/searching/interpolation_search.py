@@ -36,9 +36,10 @@ def interpolation_search(array: list[int], search_key: int) -> int:
     low = 0
 
     while (low <= high) and (array[low] <= search_key <= array[high]):
-        pos = low + int(
-            ((search_key - array[low]) * (high - low)) / (array[high] - array[low])
-        )
+        if array[low] == array[high]:
+            return low
+        span = array[high] - array[low]
+        pos = low + (search_key - array[low]) * (high - low) // span
 
         if array[pos] == search_key:
             return pos

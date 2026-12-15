@@ -65,7 +65,7 @@ class RBTree:
         # find the position of inserted node
         while root is not None:
             insert_node_parent = root
-            root = root.right if insert_node_parent.val < node.val else root.left
+            root = root.right if insert_node_parent.val <= node.val else root.left
         # set the n ode's parent node
         node.parent = insert_node_parent
         if insert_node_parent is None:
@@ -137,6 +137,7 @@ class RBTree:
                 node.parent.color = 0
                 node.parent.parent.color = 1
                 self.left_rotate(node.parent.parent)
+        assert self.root is not None
         self.root.color = 0
 
     def transplant(self, node_u, node_v):
@@ -179,7 +180,13 @@ class RBTree:
         return temp_node
 
     def delete(self, node):
-        # find the node position
+        # A temporary black leaf retains the missing child's parent and side
+        # through rotations. Remove it once the black heights agree again.
+        leaf = None
+        removed = self.minimum(node.right) if node.left and node.right else node
+        if removed.color == 0 and not removed.left and not removed.right:
+            leaf = RBNode(None, 0, parent=removed)
+            removed.right = leaf
         node_color = node.color
         if node.left is None:
             temp_node = node.right
@@ -189,7 +196,7 @@ class RBTree:
             self.transplant(node, node.left)
         else:
             # both child exits ,and find minimum child of right child
-            node_min = self.minimum(node.right)
+            node_min = removed
             node_color = node_min.color
             temp_node = node_min.right
             ##
@@ -204,6 +211,8 @@ class RBTree:
         # when node is black, then need to fix it with 4 cases
         if node_color == 0:
             self.delete_fixup(temp_node)
+        if leaf is not None:
+            self.transplant(leaf, None)
 
     def delete_fixup(self, node):
         # 4 cases
@@ -248,8 +257,8 @@ class RBTree:
                 if node_brother.color == 1:
                     node_brother.color = 0
                     node.parent.color = 1
-                    self.left_rotate(node.parent)
-                    node_brother = node.parent.right
+                    self.right_rotate(node.parent)
+                    node_brother = node.parent.left
                 if (node_brother.left is None or node_brother.left.color == 0) and (
                     node_brother.right is None or node_brother.right.color == 0
                 ):
@@ -269,10 +278,10 @@ class RBTree:
         node.color = 0
 
     def inorder(self):
-        res = []
+        res: list[dict] = []
         if not self.root:
             return res
-        stack = []
+        stack: list[RBNode] = []
         root = self.root
         while root or stack:
             while root:

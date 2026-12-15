@@ -15,7 +15,7 @@ from __future__ import annotations
 
 
 class Node:
-    def __init__(self, val: object = None) -> None:
+    def __init__(self, val: int | str = 0) -> None:
         self.val = int(val)
         self.next: Node | None = None
 

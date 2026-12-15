@@ -37,9 +37,7 @@ def factorial(n: int, mod: int | None = None) -> int:
         raise ValueError("'n' must be a non-negative integer.")
     if mod is not None and not (isinstance(mod, int) and mod > 0):
         raise ValueError("'mod' must be a positive integer")
-    result = 1
-    if n == 0:
-        return 1
+    result = 1 if mod is None else 1 % mod
     for i in range(2, n + 1):
         result *= i
         if mod:
@@ -69,7 +67,7 @@ def factorial_recur(n: int, mod: int | None = None) -> int:
     if mod is not None and not (isinstance(mod, int) and mod > 0):
         raise ValueError("'mod' must be a positive integer")
     if n == 0:
-        return 1
+        return 1 if mod is None else 1 % mod
     result = n * factorial(n - 1, mod)
     if mod:
         result %= mod

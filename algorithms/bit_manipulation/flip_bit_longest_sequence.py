@@ -33,6 +33,8 @@ def flip_bit_longest_seq(number: int) -> int:
         >>> flip_bit_longest_seq(0)
         1
     """
+    if number < 0:
+        raise ValueError("Expected non-negative input")
     current_length = 0
     previous_length = 0
     max_length = 0

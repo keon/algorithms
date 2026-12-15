@@ -41,18 +41,21 @@ def add_two_numbers(left: Node, right: Node) -> Node:
     head = Node(0)
     current = head
     carry = 0
-    while left or right:
+    a: Node | None = left
+    b: Node | None = right
+    while a or b:
         carry //= 10
-        if left:
-            carry += left.val
-            left = left.next
-        if right:
-            carry += right.val
-            right = right.next
+        if a:
+            carry += a.val
+            a = a.next
+        if b:
+            carry += b.val
+            b = b.next
         current.next = Node(carry % 10)
         current = current.next
     if carry // 10 == 1:
         current.next = Node(1)
+    assert head.next is not None  # Both input lists are nonempty.
     return head.next
 
 

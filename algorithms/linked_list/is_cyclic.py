@@ -40,10 +40,10 @@ def is_cyclic(head: Node | None) -> bool:
     if not head:
         return False
     runner = head
-    walker = head
-    while runner.next and runner.next.next:
+    walker: Node | None = head
+    while runner.next and runner.next.next and walker:
         runner = runner.next.next
         walker = walker.next
-        if runner == walker:
+        if runner is walker:
             return True
     return False

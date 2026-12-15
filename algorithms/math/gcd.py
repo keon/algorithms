@@ -101,6 +101,9 @@ def gcd_bit(a: int, b: int) -> int:
         >>> gcd_bit(8, 12)
         4
     """
+    a, b = abs(a), abs(b)
+    if not a or not b:
+        return a or b
     tza = trailing_zero(a)
     tzb = trailing_zero(b)
     a >>= tza

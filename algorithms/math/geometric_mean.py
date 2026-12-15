@@ -50,7 +50,7 @@ def geometric_mean(numbers: list[float]) -> float:
     for num in numbers:
         product *= num
 
-    return product ** (1 / n)
+    return math.pow(product, 1 / n)
 
 
 def geometric_mean_logarithm(numbers: list[float]) -> float:

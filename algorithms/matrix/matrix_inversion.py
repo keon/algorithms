@@ -41,21 +41,15 @@ def invert_matrix(
         return [[-2]]
     elif len(matrix) < 2:
         return [[-3]]
-    elif get_determinant(matrix) == 0:
+    determinant = get_determinant(matrix)
+    if determinant == 0:
         return [[-4]]
-    elif len(matrix) == 2:
-        multiplier = 1 / get_determinant(matrix)
-        inverted = [[multiplier] * len(matrix) for _ in range(len(matrix))]
-        inverted[0][1] = inverted[0][1] * -1 * matrix[0][1]
-        inverted[1][0] = inverted[1][0] * -1 * matrix[1][0]
-        inverted[0][0] = multiplier * matrix[1][1]
-        inverted[1][1] = multiplier * matrix[0][0]
-        return inverted
-    else:
-        matrix_of_minors = _get_matrix_of_minors(matrix)
-        multiplier = fractions.Fraction(1, get_determinant(matrix))
-        inverted = _transpose_and_multiply(matrix_of_minors, multiplier)
-        return inverted
+    # Keep the historical float result for 2x2 matrices and exact fractions
+    # for larger integer matrices. Fraction denominators cannot be floats.
+    if len(matrix) > 2 and isinstance(determinant, int):
+        scale = fractions.Fraction(1, determinant)
+        return _transpose_and_multiply(_get_matrix_of_minors(matrix), scale)
+    return _transpose_and_multiply(_get_matrix_of_minors(matrix), 1 / determinant)
 
 
 def get_determinant(matrix: list[list[int | float]]) -> int | float:
@@ -71,10 +65,12 @@ def get_determinant(matrix: list[list[int | float]]) -> int | float:
         >>> get_determinant([[1, 2], [3, 4]])
         -2
     """
+    if len(matrix) == 1:
+        return matrix[0][0]
     if len(matrix) == 2:
         return (matrix[0][0] * matrix[1][1]) - (matrix[0][1] * matrix[1][0])
     sign = 1
-    det = 0
+    det: int | float = 0
     for i in range(len(matrix)):
         det += sign * matrix[0][i] * get_determinant(_get_minor(matrix, 0, i))
         sign *= -1
@@ -93,7 +89,7 @@ def _get_matrix_of_minors(
         Cofactor matrix.
     """
     size = len(matrix)
-    result = [[0] * size for _ in range(size)]
+    result: list[list[int | float]] = [[0] * size for _ in range(size)]
     for row in range(size):
         for col in range(len(matrix[0])):
             sign = 1 if (row + col) % 2 == 0 else -1
@@ -136,12 +132,7 @@ def _transpose_and_multiply(
     Returns:
         Transposed and scaled matrix.
     """
-    for row in range(len(matrix)):
-        for col in range(row + 1):
-            temp = matrix[row][col] * multiplier
-            matrix[row][col] = matrix[col][row] * multiplier
-            matrix[col][row] = temp
-    return matrix
+    return [[value * multiplier for value in row] for row in zip(*matrix, strict=True)]
 
 
 def _array_is_matrix(matrix: list[list]) -> bool:

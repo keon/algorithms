@@ -1,0 +1,89 @@
+import math
+
+import pytest
+
+from algorithms.math.chinese_remainder_theorem import solve_chinese_remainder
+from algorithms.math.factorial import factorial, factorial_recur
+from algorithms.math.fft import fft
+from algorithms.math.gcd import gcd_bit
+from algorithms.math.krishnamurthy_number import krishnamurthy_number
+from algorithms.math.modular_exponential import modular_exponential
+from algorithms.math.num_digits import num_digits
+from algorithms.math.polynomial import Monomial, Polynomial
+from algorithms.math.power import power, power_recur
+from algorithms.math.sqrt_precision_factor import square_root
+from algorithms.math.symmetry_group_cycle_index import (
+    cycle_product,
+    cycle_product_for_two_polynomials,
+    get_cycle_index_sym,
+)
+from algorithms.matrix.matrix_exponentiation import matrix_exponentiation
+from algorithms.matrix.matrix_inversion import invert_matrix
+from algorithms.matrix.sparse_dot_vector import dot_product
+
+
+def test_modular_identities():
+    for function in (power, power_recur, modular_exponential):
+        assert function(10, 0, 1) == 0
+        with pytest.raises(ValueError):
+            function(2, -1, 3)
+    for function in (factorial, factorial_recur):
+        assert function(0, 1) == function(1, 1) == 0
+    with pytest.raises(ValueError):
+        matrix_exponentiation([[1]], -1)
+
+
+def test_congruences():
+    assert solve_chinese_remainder([3, 5], [0, 0]) == 15
+    assert solve_chinese_remainder([11, 13], [10, 12]) == 142
+    with pytest.raises(ValueError):
+        solve_chinese_remainder([3], [3])
+
+
+def test_integer_limits():
+    assert gcd_bit(0, 12) == gcd_bit(12, 0) == 12
+    assert not krishnamurthy_number(-1)
+    for exponent in (16, 100, 1000):
+        assert num_digits(10**exponent - 1) == exponent
+        assert num_digits(10**exponent) == exponent + 1
+
+
+def test_newton_stopping_condition():
+    assert abs(square_root(0.0001) - 0.01) <= 0.001
+    assert square_root(2, 1e-20) == pytest.approx(math.sqrt(2))
+    with pytest.raises(ValueError):
+        square_root(-1)
+    with pytest.raises(ValueError):
+        square_root(math.inf)
+
+
+def test_invalid_fft_lengths():
+    for values in ([], [1, 2, 3]):
+        with pytest.raises(ValueError):
+            fft(values)
+
+
+def test_two_color_orbits():
+    for n in range(7):
+        polynomial = get_cycle_index_sym(n)
+        assert sum(term.substitute(2) for term in polynomial.monomials) == n + 1
+    index = get_cycle_index_sym(2)
+    assert cycle_product_for_two_polynomials(index, index, 2) == 7
+
+
+def test_inverse_with_floating_point_determinant():
+    matrix = [[0.5, 1, 0], [0, 2, 0], [0, 0, 4]]
+    assert invert_matrix(matrix) == [[2, -1, 0], [0, 0.5, 0], [0, 0, 0.25]]
+
+
+def test_sparse_dot_product_skips_unmatched_high_indices():
+    a = [(0, 1.5), (2, 4.0)]
+    b = [(0, 2.0), (1, 3.0), (3, 6.0)]
+    assert dot_product(a, b) == dot_product(b, a) == 3.0
+
+
+def test_polynomial_fractional_coefficients():
+    term = Monomial({1: 1}, 0.5)
+    assert cycle_product(term, term).substitute(2) == 0.5
+    polynomial = Polynomial([term, 1])
+    assert (polynomial * polynomial).subs(2) == 4

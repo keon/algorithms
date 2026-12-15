@@ -46,11 +46,11 @@ class WordDictionary:
                 if i == len(word) - 1:  # if last character
                     return any(
                         child.is_terminal
-                        for child in cur.children.itervalues()
+                        for child in cur.children.values()
                     )
                 return any(
                     self.search(word[i + 1 :], child)
-                    for child in cur.children.itervalues()
+                    for child in cur.children.values()
                 )
             # if letter
             if letter not in cur.children:

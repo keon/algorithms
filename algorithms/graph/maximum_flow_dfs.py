@@ -14,7 +14,6 @@ Complexity:
 from __future__ import annotations
 
 import copy
-import math
 
 
 def maximum_flow_dfs(adjacency_matrix: list[list[int]]) -> int:
@@ -32,11 +31,12 @@ def maximum_flow_dfs(adjacency_matrix: list[list[int]]) -> int:
         >>> maximum_flow_dfs([[0, 10, 0], [0, 0, 10], [0, 0, 0]])
         10
     """
+    if len(adjacency_matrix) < 2:
+        return 0
     new_array = copy.deepcopy(adjacency_matrix)
     total = 0
 
     while True:
-        min_flow = math.inf
         visited = [0] * len(new_array)
         path = [0] * len(new_array)
 
@@ -57,7 +57,7 @@ def maximum_flow_dfs(adjacency_matrix: list[list[int]]) -> int:
             break
 
         tmp = len(new_array) - 1
-
+        min_flow = new_array[path[tmp]][tmp]
         while tmp != 0:
             if min_flow > new_array[path[tmp]][tmp]:
                 min_flow = new_array[path[tmp]][tmp]
@@ -66,7 +66,9 @@ def maximum_flow_dfs(adjacency_matrix: list[list[int]]) -> int:
         tmp = len(new_array) - 1
 
         while tmp != 0:
-            new_array[path[tmp]][tmp] = new_array[path[tmp]][tmp] - min_flow
+            # Reverse residual capacity lets later paths reroute this flow.
+            new_array[path[tmp]][tmp] -= min_flow
+            new_array[tmp][path[tmp]] += min_flow
             tmp = path[tmp]
 
         total = total + min_flow

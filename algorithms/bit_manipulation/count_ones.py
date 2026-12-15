@@ -29,6 +29,8 @@ def count_ones_recur(number: int) -> int:
         >>> count_ones_recur(63)
         6
     """
+    if number < 0:
+        raise ValueError("Expected non-negative input")
     if not number:
         return 0
     return 1 + count_ones_recur(number & (number - 1))
@@ -49,6 +51,8 @@ def count_ones_iter(number: int) -> int:
         >>> count_ones_iter(63)
         6
     """
+    if number < 0:
+        raise ValueError("Expected non-negative input")
     count = 0
     while number:
         number &= number - 1

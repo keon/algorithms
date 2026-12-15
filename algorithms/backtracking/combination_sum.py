@@ -30,7 +30,9 @@ def combination_sum(candidates: list[int], target: int) -> list[list[int]]:
         [[2, 2, 3], [7]]
     """
     result: list[list[int]] = []
-    candidates.sort()
+    if any(value <= 0 for value in candidates):
+        raise ValueError("Candidates must be positive")
+    candidates = sorted(set(candidates))
     _dfs(candidates, target, 0, [], result)
     return result
 

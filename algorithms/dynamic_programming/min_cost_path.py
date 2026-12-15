@@ -14,8 +14,6 @@ Complexity:
 
 from __future__ import annotations
 
-_INF = float("inf")
-
 
 def min_cost(cost: list[list[int]]) -> int:
     """Compute the minimum cost to reach the last station from station 0.
@@ -32,13 +30,7 @@ def min_cost(cost: list[list[int]]) -> int:
         ...          [-1, -1, 0, 70], [-1, -1, -1, 0]])
         65
     """
-    length = len(cost)
-    dist = [_INF] * length
-
-    dist[0] = 0
-
-    for i in range(length):
-        for j in range(i + 1, length):
-            dist[j] = min(dist[j], dist[i] + cost[i][j])
-
-    return dist[length - 1]
+    dist = [0]
+    for j in range(1, len(cost)):
+        dist.append(min(dist[i] + cost[i][j] for i in range(j)))
+    return dist[-1]

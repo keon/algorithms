@@ -13,8 +13,6 @@ Complexity:
 
 from __future__ import annotations
 
-_INF = float("inf")
-
 
 def matrix_chain_order(array: list[int]) -> tuple[list[list[int]], list[list[int]]]:
     """Compute minimum multiplication cost and optimal split positions.
@@ -40,12 +38,11 @@ def matrix_chain_order(array: list[int]) -> tuple[list[list[int]], list[list[int
         for a in range(1, n - chain_length + 1):
             b = a + chain_length - 1
 
-            matrix[a][b] = _INF
             for c in range(a, b):
                 cost = (
                     matrix[a][c] + matrix[c + 1][b] + array[a - 1] * array[c] * array[b]
                 )
-                if cost < matrix[a][b]:
+                if c == a or cost < matrix[a][b]:
                     matrix[a][b] = cost
                     sol[a][b] = c
     return matrix, sol

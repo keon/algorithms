@@ -24,7 +24,7 @@ def _dfs(
     vertices: int,
     idx: int,
     sink: int,
-    current_flow: int = 1 << 63,
+    current_flow: int,
 ) -> int:
     """DFS helper for Ford-Fulkerson.
 
@@ -69,12 +69,14 @@ def ford_fulkerson(capacity: list[list[int]], source: int, sink: int) -> int:
         >>> ford_fulkerson([[0, 10, 0], [0, 0, 10], [0, 0, 0]], 0, 2)
         10
     """
+    if source == sink:
+        return 0
     vertices = len(capacity)
     ret = 0
     flow = [[0] * vertices for _ in range(vertices)]
     while True:
         visit = [False for _ in range(vertices)]
-        tmp = _dfs(capacity, flow, visit, vertices, source, sink)
+        tmp = _dfs(capacity, flow, visit, vertices, source, sink, sum(capacity[source]))
         if tmp:
             ret += tmp
         else:
@@ -97,6 +99,8 @@ def edmonds_karp(capacity: list[list[int]], source: int, sink: int) -> int:
         >>> edmonds_karp([[0, 10, 0], [0, 0, 10], [0, 0, 0]], 0, 2)
         10
     """
+    if source == sink:
+        return 0
     vertices = len(capacity)
     ret = 0
     flow = [[0] * vertices for _ in range(vertices)]
@@ -106,7 +110,7 @@ def edmonds_karp(capacity: list[list[int]], source: int, sink: int) -> int:
         visit = [False for _ in range(vertices)]
         par = [-1 for _ in range(vertices)]
         visit[source] = True
-        queue.put((source, 1 << 63))
+        queue.put((source, sum(capacity[source])))
         while queue.qsize():
             front = queue.get()
             idx, current_flow = front
@@ -172,7 +176,7 @@ def _dinic_dfs(
     idx: int,
     sink: int,
     work: list[int],
-    current_flow: int = 1 << 63,
+    current_flow: int,
 ) -> int:
     """DFS blocking flow for Dinic's algorithm.
 
@@ -219,6 +223,8 @@ def dinic(capacity: list[list[int]], source: int, sink: int) -> int:
         >>> dinic([[0, 10, 0], [0, 0, 10], [0, 0, 0]], 0, 2)
         10
     """
+    if source == sink:
+        return 0
     vertices = len(capacity)
     flow = [[0] * vertices for _ in range(vertices)]
     ret = 0
@@ -228,7 +234,9 @@ def dinic(capacity: list[list[int]], source: int, sink: int) -> int:
         if not _dinic_bfs(capacity, flow, level, source, sink):
             break
         while True:
-            tmp = _dinic_dfs(capacity, flow, level, source, sink, work)
+            tmp = _dinic_dfs(
+                capacity, flow, level, source, sink, work, sum(capacity[source])
+            )
             if tmp > 0:
                 ret += tmp
             else:

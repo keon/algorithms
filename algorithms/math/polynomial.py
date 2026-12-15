@@ -36,7 +36,8 @@ class Monomial:
             >>> _ = Monomial({1: 1})  # (a_1)^1
             >>> _ = Monomial({1: 3, 2: 2}, 12)  # 12(a_1)^3(a_2)^2
         """
-        self.variables = dict()
+        self.variables: dict[int, int] = {}
+        self.coeff: Fraction | float
 
         if coeff is None:
             coeff = Fraction(0, 1) if len(variables) == 0 else Fraction(1, 1)
@@ -87,7 +88,7 @@ class Monomial:
             raise ValueError("Can only compare monomials.")
         return other.variables == self.variables
 
-    def __add__(self, other: int | float | Fraction) -> Monomial:
+    def __add__(self, other: int | float | Fraction | Monomial) -> Monomial:
         """Add two monomials or a monomial with a scalar.
 
         Args:
@@ -129,7 +130,7 @@ class Monomial:
             return NotImplemented
         return self.equal_upto_scalar(other) and self.coeff == other.coeff
 
-    def __mul__(self, other: int | float | Fraction) -> Monomial:
+    def __mul__(self, other: int | float | Fraction | Monomial) -> Monomial:
         """Multiply two monomials or a monomial with a scalar.
 
         Args:
@@ -182,7 +183,7 @@ class Monomial:
             raise ValueError("Coefficient must not be 0.")
         return Monomial(mono, Monomial._rationalize_if_possible(1 / self.coeff)).clean()
 
-    def __truediv__(self, other: int | float | Fraction) -> Monomial:
+    def __truediv__(self, other: int | float | Fraction | Monomial) -> Monomial:
         """Divide this monomial by another monomial or scalar.
 
         Args:
@@ -205,7 +206,7 @@ class Monomial:
         o = other.inverse()
         return self.__mul__(o)
 
-    def __floordiv__(self, other: int | float | Fraction) -> Monomial:
+    def __floordiv__(self, other: int | float | Fraction | Monomial) -> Monomial:
         """Floor division (same as true division for monomials).
 
         Args:
@@ -238,7 +239,7 @@ class Monomial:
         }
         return Monomial(temp_variables, Monomial._rationalize_if_possible(self.coeff))
 
-    def __sub__(self, other: int | float | Fraction) -> Monomial:
+    def __sub__(self, other: int | float | Fraction | Monomial) -> Monomial:
         """Subtract a value from this monomial.
 
         Args:
@@ -275,7 +276,7 @@ class Monomial:
                     arr.append(i)
         return hash(tuple(arr))
 
-    def all_variables(self) -> set:
+    def all_variables(self) -> set[int]:
         """Get the set of all variable indices in this monomial.
 
         Returns:
@@ -286,7 +287,7 @@ class Monomial:
     def substitute(
         self,
         substitutions: int | float | Fraction | dict[int, int | float | Fraction],
-    ) -> Fraction:
+    ) -> Fraction | float:
         """Evaluate the monomial by substituting values for variables.
 
         Args:
@@ -355,9 +356,9 @@ class Polynomial:
         Raises:
             ValueError: If an element is not a valid type.
         """
-        self.monomials: set = set()
+        self.monomials: set[Monomial] = set()
         for m in monomials:
-            if any(map(lambda x: isinstance(m, x), [int, float, Fraction])):
+            if isinstance(m, (int, float, Fraction)):
                 self.monomials |= {Monomial({}, m)}
             elif isinstance(m, Monomial):
                 self.monomials |= {m}
@@ -385,7 +386,9 @@ class Polynomial:
         else:
             return num
 
-    def __add__(self, other: int | float | Fraction | Monomial) -> Polynomial:
+    def __add__(
+        self, other: int | float | Fraction | Monomial | Polynomial
+    ) -> Polynomial:
         """Add a polynomial, monomial, or scalar to this polynomial.
 
         Args:
@@ -432,7 +435,9 @@ class Polynomial:
                 "or Polynomials to Polynomials."
             )
 
-    def __sub__(self, other: int | float | Fraction | Monomial) -> Polynomial:
+    def __sub__(
+        self, other: int | float | Fraction | Monomial | Polynomial
+    ) -> Polynomial:
         """Subtract a polynomial, monomial, or scalar from this polynomial.
 
         Args:
@@ -481,7 +486,9 @@ class Polynomial:
                 "Monomials, or Polynomials from Polynomials."
             )
 
-    def __mul__(self, other: int | float | Fraction | Monomial) -> Polynomial:
+    def __mul__(
+        self, other: int | float | Fraction | Monomial | Polynomial
+    ) -> Polynomial:
         """Multiply this polynomial by another polynomial, monomial, or scalar.
 
         Args:
@@ -516,7 +523,9 @@ class Polynomial:
                 "Monomials, or Polynomials with Polynomials."
             )
 
-    def __floordiv__(self, other: int | float | Fraction | Monomial) -> Polynomial:
+    def __floordiv__(
+        self, other: int | float | Fraction | Monomial | Polynomial
+    ) -> Polynomial:
         """Floor division (same as true division for polynomials).
 
         Args:
@@ -527,7 +536,9 @@ class Polynomial:
         """
         return self.__truediv__(other)
 
-    def __truediv__(self, other: int | float | Fraction | Monomial) -> Polynomial:
+    def __truediv__(
+        self, other: int | float | Fraction | Monomial | Polynomial
+    ) -> Polynomial:
         """Divide this polynomial by another value.
 
         Args:
@@ -565,19 +576,15 @@ class Polynomial:
         """
         return Polynomial(list({m.clone() for m in self.all_monomials()}))
 
-    def variables(self) -> set:
+    def variables(self) -> set[int]:
         """Get all variable indices present in this polynomial.
 
         Returns:
             A set of variable indices.
         """
-        res = set()
-        for i in self.all_monomials():
-            res |= {j for j in i.variables}
-        res = list(res)
-        return set(res)
+        return {key for term in self.all_monomials() for key in term.variables}
 
-    def all_monomials(self) -> Iterable[Monomial]:
+    def all_monomials(self) -> set[Monomial]:
         """Get all non-zero monomials in this polynomial.
 
         Returns:
@@ -637,7 +644,7 @@ class Polynomial:
         if not self.variables().issubset(set(substitutions.keys())):
             raise ValueError("Some variables didn't receive their values.")
 
-        ans = 0
+        ans: Fraction | float = Fraction(0)
         for m in self.all_monomials():
             ans += Polynomial._rationalize_if_possible(m.substitute(substitutions))
         return Polynomial._rationalize_if_possible(ans)
