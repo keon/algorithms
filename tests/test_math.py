@@ -548,6 +548,15 @@ class TestNumberOfPerfectSquares(unittest.TestCase):
         self.assertEqual(3, num_perfect_squares(9999999993))
         self.assertEqual(1, num_perfect_squares(9))
 
+    def test_num_perfect_squares_large(self):
+        # Too large to convert to float
+        self.assertEqual(1, num_perfect_squares(10**400))
+        self.assertEqual(4, num_perfect_squares(7 * 4**600))
+        # Square roots above 2**53 are not exact as floats
+        self.assertEqual(1, num_perfect_squares((2**53 + 1) ** 2))
+        self.assertEqual(2, num_perfect_squares((2**53 + 1) ** 2 + 1))
+        self.assertEqual(1, num_perfect_squares((2**53 + 2**27 + 1) ** 2))
+
 
 class TestChineseRemainderSolver(unittest.TestCase):
     def test_k_three(self):
