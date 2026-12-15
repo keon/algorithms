@@ -34,3 +34,12 @@ class TreeNode:
     @data.setter
     def data(self, value: int) -> None:
         self.val = value
+
+
+class Node(TreeNode):
+    """Legacy traversal nodes compare by identity and can be used as keys."""
+
+    def __eq__(self, other: object) -> bool:
+        return self is other
+
+    __hash__ = object.__hash__

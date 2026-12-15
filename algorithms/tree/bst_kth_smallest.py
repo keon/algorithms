@@ -1,8 +1,9 @@
-from algorithms.common.tree_node import TreeNode as Node
+from algorithms.common.tree_node import Node as Node
+from algorithms.common.tree_node import TreeNode
 
 
 def kth_smallest(root, k):
-    stack: list[Node] = []
+    stack: list[TreeNode] = []
     while root or stack:
         while root:
             stack.append(root)

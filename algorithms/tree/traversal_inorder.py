@@ -2,15 +2,16 @@
 Time complexity : O(n)
 """
 
-from algorithms.common.tree_node import TreeNode as Node
+from algorithms.common.tree_node import Node as Node
+from algorithms.common.tree_node import TreeNode
 
 
-def inorder(root: Node | None) -> list[int]:
+def inorder(root: TreeNode | None) -> list[int]:
     """In order function"""
     res: list[int] = []
     if not root:
         return res
-    stack: list[Node] = []
+    stack: list[TreeNode] = []
     while root or stack:
         while root:
             stack.append(root)
@@ -21,7 +22,7 @@ def inorder(root: Node | None) -> list[int]:
     return res
 
 
-def inorder_rec(root: Node | None, res: list[int] | None = None) -> list[int]:
+def inorder_rec(root: TreeNode | None, res: list[int] | None = None) -> list[int]:
     """Recursive Implementation"""
     if root is None:
         return []

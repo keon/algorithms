@@ -2,10 +2,11 @@
 Time complexity : O(n)
 """
 
-from algorithms.common.tree_node import TreeNode as Node
+from algorithms.common.tree_node import Node as Node
+from algorithms.common.tree_node import TreeNode
 
 
-def postorder(root: Node | None) -> list[int]:
+def postorder(root: TreeNode | None) -> list[int]:
     res_temp = []
     res: list[int] = []
     if not root:
@@ -25,7 +26,7 @@ def postorder(root: Node | None) -> list[int]:
 
 
 # Recursive Implementation
-def postorder_rec(root: Node | None, res: list[int] | None = None) -> list[int]:
+def postorder_rec(root: TreeNode | None, res: list[int] | None = None) -> list[int]:
     if root is None:
         return []
     if res is None:

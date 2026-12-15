@@ -14,19 +14,15 @@ Operations and complexities (n = number of nodes):
 """
 from __future__ import annotations
 
+from algorithms.common.tree_node import Node as LegacyTreeNode
 from algorithms.common.tree_node import TreeNode
 
 
-class Node(TreeNode):
+class Node(LegacyTreeNode):
     """Keep the original BST constructor and node identity semantics."""
 
     def __init__(self, data: int) -> None:
         super().__init__(data)
-
-    def __eq__(self, other: object) -> bool:
-        return self is other
-
-    __hash__ = object.__hash__
 
 
 class BST:

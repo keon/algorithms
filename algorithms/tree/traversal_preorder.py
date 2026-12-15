@@ -2,10 +2,11 @@
 Time complexity : O(n)
 """
 
-from algorithms.common.tree_node import TreeNode as Node
+from algorithms.common.tree_node import Node as Node
+from algorithms.common.tree_node import TreeNode
 
 
-def preorder(root: Node | None) -> list[int]:
+def preorder(root: TreeNode | None) -> list[int]:
     """Function to Preorder"""
     res: list[int] = []
     if not root:
@@ -22,7 +23,7 @@ def preorder(root: Node | None) -> list[int]:
     return res
 
 
-def preorder_rec(root: Node | None, res: list[int] | None = None) -> list[int]:
+def preorder_rec(root: TreeNode | None, res: list[int] | None = None) -> list[int]:
     """Recursive Implementation"""
     if root is None:
         return []

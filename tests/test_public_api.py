@@ -17,6 +17,10 @@ from algorithms.linked_list.partition import Node as PartitionNode
 from algorithms.linked_list.partition import partition
 from algorithms.tree import inorder
 from algorithms.tree.bst_depth_sum import depth_sum
+from algorithms.tree.bst_kth_smallest import Node as RankNode
+from algorithms.tree.traversal_inorder import Node as InorderNode
+from algorithms.tree.traversal_postorder import Node as PostorderNode
+from algorithms.tree.traversal_preorder import Node as PreorderNode
 
 
 def test_graph_consumers() -> None:
@@ -52,6 +56,11 @@ def test_list_consumers() -> None:
 
 def test_legacy_constructors() -> None:
     assert BSTNode(data=1).val == 1
+    for node_type in (RankNode, InorderNode, PostorderNode, PreorderNode):
+        left = node_type(val=1)
+        right = node_type(val=1)
+        assert len({left, right}) == 2
+        assert inorder(TreeNode(2, left, right)) == [1, 2, 1]
     assert ListNode().value == 0
     assert IntersectionNode().value is None
     assert MergeNode(x="a").value == "a"
