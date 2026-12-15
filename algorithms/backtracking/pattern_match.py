@@ -52,7 +52,8 @@ def _backtrack(
             if _backtrack(pattern[1:], string[end:], mapping):
                 return True
             del mapping[pattern[0]]
-        elif pattern[0] in mapping and mapping[pattern[0]] == string[:end]:
-            if _backtrack(pattern[1:], string[end:], mapping):
-                return True
+        elif mapping.get(pattern[0]) == string[:end] and _backtrack(
+            pattern[1:], string[end:], mapping
+        ):
+            return True
     return False
