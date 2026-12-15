@@ -51,6 +51,7 @@ jobs:
         run: |
           python -m pip install -e ".[dev]"
           python -m mypy algorithms
+          python tools/catalog.py --check
 
       - name: Build and inspect the source distribution and wheel
         run: |
@@ -66,4 +67,5 @@ jobs:
           cd "$RUNNER_TEMP"
           "$client" -I "$GITHUB_WORKSPACE/tools/check_install.py"
           "$client" -I test_public_api.py
+          "$client" -I "$GITHUB_WORKSPACE/tools/check_examples.py"
           python -m mypy --strict --python-executable "$client" test_public_api.py

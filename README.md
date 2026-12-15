@@ -3,9 +3,9 @@
 
 # algorithms
 
-Minimal, clean, and well-documented implementations of data structures and algorithms in Python 3.
+Minimal, clean, and well-documented implementations of data structures and algorithms in Python 3.10 and later.
 
-Each file is self-contained with docstrings, type hints, and complexity notes &mdash; designed to be read and learned from.
+Browse the [algorithm catalog](#algorithms) or [data structures](#data-structures) to find implementations, examples and complexity notes.
 
 ## Quick Start
 
@@ -21,13 +21,43 @@ pip install algorithms
 from algorithms.sorting import merge_sort
 
 print(merge_sort([38, 27, 43, 3, 9, 82, 10]))
-# [3, 9, 10, 27, 38, 43, 82]
+# => [3, 9, 10, 27, 38, 43, 82]
 ```
 
 ```python
 from algorithms.data_structures import BinaryHeap, Trie, BST
 from algorithms.graph import dijkstra, bellman_ford
-from algorithms.tree import TreeNode
+from algorithms import Graph, ListNode, TreeNode
+```
+
+### Shared types
+
+Import `Graph`, `ListNode` and `TreeNode` from `algorithms`. The
+`algorithms.data_structures` package also exports the containers. Its
+`SinglyLinkedListNode.value` and `BST` nodes' `data` refer to the same
+values as `val` on the shared nodes.
+
+| Graph input | Algorithms |
+|---|---|
+| `Graph` or a mapping of nodes to neighbor iterables | `bfs_traverse`, `dfs_traverse`, `dfs_traverse_recursive` |
+| `Graph` or a mapping of nodes to neighbor-weight mappings | `dijkstra` for nonnegative weights, `bellman_ford` for graphs that may have negative weights |
+| Adjacency matrix | `all_pairs_shortest_path` and the `Dijkstra` class |
+| Vertex count and a list of directed edges | `topological_sort` |
+
+`Graph.unweighted` assigns a weight of one to each edge. Pass
+`directed=False` to add the reverse edges too.
+
+```python
+from algorithms import Graph, ListNode
+from algorithms.graph import dijkstra
+from algorithms.linked_list import merge_two_list, reverse_list
+
+graph = Graph.unweighted({"a": ["b"], "b": ["c"]})
+print(dijkstra(graph, "a", "c"))
+# => (2, ['a', 'b', 'c'])
+head = reverse_list(merge_two_list(ListNode(1), ListNode(2)))
+print(head.val)
+# => 2
 ```
 
 ### Examples
@@ -46,7 +76,7 @@ graph = {
     "t": {"c": 3, "d": 5},
 }
 print(dijkstra(graph, "s", "t"))
-# (8, ['s', 'b', 'd', 't'])
+# => (8, ['s', 'b', 'd', 't'])
 ```
 
 **Dynamic programming &mdash; coin change:**
@@ -56,7 +86,7 @@ from algorithms.dynamic_programming import count
 
 # Number of ways to make amount 10 using denominations [2, 5, 3, 6]
 print(count([2, 5, 3, 6], 10))
-# 5
+# => 5
 ```
 
 **Backtracking &mdash; generate permutations:**
@@ -64,8 +94,8 @@ print(count([2, 5, 3, 6], 10))
 ```python
 from algorithms.backtracking import permute
 
-print(permute([1, 2, 3]))
-# [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]
+print(sorted(permute([1, 2, 3])))
+# => [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]
 ```
 
 **Data structures &mdash; binary heap:**
@@ -76,8 +106,8 @@ from algorithms.data_structures import BinaryHeap
 heap = BinaryHeap()
 for val in [5, 3, 8, 1, 9]:
     heap.insert(val)
-print(heap.remove_min())  # 1
-print(heap.remove_min())  # 3
+print(heap.remove_min())  # => 1
+print(heap.remove_min())  # => 3
 ```
 
 **Searching &mdash; binary search:**
@@ -86,7 +116,7 @@ print(heap.remove_min())  # 3
 from algorithms.searching import binary_search
 
 print(binary_search([1, 3, 5, 7, 9, 11], 7))
-# 3   (index of target)
+# => 3
 ```
 
 **Tree &mdash; inorder traversal:**
@@ -102,7 +132,7 @@ root.left.left = TreeNode(1)
 root.left.right = TreeNode(3)
 
 print(inorder(root))
-# [1, 2, 3, 4, 6]
+# => [1, 2, 3, 4, 6]
 ```
 
 **String &mdash; Knuth-Morris-Pratt pattern matching:**
@@ -111,10 +141,12 @@ print(inorder(root))
 from algorithms.string import knuth_morris_pratt
 
 print(knuth_morris_pratt("abxabcabcaby", "abcaby"))
-# 6   (starting index of match)
+# => [6]
 ```
 
 ### Run Tests
+
+Follow the [development setup](CONTRIBUTING.md) to install the test dependencies.
 
 ```bash
 python -m pytest tests/
@@ -124,6 +156,7 @@ python -m pytest tests/
 
 ```
 algorithms/
+    common/              # Shared Graph, ListNode and TreeNode types
     data_structures/     # Reusable data structure implementations
     array/               # Array manipulation algorithms
     backtracking/        # Constraint satisfaction & enumeration
@@ -145,7 +178,9 @@ algorithms/
     streaming/           # Streaming & sketching algorithms
     string/              # String matching, manipulation, parsing
     tree/                # Tree algorithms (traversal, BST ops, ...)
-tests/                   # One test file per topic
+tests/                   # Topic suites and public API regression tests
+tools/                   # Catalog generation and package verification
+docs/                    # Searchable website and its generated catalog
 ```
 
 ## Data Structures
@@ -154,25 +189,26 @@ All core data structures live in [`algorithms/data_structures/`](algorithms/data
 
 | Data Structure | Module | Key Classes |
 |---|---|---|
-| AVL Tree | `avl_tree.py` | `AvlTree` |
-| B-Tree | `b_tree.py` | `BTree` |
-| Binary Search Tree | `bst.py` | `BST` |
-| Fenwick Tree | `fenwick_tree.py` | `Fenwick_Tree` |
-| Graph | `graph.py` | `Node`, `DirectedEdge`, `DirectedGraph` |
-| Hash Table | `hash_table.py` | `HashTable`, `ResizableHashTable` |
-| Heap | `heap.py` | `BinaryHeap` |
-| KD Tree | `kd_tree.py` | `KDTree` |
-| Linked List | `linked_list.py` | `SinglyLinkedListNode`, `DoublyLinkedListNode` |
-| Priority Queue | `priority_queue.py` | `PriorityQueue` |
-| Queue | `queue.py` | `ArrayQueue`, `LinkedListQueue` |
-| Red-Black Tree | `red_black_tree.py` | `RBTree` |
-| Segment Tree | `segment_tree.py`, `iterative_segment_tree.py` | `SegmentTree` |
-| Separate Chaining Hash Table | `separate_chaining_hash_table.py` | `SeparateChainingHashTable` |
-| Sqrt Decomposition | `sqrt_decomposition.py` | `SqrtDecomposition` |
-| Stack | `stack.py` | `ArrayStack`, `LinkedListStack` |
-| Trie | `trie.py` | `Trie` |
-| Union-Find | `union_find.py` | `Union` |
-| vEB Tree | `veb_tree.py` | `VEBTree` |
+| AVL Tree | [`avl_tree.py`](algorithms/data_structures/avl_tree.py) | `AvlTree` |
+| B-Tree | [`b_tree.py`](algorithms/data_structures/b_tree.py) | `BTree` |
+| Binary Search Tree | [`bst.py`](algorithms/data_structures/bst.py) | `BST` |
+| Fenwick Tree | [`fenwick_tree.py`](algorithms/data_structures/fenwick_tree.py) | `Fenwick_Tree` |
+| Graph | [`graph.py`](algorithms/data_structures/graph.py) | `Node`, `DirectedEdge`, `DirectedGraph` |
+| Hash Table | [`hash_table.py`](algorithms/data_structures/hash_table.py) | `HashTable`, `ResizableHashTable` |
+| Heap | [`heap.py`](algorithms/data_structures/heap.py) | `BinaryHeap` |
+| Iterative Segment Tree | [`iterative_segment_tree.py`](algorithms/data_structures/iterative_segment_tree.py) | `SegmentTree` |
+| KD Tree | [`kd_tree.py`](algorithms/data_structures/kd_tree.py) | `KDTree` |
+| Linked List | [`linked_list.py`](algorithms/data_structures/linked_list.py) | `SinglyLinkedListNode`, `DoublyLinkedListNode` |
+| Priority Queue | [`priority_queue.py`](algorithms/data_structures/priority_queue.py) | `PriorityQueue` |
+| Queue | [`queue.py`](algorithms/data_structures/queue.py) | `ArrayQueue`, `LinkedListQueue` |
+| Red-Black Tree | [`red_black_tree.py`](algorithms/data_structures/red_black_tree.py) | `RBTree` |
+| Segment Tree | [`segment_tree.py`](algorithms/data_structures/segment_tree.py) | `SegmentTree` |
+| Separate Chaining Hash Table | [`separate_chaining_hash_table.py`](algorithms/data_structures/separate_chaining_hash_table.py) | `SeparateChainingHashTable` |
+| Sqrt Decomposition | [`sqrt_decomposition.py`](algorithms/data_structures/sqrt_decomposition.py) | `SqrtDecomposition` |
+| Stack | [`stack.py`](algorithms/data_structures/stack.py) | `ArrayStack`, `LinkedListStack` |
+| Trie | [`trie.py`](algorithms/data_structures/trie.py) | `Trie` |
+| Union-Find | [`union_find.py`](algorithms/data_structures/union_find.py) | `Union` |
+| vEB Tree | [`veb_tree.py`](algorithms/data_structures/veb_tree.py) | `VEBTree` |
 
 ## Algorithms
 
@@ -209,12 +245,12 @@ All core data structures live in [`algorithms/data_structures/`](algorithms/data
 - [generate_abbreviations](algorithms/backtracking/generate_abbreviations.py) &mdash; generate all possible abbreviations of a word
 - [generate_parenthesis](algorithms/backtracking/generate_parenthesis.py) &mdash; generate all valid parenthesis combinations
 - [letter_combination](algorithms/backtracking/letter_combination.py) &mdash; phone keypad digit-to-letter combinations
+- [minimax](algorithms/backtracking/minimax.py) &mdash; game-tree search with alpha-beta pruning
 - [palindrome_partitioning](algorithms/backtracking/palindrome_partitioning.py) &mdash; partition a string into palindromic substrings
 - [pattern_match](algorithms/backtracking/pattern_match.py) &mdash; match a string to a pattern via bijection mapping
 - [permute](algorithms/backtracking/permute.py) &mdash; generate all permutations of distinct elements
 - [permute_unique](algorithms/backtracking/permute_unique.py) &mdash; generate unique permutations when duplicates exist
 - [subsets](algorithms/backtracking/subsets.py) &mdash; generate all subsets (power set)
-- [minimax](algorithms/backtracking/minimax.py) &mdash; game-tree search with alpha-beta pruning
 - [subsets_unique](algorithms/backtracking/subsets_unique.py) &mdash; generate unique subsets when duplicates exist
 
 ### Bit Manipulation
@@ -353,7 +389,7 @@ All core data structures live in [`algorithms/data_structures/`](algorithms/data
 
 - [is_anagram](algorithms/map/is_anagram.py) &mdash; check if two strings are anagrams via character counting
 - [is_isomorphic](algorithms/map/is_isomorphic.py) &mdash; check if two strings have the same character mapping structure
-- [longest_common_subsequence](algorithms/map/longest_common_subsequence.py) &mdash; longest common substring using a hash map
+- [longest_common_substring](algorithms/map/longest_common_substring.py) &mdash; longest common substring when the second string has distinct characters
 - [longest_palindromic_subsequence](algorithms/map/longest_palindromic_subsequence.py) &mdash; longest palindromic substring via hash map
 - [randomized_set](algorithms/map/randomized_set.py) &mdash; O(1) insert, delete, and get-random data structure
 - [valid_sudoku](algorithms/map/valid_sudoku.py) &mdash; validate a Sudoku board configuration
@@ -362,6 +398,7 @@ All core data structures live in [`algorithms/data_structures/`](algorithms/data
 ### Math
 
 - [base_conversion](algorithms/math/base_conversion.py) &mdash; convert integers between arbitrary number bases
+- [chebyshev_distance](algorithms/math/chebyshev_distance.py) &mdash; maximum absolute difference between corresponding coordinates
 - [chinese_remainder_theorem](algorithms/math/chinese_remainder_theorem.py) &mdash; solve a system of modular congruences
 - [combination](algorithms/math/combination.py) &mdash; compute binomial coefficients (n choose r)
 - [cosine_similarity](algorithms/math/cosine_similarity.py) &mdash; compute cosine similarity between two vectors
@@ -376,6 +413,7 @@ All core data structures live in [`algorithms/data_structures/`](algorithms/data
 - [find_primitive_root_simple](algorithms/math/find_primitive_root_simple.py) &mdash; find a primitive root modulo a prime
 - [gcd](algorithms/math/gcd.py) &mdash; greatest common divisor and least common multiple
 - [generate_strobogrammtic](algorithms/math/generate_strobogrammtic.py) &mdash; generate strobogrammatic numbers of length n
+- [geometric_mean](algorithms/math/geometric_mean.py) &mdash; nth root of the product of n values
 - [goldbach](algorithms/math/goldbach.py) &mdash; decompose an even number into a sum of two primes (Goldbach's conjecture)
 - [hailstone](algorithms/math/hailstone.py) &mdash; Collatz conjecture (hailstone) sequence
 - [is_strobogrammatic](algorithms/math/is_strobogrammatic.py) &mdash; check if a number looks the same upside-down
@@ -540,8 +578,8 @@ All core data structures live in [`algorithms/data_structures/`](algorithms/data
 - [roman_to_int](algorithms/string/roman_to_int.py) &mdash; convert a Roman numeral string to an integer
 - [rotate](algorithms/string/rotate.py) &mdash; rotate a string by k positions
 - [strip_url_params](algorithms/string/strip_url_params.py) &mdash; remove duplicate query parameters from a URL
-- [swap_characters](algorithms/string/swap_characters.py) &mdash; check if one character swap can make two strings equal
 - [strong_password](algorithms/string/strong_password.py) &mdash; check minimum changes needed for a strong password
+- [swap_characters](algorithms/string/swap_characters.py) &mdash; check if one character swap can make two strings equal
 - [text_justification](algorithms/string/text_justification.py) &mdash; justify text lines to a specified width
 - [unique_morse](algorithms/string/unique_morse.py) &mdash; count unique Morse code representations of words
 - [validate_coordinates](algorithms/string/validate_coordinates.py) &mdash; validate geographic latitude/longitude coordinates
