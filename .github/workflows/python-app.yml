@@ -29,10 +29,41 @@ jobs:
           pip install -e ".[dev]"
 
       - name: Lint with ruff
-        run: ruff check algorithms/ tests/
+        run: ruff check algorithms/ tests/ tools/
 
       - name: Test with pytest
         run: python -m pytest
 
       - name: Test documentation examples
         run: python -m pytest --doctest-modules algorithms/
+
+  package:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6
+        with:
+          python-version: "3.13"
+
+      - name: Check package types
+        run: |
+          python -m pip install -e ".[dev]"
+          python -m mypy algorithms
+
+      - name: Build and inspect the source distribution and wheel
+        run: |
+          python -m build
+          python tools/check_distribution.py
+
+      - name: Run and type-check clients against the installed wheel
+        run: |
+          python -m venv "$RUNNER_TEMP/consumer"
+          client="$RUNNER_TEMP/consumer/bin/python"
+          "$client" -m pip install --no-index dist/*.whl
+          cp tests/test_public_api.py "$RUNNER_TEMP/"
+          cd "$RUNNER_TEMP"
+          "$client" -I "$GITHUB_WORKSPACE/tools/check_install.py"
+          "$client" -I test_public_api.py
+          python -m mypy --strict --python-executable "$client" test_public_api.py

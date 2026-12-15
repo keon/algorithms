@@ -29,8 +29,9 @@ Repository = "https://github.com/keon/algorithms"
 [project.optional-dependencies]
 dev = [
     "pytest",
-    "ruff",
-    "mypy",
+    "ruff==0.17.7",
+    "mypy==1.14.1",
+    "build",
     "black",
 ]
 
