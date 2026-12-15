@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68.0"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -34,8 +34,15 @@ dev = [
     "black",
 ]
 
+[tool.setuptools]
+include-package-data = false
+
 [tool.setuptools.packages.find]
-exclude = ["tests", "tests.*", "tools", "tools.*", "docs", "docs.*"]
+include = ["algorithms", "algorithms.*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+algorithms = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
