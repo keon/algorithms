@@ -176,5 +176,5 @@ class ResizableHashTable(HashTable):
         self._keys = [self._empty] * self.size
         self._values = [self._empty] * self.size
         for key, value in zip(keys, values, strict=False):
-            if key is not self._empty and key is not self._deleted:
+            if isinstance(key, int):
                 self.put(key, value)

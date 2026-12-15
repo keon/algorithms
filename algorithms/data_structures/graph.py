@@ -86,16 +86,14 @@ class DirectedGraph:
         if load_dict is None:
             load_dict = {}
         self.nodes: list[Node] = []
+        self._by_name: dict[str, Node] = {}
         self.edges: list[DirectedEdge] = []
         self.adjacency_list: dict[Node, list[Node]] = {}
 
         if load_dict and isinstance(load_dict, dict):
             for vertex in load_dict:
-                node_from = self.add_node(vertex)
-                self.adjacency_list[node_from] = []
+                self.add_node(vertex)
                 for neighbor in load_dict[vertex]:
-                    node_to = self.add_node(neighbor)
-                    self.adjacency_list[node_from].append(node_to)
                     self.add_edge(vertex, neighbor)
 
     def add_node(self, node_name: str) -> Node:
@@ -107,12 +105,12 @@ class DirectedGraph:
         Returns:
             The Node instance.
         """
-        try:
-            return self.nodes[self.nodes.index(node_name)]
-        except ValueError:
+        if node_name not in self._by_name:
             node = Node(node_name)
+            self._by_name[node_name] = node
             self.nodes.append(node)
-            return node
+            self.adjacency_list[node] = []
+        return self._by_name[node_name]
 
     def add_edge(self, node_name_from: str, node_name_to: str) -> None:
         """Add a directed edge between two named nodes.
@@ -121,9 +119,7 @@ class DirectedGraph:
             node_name_from: Source node name.
             node_name_to: Target node name.
         """
-        try:
-            node_from = self.nodes[self.nodes.index(node_name_from)]
-            node_to = self.nodes[self.nodes.index(node_name_to)]
-            self.edges.append(DirectedEdge(node_from, node_to))
-        except ValueError:
-            pass
+        node_from = self.add_node(node_name_from)
+        node_to = self.add_node(node_name_to)
+        self.edges.append(DirectedEdge(node_from, node_to))
+        self.adjacency_list[node_from].append(node_to)

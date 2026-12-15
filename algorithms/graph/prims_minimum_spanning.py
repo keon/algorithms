@@ -14,6 +14,7 @@ Complexity:
 from __future__ import annotations
 
 import heapq
+from itertools import count
 from typing import Any
 
 
@@ -28,26 +29,29 @@ def prims_minimum_spanning(
     Returns:
         Sum of edge weights in the minimum spanning tree.
 
+    Raises:
+        ValueError: If the graph is disconnected.
+
     Examples:
         >>> prims_minimum_spanning({1: [[1, 2]], 2: [[1, 1]]})
         1
     """
-    vis: list[Any] = []
-    heap: list[list[int | Any]] = [[0, 1]]
-    prim: set[Any] = set()
+    if not graph_used:
+        return 0
+    # Break ties without comparing arbitrary vertex labels.
+    order = count()
+    heap = [(0, next(order), next(iter(graph_used)))]
+    visited = set()
     mincost = 0
-
-    while len(heap) > 0:
-        cost, node = heapq.heappop(heap)
-        if node in vis:
+    while heap:
+        cost, _, node = heapq.heappop(heap)
+        if node in visited:
             continue
-
+        visited.add(node)
         mincost += cost
-        prim.add(node)
-        vis.append(node)
-
         for distance, adjacent in graph_used[node]:
-            if adjacent not in vis:
-                heapq.heappush(heap, [distance, adjacent])
-
+            if adjacent not in visited:
+                heapq.heappush(heap, (distance, next(order), adjacent))
+    if len(visited) != len(graph_used):
+        raise ValueError("Graph must be connected")
     return mincost

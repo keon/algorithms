@@ -8,8 +8,8 @@ satisfying all congruences.
 Reference: https://en.wikipedia.org/wiki/Chinese_remainder_theorem
 
 Complexity:
-    Time:  O(n * m) where n is the number of equations and m is the solution
-    Space: O(1)
+    Time:  O(n²) GCD checks and O(n) modular inverses
+    Space: O(n)
 """
 
 from __future__ import annotations
@@ -43,17 +43,15 @@ def solve_chinese_remainder(nums: list[int], rems: list[int]) -> int:
             raise Exception("All numbers in nums needs to be > 1")
     if not _check_coprime(nums):
         raise Exception("All pairs of numbers in nums are not coprime")
-    k = len(nums)
-    x = 1
-    while True:
-        i = 0
-        while i < k:
-            if x % nums[i] != rems[i]:
-                break
-            i += 1
-        if i == k:
-            return x
-        x += 1
+    x, product = 0, 1
+    for modulus, remainder in zip(nums, rems, strict=True):
+        if not 0 <= remainder < modulus:
+            raise ValueError("Remainder must be in [0, modulus)")
+        # Adding multiples of product preserves all previous congruences.
+        step = (remainder - x) * pow(product, -1, modulus) % modulus
+        x += product * step
+        product *= modulus
+    return x or product
 
 
 def _check_coprime(list_to_check: list[int]) -> bool:

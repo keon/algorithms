@@ -36,4 +36,6 @@ def num_digits(n: int) -> int:
     n = abs(n)
     if n == 0:
         return 1
-    return int(math.log10(n)) + 1
+    # Floating-point logarithms can round up just below powers of ten.
+    estimate = int(math.log10(n))
+    return estimate if n < 10**estimate else estimate + 1

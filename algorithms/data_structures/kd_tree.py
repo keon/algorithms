@@ -8,7 +8,6 @@ Inspired by PR #915 (gjones1077).
 from __future__ import annotations
 
 import math
-from typing import Any
 
 
 class KDNode:
@@ -54,29 +53,32 @@ class KDTree:
             axis=axis,
         )
 
-    def nearest(self, target: tuple[float, ...]) -> tuple[float, ...]:
-        """Return the point closest to *target*."""
-        best: list[Any] = [None, math.inf]
-        self._nearest(self.root, target, best)
-        return best[0]
+    def nearest(self, target: tuple[float, ...]) -> tuple[float, ...] | None:
+        """Return the point closest to *target*, or None for an empty tree."""
+        if self.root is None:
+            return None
+        best, _ = self._nearest(self.root, target, self.root.point, math.inf)
+        return best
 
     def _nearest(
         self,
         node: KDNode | None,
         target: tuple[float, ...],
-        best: list[Any],
-    ) -> None:
+        best: tuple[float, ...],
+        distance: float,
+    ) -> tuple[tuple[float, ...], float]:
         if node is None:
-            return
+            return best, distance
         dist = _sq_dist(node.point, target)
-        if dist < best[1]:
-            best[0], best[1] = node.point, dist
+        if dist < distance:
+            best, distance = node.point, dist
         axis = node.axis
         diff = target[axis] - node.point[axis]
         close, away = (node.left, node.right) if diff <= 0 else (node.right, node.left)
-        self._nearest(close, target, best)
-        if diff * diff < best[1]:
-            self._nearest(away, target, best)
+        best, distance = self._nearest(close, target, best, distance)
+        if diff * diff < distance:
+            return self._nearest(away, target, best, distance)
+        return best, distance
 
 
 def _sq_dist(a: tuple[float, ...], b: tuple[float, ...]) -> float:

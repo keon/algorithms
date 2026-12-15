@@ -28,9 +28,11 @@ def min_depth(self: object, root: TreeNode | None) -> int:
     """
     if root is None:
         return 0
-    if root.left is not None or root.right is not None:
-        return max(self.minDepth(root.left), self.minDepth(root.right)) + 1
-    return min(self.minDepth(root.left), self.minDepth(root.right)) + 1
+    if root.left is None:
+        return 1 + min_depth(self, root.right)
+    if root.right is None:
+        return 1 + min_depth(self, root.left)
+    return 1 + min(min_depth(self, root.left), min_depth(self, root.right))
 
 
 def min_height(root: TreeNode | None) -> int:

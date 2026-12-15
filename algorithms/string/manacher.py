@@ -10,8 +10,8 @@ Inspired by PR #931 (Simranstha045).
 
 def manacher(s: str) -> str:
     """Return the longest palindromic substring of *s* in O(n) time."""
-    # Transform "abc" -> "^#a#b#c#$" so every palindrome has odd length
-    t = "^#" + "#".join(s) + "#$"
+    # Unique boundaries cannot collide with characters in the input.
+    t = [object(), *("#" + "#".join(s) + "#"), object()]
     n = len(t)
     p = [0] * n  # p[i] = radius of palindrome centred at i
     centre = right = 0

@@ -7,8 +7,7 @@ ending positions of the target.  Returns [-1, -1] if the target is not found.
 Reference: https://en.wikipedia.org/wiki/Binary_search_algorithm
 
 Complexity:
-    Time:  O(log n + k) where k is the number of occurrences in the worst
-           case for the backward scan, O(log n) for the initial search
+    Time:  O(log n)
     Space: O(1)
 """
 
@@ -42,8 +41,15 @@ def search_range(nums: list[int], target: int) -> list[int]:
         else:
             low = mid + 1
 
-    for j in range(len(nums) - 1, -1, -1):
-        if nums[j] == target:
-            return [low, j]
+    if not nums or nums[low] != target:
+        return [-1, -1]
 
-    return [-1, -1]
+    first = low
+    high = len(nums) - 1
+    while low < high:
+        mid = (low + high + 1) // 2
+        if nums[mid] > target:
+            high = mid - 1
+        else:
+            low = mid
+    return [first, low]

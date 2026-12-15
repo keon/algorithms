@@ -19,7 +19,7 @@ def power(a: int, n: int, mod: int | None = None) -> int:
 
     Args:
         a: The base.
-        n: The exponent.
+        n: A non-negative exponent.
         mod: Optional modulus for modular exponentiation.
 
     Returns:
@@ -31,12 +31,14 @@ def power(a: int, n: int, mod: int | None = None) -> int:
         >>> power(10, 3, 5)
         0
     """
-    ans = 1
+    if n < 0:
+        raise ValueError("Exponent must be non-negative")
+    ans = 1 if mod is None else 1 % mod
     while n:
         if n & 1:
             ans = ans * a
         a = a * a
-        if mod:
+        if mod is not None:
             ans %= mod
             a %= mod
         n >>= 1
@@ -48,7 +50,7 @@ def power_recur(a: int, n: int, mod: int | None = None) -> int:
 
     Args:
         a: The base.
-        n: The exponent.
+        n: A non-negative exponent.
         mod: Optional modulus for modular exponentiation.
 
     Returns:
@@ -58,6 +60,8 @@ def power_recur(a: int, n: int, mod: int | None = None) -> int:
         >>> power_recur(2, 3)
         8
     """
+    if n < 0:
+        raise ValueError("Exponent must be non-negative")
     if n == 0:
         ans = 1
     elif n == 1:
@@ -67,6 +71,6 @@ def power_recur(a: int, n: int, mod: int | None = None) -> int:
         ans = ans * ans
         if n % 2:
             ans = ans * a
-    if mod:
+    if mod is not None:
         ans %= mod
     return ans

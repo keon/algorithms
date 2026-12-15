@@ -33,15 +33,13 @@ class Interval:
         return iter(range(self.start, self.end))
 
     def __getitem__(self, index: int) -> int:
-        if index < 0:
-            return self.end + index
-        return self.start + index
+        return range(self.start, self.end)[index]
 
     def __len__(self) -> int:
-        return self.end - self.start
+        return max(0, self.end - self.start)
 
     def __contains__(self, item: int) -> bool:
-        return self.start >= item >= self.end
+        return self.start <= item < self.end
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Interval):
@@ -70,12 +68,12 @@ class Interval:
             >>> Interval.merge([Interval(1, 3), Interval(2, 6)])
             [Interval (1, 6)]
         """
-        out = []
+        out: list[Interval] = []
         for interval in sorted(intervals, key=lambda i: i.start):
             if out and interval.start <= out[-1].end:
                 out[-1].end = max(out[-1].end, interval.end)
             else:
-                out += (interval,)
+                out.append(Interval(interval.start, interval.end))
         return out
 
     @staticmethod
@@ -113,11 +111,10 @@ def merge_intervals(intervals: list[list[int]]) -> list[list[int]] | None:
     """
     if intervals is None:
         return None
-    intervals.sort(key=lambda i: i[0])
-    out = [intervals.pop(0)]
-    for interval in intervals:
-        if out[-1][-1] >= interval[0]:
-            out[-1][-1] = max(out[-1][-1], interval[-1])
+    out: list[list[int]] = []
+    for start, end in sorted(intervals):
+        if out and out[-1][1] >= start:
+            out[-1][1] = max(out[-1][1], end)
         else:
-            out.append(interval)
+            out.append([start, end])
     return out

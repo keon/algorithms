@@ -32,19 +32,10 @@ def first_is_consecutive(stack: list[int]) -> bool:
         >>> first_is_consecutive([3, 4, 6, 7])
         False
     """
-    storage_stack: list[int] = []
-    for _ in range(len(stack)):
-        first_value = stack.pop()
-        if len(stack) == 0:
-            return True
-        second_value = stack.pop()
-        if first_value - second_value != 1:
+    storage_stack = stack.copy()
+    while len(storage_stack) > 1:
+        if storage_stack.pop() != storage_stack[-1] + 1:
             return False
-        stack.append(second_value)
-        storage_stack.append(first_value)
-
-    for _ in range(len(storage_stack)):
-        stack.append(storage_stack.pop())
     return True
 
 
@@ -63,22 +54,8 @@ def second_is_consecutive(stack: list[int]) -> bool:
         >>> second_is_consecutive([3, 4, 6, 7])
         False
     """
-    queue: collections.deque[int] = collections.deque()
-    for _ in range(len(stack)):
-        first_value = stack.pop()
-        if len(stack) == 0:
-            return True
-        second_value = stack.pop()
-        if first_value - second_value != 1:
+    queue = collections.deque(stack)
+    while len(queue) > 1:
+        if queue.popleft() + 1 != queue[0]:
             return False
-        stack.append(second_value)
-        queue.append(first_value)
-
-    for _ in range(len(queue)):
-        stack.append(queue.pop())
-    for _ in range(len(stack)):
-        queue.append(stack.pop())
-    for _ in range(len(queue)):
-        stack.append(queue.pop())
-
     return True

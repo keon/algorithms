@@ -31,6 +31,8 @@ def count_flips_to_convert(first: int, second: int) -> int:
         >>> count_flips_to_convert(34, 34)
         0
     """
+    if min(first, second) < 0:
+        raise ValueError("Expected non-negative input")
     diff = first ^ second
     count = 0
     while diff:

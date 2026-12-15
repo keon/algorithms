@@ -14,7 +14,7 @@ Complexity:
 from __future__ import annotations
 
 
-def summarize_ranges(array: list[int]) -> list[tuple[int, ...]]:
+def summarize_ranges(array: list[int]) -> list[tuple[int, int]]:
     """Summarize consecutive runs in a sorted array as (start, end) tuples.
 
     Args:

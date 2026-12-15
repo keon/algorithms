@@ -30,13 +30,15 @@ def fft(x: list[complex]) -> list[complex]:
         [(4+0j), 0j, 0j, 0j]
     """
     n = len(x)
+    if not n or n & (n - 1):
+        raise ValueError("FFT length must be a power of two")
     if n == 1:
         return x
 
     even = fft(x[0::2])
     odd = fft(x[1::2])
 
-    y = [0 for _ in range(n)]
+    y = [0j for _ in range(n)]
     for k in range(n // 2):
         q = exp(-2j * pi * k / n) * odd[k]
         y[k] = even[k] + q

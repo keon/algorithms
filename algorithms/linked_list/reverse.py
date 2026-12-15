@@ -13,8 +13,10 @@ Complexity:
 
 from __future__ import annotations
 
+from algorithms.common.list_node import ListNode
 
-def reverse_list(head: object | None) -> object | None:
+
+def reverse_list(head: ListNode | None) -> ListNode | None:
     """Reverse a singly linked list iteratively.
 
     Args:
@@ -38,7 +40,7 @@ def reverse_list(head: object | None) -> object | None:
     return prev
 
 
-def reverse_list_recursive(head: object | None) -> object | None:
+def reverse_list_recursive(head: ListNode | None) -> ListNode | None:
     """Reverse a singly linked list recursively.
 
     Args:

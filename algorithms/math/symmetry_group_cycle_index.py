@@ -43,7 +43,7 @@ def cycle_product(m1: Monomial, m2: Monomial) -> Monomial:
             else:
                 result_variables[k] = a_vars[i] * b_vars[j] * g
 
-    return Monomial(result_variables, Fraction(m1.coeff * m2.coeff, 1))
+    return Monomial(result_variables, m1.coeff * m2.coeff)
 
 
 def cycle_product_for_two_polynomials(
@@ -59,7 +59,7 @@ def cycle_product_for_two_polynomials(
     Returns:
         The evaluated result.
     """
-    ans = Fraction(0, 1)
+    ans: Fraction | float = Fraction(0, 1)
     for m1 in p1.monomials:
         for m2 in p2.monomials:
             ans += cycle_product(m1, m2).substitute(q)
@@ -81,10 +81,8 @@ def _cycle_index_sym_helper(n: int, memo: dict[int, Polynomial]) -> Polynomial:
         return memo[n]
     ans = Polynomial([Monomial({}, Fraction(0, 1))])
     for t in range(1, n + 1):
-        ans = ans.__add__(
-            Polynomial([Monomial({t: 1}, Fraction(1, 1))])
-            * _cycle_index_sym_helper(n - t, memo)
-        )
+        term = Polynomial([Monomial({t: 1}, Fraction(1, 1))])
+        ans += term * _cycle_index_sym_helper(n - t, memo)
     ans *= Fraction(1, n)
     memo[n] = ans
     return memo[n]
@@ -103,8 +101,8 @@ def get_cycle_index_sym(n: int) -> Polynomial:
         ValueError: If n is negative.
 
     Examples:
-        >>> get_cycle_index_sym(1)  # doctest: +SKIP
-        Polynomial(...)
+        >>> str(get_cycle_index_sym(1))
+        '1((a_1))'
     """
     if n < 0:
         raise ValueError("n should be a non-negative integer.")

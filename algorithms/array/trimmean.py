@@ -36,7 +36,7 @@ def trimmean(array: list[float], percentage: float) -> float:
     array.sort()
     trim_count = int(len(array) * ratio)
     trimmed = array[trim_count : len(array) - trim_count]
-    total = 0
+    total: float = 0
     for value in trimmed:
         total += value
     return total / len(trimmed)

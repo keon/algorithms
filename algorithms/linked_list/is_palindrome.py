@@ -13,8 +13,12 @@ Complexity (reverse-half):
 
 from __future__ import annotations
 
+from algorithms.common.list_node import ListNode
 
-def is_palindrome(head: object | None) -> bool:
+from .reverse import reverse_list
+
+
+def is_palindrome(head: ListNode | None) -> bool:
     """Check if a linked list is a palindrome by reversing the second half.
 
     Args:
@@ -32,24 +36,22 @@ def is_palindrome(head: object | None) -> bool:
     fast, slow = head.next, head
     while fast and fast.next:
         fast = fast.next.next
+        assert slow.next is not None
         slow = slow.next
-    second = slow.next
-    slow.next = None
-    node = None
-    while second:
-        nxt = second.next
-        second.next = node
-        node = second
-        second = nxt
-    while node:
-        if node.val != head.val:
-            return False
-        node = node.next
-        head = head.next
-    return True
+    second = reverse_list(slow.next)
+    node = second
+    try:
+        while node:
+            if head is None or node.val != head.val:
+                return False
+            node = node.next
+            head = head.next
+        return True
+    finally:
+        slow.next = reverse_list(second)
 
 
-def is_palindrome_stack(head: object | None) -> bool:
+def is_palindrome_stack(head: ListNode | None) -> bool:
     """Check if a linked list is a palindrome using a stack.
 
     Args:
@@ -65,8 +67,11 @@ def is_palindrome_stack(head: object | None) -> bool:
     if not head or not head.next:
         return True
 
-    slow = fast = current = head
+    slow = head
+    fast: ListNode | None = head
+    current: ListNode | None = head
     while fast and fast.next:
+        assert slow.next is not None
         fast, slow = fast.next.next, slow.next
 
     stack = [slow.val]
@@ -75,14 +80,14 @@ def is_palindrome_stack(head: object | None) -> bool:
         stack.append(slow.val)
 
     while stack:
-        if stack.pop() != current.val:
+        if current is None or stack.pop() != current.val:
             return False
         current = current.next
 
     return True
 
 
-def is_palindrome_dict(head: object | None) -> bool:
+def is_palindrome_dict(head: ListNode | None) -> bool:
     """Check if a linked list is a palindrome using a dictionary of positions.
 
     Builds a dictionary mapping each value to its list of positions, then
@@ -102,7 +107,7 @@ def is_palindrome_dict(head: object | None) -> bool:
         return True
     positions: dict[object, list[int]] = {}
     pos = 0
-    current = head
+    current: ListNode | None = head
     while current:
         if current.val in positions:
             positions[current.val].append(pos)
@@ -111,14 +116,8 @@ def is_palindrome_dict(head: object | None) -> bool:
         current = current.next
         pos += 1
     checksum = pos - 1
-    middle = 0
-    for indices in positions.values():
-        if len(indices) % 2 != 0:
-            middle += 1
-        else:
-            for step, i in enumerate(range(len(indices))):
-                if indices[i] + indices[len(indices) - 1 - step] != checksum:
-                    return False
-        if middle > 1:
-            return False
-    return True
+    return all(
+        left + right == checksum
+        for indices in positions.values()
+        for left, right in zip(indices, reversed(indices), strict=True)
+    )

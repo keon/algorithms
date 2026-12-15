@@ -19,7 +19,7 @@ return its level order traversal as:
 
 
 def level_order(root):
-    ans = []
+    ans: list[list[int]] = []
     if not root:
         return ans
     level = [root]

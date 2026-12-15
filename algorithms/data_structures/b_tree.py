@@ -25,7 +25,7 @@ class Node:
     """
 
     def __init__(self) -> None:
-        self.keys: list = []
+        self.keys: list[int] = []
         self.children: list[Node] = []
 
     def __repr__(self) -> str:
@@ -297,7 +297,8 @@ class BTree:
             )
         else:
             self._merge(node, key_index, key_index + 1)
-            return self._remove_key(node, key)
+            self._remove_key(node, key)
+            return
 
         node.keys[key_index] = largest_key
 

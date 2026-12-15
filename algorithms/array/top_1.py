@@ -29,7 +29,7 @@ def top_1(array: list[Any]) -> list[Any]:
         >>> top_1([1, 1, 2, 2, 3])
         [1, 2]
     """
-    frequency = {}
+    frequency: dict[Any, int] = {}
     for element in array:
         if element in frequency:
             frequency[element] += 1

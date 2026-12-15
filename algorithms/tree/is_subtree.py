@@ -33,18 +33,17 @@ def is_subtree(big: TreeNode, small: TreeNode) -> bool:
         >>> is_subtree(node, node)
         True
     """
-    flag = False
     queue: collections.deque[TreeNode] = collections.deque()
     queue.append(big)
     while queue:
         node = queue.popleft()
-        if node.val == small.val:
-            flag = _comp(node, small)
-            break
-        else:
+        if node.val == small.val and _comp(node, small):
+            return True
+        if node.left is not None:
             queue.append(node.left)
+        if node.right is not None:
             queue.append(node.right)
-    return flag
+    return False
 
 
 def _comp(p: TreeNode | None, q: TreeNode | None) -> bool:

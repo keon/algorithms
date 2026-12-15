@@ -55,7 +55,7 @@ def n_sum(
             return 0
 
     def _same_closure_default(a: Any, b: Any) -> bool:
-        return a == b
+        return bool(a == b)
 
     def _n_sum_inner(n: int, nums: list[Any], target: Any) -> list[list[Any]]:
         if n == 2:

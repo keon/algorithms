@@ -38,8 +38,8 @@ def bead_sort(array: list[int]) -> list[int]:
 
     # Drop beads (place beads in columns)
     for col, num in enumerate(array):
-        for row in range(num):
-            grid[row][col] = 1
+        for row_index in range(num):
+            grid[row_index][col] = 1
 
     # Let the beads "fall" (count beads in each row)
     for row in grid:

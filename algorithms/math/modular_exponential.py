@@ -33,9 +33,9 @@ def modular_exponential(base: int, exponent: int, mod: int) -> int:
         1
     """
     if exponent < 0:
-        raise ValueError("Exponent must be positive.")
+        raise ValueError("Exponent must be non-negative.")
     base %= mod
-    result = 1
+    result = 1 % mod
 
     while exponent > 0:
         if exponent & 1:

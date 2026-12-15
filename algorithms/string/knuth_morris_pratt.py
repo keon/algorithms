@@ -32,6 +32,8 @@ def knuth_morris_pratt(text: Sequence, pattern: Sequence) -> list[int]:
     """
     text_length = len(text)
     pattern_length = len(pattern)
+    if not pattern_length:
+        return list(range(text_length + 1))
     prefix_table = [0 for _ in range(pattern_length)]
     match_length = 0
 

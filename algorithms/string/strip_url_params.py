@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import urllib
 import urllib.parse
-from collections import defaultdict
 
 
 def strip_url_params1(url: str, params_to_strip: list[str] | None = None) -> str:
@@ -53,7 +52,7 @@ def strip_url_params1(url: str, params_to_strip: list[str] | None = None) -> str
                     fragment = ""
                 else:
                     fragment += char
-            seen: dict[str, int] = defaultdict(int)
+            seen: set[str] = set()
             for pair in key_value_pairs:
                 token_parts = pair.split("=")
                 if token_parts[0]:
@@ -62,13 +61,13 @@ def strip_url_params1(url: str, params_to_strip: list[str] | None = None) -> str
                         if token_parts and (token_parts[0] not in seen):
                             if params_to_strip:
                                 if token_parts[0] != params_to_strip[0]:
-                                    seen[token_parts[0]] = token_parts[1]
+                                    seen.add(token_parts[0])
                                     result = (
                                         result + token_parts[0] + "=" + token_parts[1]
                                     )
                             else:
                                 if token_parts[0] not in seen:
-                                    seen[token_parts[0]] = token_parts[1]
+                                    seen.add(token_parts[0])
                                     result = (
                                         result + token_parts[0] + "=" + token_parts[1]
                                     )
@@ -78,13 +77,13 @@ def strip_url_params1(url: str, params_to_strip: list[str] | None = None) -> str
                         if token_parts and (letter not in seen):
                             if params_to_strip:
                                 if letter != params_to_strip[0]:
-                                    seen[letter] = token_parts[1]
+                                    seen.add(letter)
                                     result = (
                                         result + token_parts[0] + "=" + token_parts[1]
                                     )
                             else:
                                 if letter not in seen:
-                                    seen[letter] = token_parts[1]
+                                    seen.add(letter)
                                     result = (
                                         result + token_parts[0] + "=" + token_parts[1]
                                     )
@@ -140,9 +139,9 @@ def strip_url_params3(url: str, strip: list[str] | None = None) -> str:
         strip = []
 
     parsed = urllib.parse.urlparse(url)
-    query = urllib.parse.parse_qs(parsed.query)
+    params = urllib.parse.parse_qs(parsed.query)
 
-    query = {key: values[0] for key, values in query.items() if key not in strip}
+    query = {key: values[0] for key, values in params.items() if key not in strip}
     query_string = urllib.parse.urlencode(query)
     new_parsed = parsed._replace(query=query_string)
 

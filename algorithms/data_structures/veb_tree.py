@@ -14,7 +14,7 @@ Space complexity:
     O(u)
 """
 
-import math
+from __future__ import annotations
 
 
 class VEBTree:
@@ -29,7 +29,7 @@ class VEBTree:
         cluster (list[VEBTree] | None): Array of clusters
     """
 
-    def __init__(self, universe_size):
+    def __init__(self, universe_size: int) -> None:
         """
         Initialize a Van Emde Boas tree.
 
@@ -48,20 +48,23 @@ class VEBTree:
             raise ValueError("universe_size must be a power of 2.")
 
         self.u = universe_size
-        self.min = None
-        self.max = None
+        self.min: int | None = None
+        self.max: int | None = None
+        self.summary: VEBTree | None
+        self.cluster: list[VEBTree] | None
 
         if universe_size <= 2:
             self.summary = None
             self.cluster = None
         else:
-            self.lower_sqrt = 2 ** (math.floor(math.log2(universe_size) / 2))
-            self.upper_sqrt = 2 ** (math.ceil(math.log2(universe_size) / 2))
+            bits = universe_size.bit_length() - 1
+            self.lower_sqrt = 1 << (bits // 2)
+            self.upper_sqrt = universe_size // self.lower_sqrt
 
             self.summary = VEBTree(self.upper_sqrt)
             self.cluster = [VEBTree(self.lower_sqrt) for _ in range(self.upper_sqrt)]
 
-    def _validate_key(self, x):
+    def _validate_key(self, x: int) -> None:
         """
         Check if x is within the universe range.
 
@@ -74,7 +77,7 @@ class VEBTree:
         if not (0 <= x < self.u):
             raise ValueError(f"Key {x} out of universe range [0, {self.u - 1}]")
 
-    def high(self, x):
+    def high(self, x: int) -> int:
         """
         Return the high part (cluster index) of element x.
 
@@ -86,7 +89,7 @@ class VEBTree:
         """
         return x // self.lower_sqrt
 
-    def low(self, x):
+    def low(self, x: int) -> int:
         """
         Return the low part (position within cluster) of element x.
 
@@ -98,7 +101,7 @@ class VEBTree:
         """
         return x % self.lower_sqrt
 
-    def index(self, high, low):
+    def index(self, high: int, low: int) -> int:
         """
         Combine high and low parts to get original element.
 
@@ -111,7 +114,7 @@ class VEBTree:
         """
         return high * self.lower_sqrt + low
 
-    def empty_insert(self, x):
+    def empty_insert(self, x: int) -> None:
         """
         Insert x into an empty vEB tree (sets min and max).
 
@@ -120,7 +123,7 @@ class VEBTree:
         """
         self.min = self.max = x
 
-    def insert(self, x):
+    def insert(self, x: int) -> None:
         """
         Insert an element into the Van Emde Boas tree.
 
@@ -135,10 +138,13 @@ class VEBTree:
             self.empty_insert(x)
             return
 
+        if x == self.min or x == self.max:
+            return
         if x < self.min:
             x, self.min = self.min, x
 
-        if self.u > 2:
+        if self.cluster is not None:
+            assert self.summary is not None
             high = self.high(x)
             low = self.low(x)
 
@@ -148,10 +154,10 @@ class VEBTree:
             else:
                 self.cluster[high].insert(low)
 
-        if x > self.max:
+        if self.max is None or x > self.max:
             self.max = x
 
-    def member(self, x):
+    def member(self, x: int) -> bool:
         """
         Check whether element x exists in the tree.
 
@@ -167,12 +173,12 @@ class VEBTree:
         self._validate_key(x)
         if x == self.min or x == self.max:
             return True
-        elif self.u == 2:
+        elif self.cluster is None:
             return False
         else:
             return self.cluster[self.high(x)].member(self.low(x))
 
-    def successor(self, x):
+    def successor(self, x: int) -> int | None:
         """
         Return the smallest element greater than x in the tree.
 
@@ -186,7 +192,7 @@ class VEBTree:
             ValueError: If x is outside the universe.
         """
         self._validate_key(x)
-        if self.u == 2:
+        if self.cluster is None:
             if x == 0 and self.max == 1:
                 return 1
             return None
@@ -197,19 +203,22 @@ class VEBTree:
         high = self.high(x)
         low = self.low(x)
 
+        assert self.summary is not None
         max_low = self.cluster[high].max
 
         if max_low is not None and low < max_low:
             offset = self.cluster[high].successor(low)
+            assert offset is not None
             return self.index(high, offset)
         else:
             succ_cluster = self.summary.successor(high)
             if succ_cluster is None:
                 return None
             offset = self.cluster[succ_cluster].min
+            assert offset is not None
             return self.index(succ_cluster, offset)
 
-    def delete(self, x):
+    def delete(self, x: int) -> None:
         """
         Remove element x from the Van Emde Boas tree.
 
@@ -220,11 +229,13 @@ class VEBTree:
             ValueError: If x is outside the universe.
         """
         self._validate_key(x)
+        if self.min is None or self.max is None or not self.min <= x <= self.max:
+            return
         if self.min == self.max:
             self.min = self.max = None
             return
 
-        if self.u == 2:
+        if self.cluster is None:
             if x == 0:
                 self.min = 1
             else:
@@ -232,9 +243,13 @@ class VEBTree:
             self.max = self.min
             return
 
+        assert self.summary is not None
         if x == self.min:
             first_cluster = self.summary.min
-            x = self.index(first_cluster, self.cluster[first_cluster].min)
+            assert first_cluster is not None
+            first_low = self.cluster[first_cluster].min
+            assert first_low is not None
+            x = self.index(first_cluster, first_low)
             self.min = x
 
         high = self.high(x)
@@ -249,11 +264,15 @@ class VEBTree:
                 if summary_max is None:
                     self.max = self.min
                 else:
-                    self.max = self.index(summary_max, self.cluster[summary_max].max)
+                    last_low = self.cluster[summary_max].max
+                    assert last_low is not None
+                    self.max = self.index(summary_max, last_low)
         elif x == self.max:
-            self.max = self.index(high, self.cluster[high].max)
+            last_low = self.cluster[high].max
+            assert last_low is not None
+            self.max = self.index(high, last_low)
 
-    def minimum(self):
+    def minimum(self) -> int | None:
         """
         Get the minimum element in the tree.
 
@@ -262,7 +281,7 @@ class VEBTree:
         """
         return self.min
 
-    def maximum(self):
+    def maximum(self) -> int | None:
         """
         Get the maximum element in the tree.
 

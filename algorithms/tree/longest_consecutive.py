@@ -31,26 +31,16 @@ def longest_consecutive(root: TreeNode | None) -> int:
     """
     if root is None:
         return 0
-    max_len = 0
-    _dfs(root, 0, root.val, max_len)
-    return max_len
+    return _dfs(root, 0, root.val)
 
 
-def _dfs(root: TreeNode | None, current: int, target: int, max_len: int) -> None:
-    """Recursively search for the longest consecutive sequence.
-
-    Args:
-        root: The current node being visited.
-        current: The current consecutive sequence length.
-        target: The expected value for the current node to continue the sequence.
-        max_len: The maximum sequence length found so far.
-    """
+def _dfs(root: TreeNode | None, current: int, target: int) -> int:
+    """Return the longest run seen at this node or below it."""
     if root is None:
-        return
-    if root.val == target:
-        current += 1
-    else:
-        current = 1
-    max_len = max(current, max_len)
-    _dfs(root.left, current, root.val + 1, max_len)
-    _dfs(root.right, current, root.val + 1, max_len)
+        return 0
+    current = current + 1 if root.val == target else 1
+    return max(
+        current,
+        _dfs(root.left, current, root.val + 1),
+        _dfs(root.right, current, root.val + 1),
+    )

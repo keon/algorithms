@@ -105,6 +105,7 @@ class ArrayStack(AbstractStack):
         if self.is_empty():
             raise IndexError("Stack is empty")
         value = self._array[self._top]
+        self._array[self._top] = None
         self._top -= 1
         return value
 
@@ -123,7 +124,7 @@ class ArrayStack(AbstractStack):
 
     def _expand(self) -> None:
         """Double the size of the underlying array."""
-        self._array += [None] * len(self._array)
+        self._array += [None] * max(1, len(self._array))
 
 
 class StackNode:
@@ -176,7 +177,7 @@ class LinkedListStack(AbstractStack):
         Raises:
             IndexError: If the stack is empty.
         """
-        if self.is_empty():
+        if self.head is None:
             raise IndexError("Stack is empty")
         value = self.head.value
         self.head = self.head.next
@@ -192,6 +193,6 @@ class LinkedListStack(AbstractStack):
         Raises:
             IndexError: If the stack is empty.
         """
-        if self.is_empty():
+        if self.head is None:
             raise IndexError("Stack is empty")
         return self.head.value

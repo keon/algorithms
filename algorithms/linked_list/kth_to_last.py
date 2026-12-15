@@ -20,7 +20,7 @@ class Node:
         self.next: Node | None = None
 
 
-def kth_to_last_eval(head: Node, k: int) -> Node | bool:
+def kth_to_last_eval(head: Node | None, k: int) -> Node | bool:
     """Find the kth to last element using a safe iterative loop.
 
     Args:
@@ -35,11 +35,11 @@ def kth_to_last_eval(head: Node, k: int) -> Node | bool:
         >>> kth_to_last_eval(a, 1).val
         2
     """
-    if not isinstance(k, int) or not head.val:
+    if not isinstance(k, int) or k < 1 or head is None:
         return False
 
     while head:
-        seeker = head
+        seeker: Node | None = head
         for _ in range(k):
             if seeker is None:
                 return False
@@ -66,7 +66,7 @@ def kth_to_last_dict(head: Node | None, k: int) -> Node | bool:
         >>> kth_to_last_dict(a, 1).val
         2
     """
-    if not (head and k > -1):
+    if not isinstance(k, int) or k < 1 or head is None:
         return False
     index_map: dict[int, Node] = {}
     count = 0
@@ -98,15 +98,17 @@ def kth_to_last(head: Node | None, k: int) -> Node | bool:
         >>> kth_to_last(a, 1).val
         2
     """
-    if not (head or k > -1):
+    if not isinstance(k, int) or k < 1 or head is None:
         return False
-    ahead = head
-    behind = head
+    ahead: Node | None = head
+    behind: Node | None = head
     for _ in range(1, k + 1):
         if ahead is None:
             raise IndexError
         ahead = ahead.next
     while ahead:
         ahead = ahead.next
+        assert behind is not None
         behind = behind.next
+    assert behind is not None
     return behind

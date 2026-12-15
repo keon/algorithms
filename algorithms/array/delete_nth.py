@@ -34,7 +34,7 @@ def delete_nth_naive(array: list[int], n: int) -> list[int]:
         >>> delete_nth_naive([1, 2, 3, 1, 2, 1, 2, 3], 2)
         [1, 2, 3, 1, 2, 3]
     """
-    result = []
+    result: list[int] = []
     for num in array:
         if result.count(num) < n:
             result.append(num)
@@ -55,8 +55,8 @@ def delete_nth(array: list[int], n: int) -> list[int]:
         >>> delete_nth([1, 2, 3, 1, 2, 1, 2, 3], 2)
         [1, 2, 3, 1, 2, 3]
     """
-    result = []
-    counts = collections.defaultdict(int)
+    result: list[int] = []
+    counts: collections.defaultdict[int, int] = collections.defaultdict(int)
 
     for element in array:
         if counts[element] < n:

@@ -27,9 +27,12 @@ def is_valid_sudoku(board: list[list[str]]) -> bool:
         >>> is_valid_sudoku([['.' for _ in range(9)] for _ in range(9)])
         True
     """
-    seen: list[tuple[str, ...]] = []
+    digits = set("123456789")
+    seen: list[tuple[str | int, ...]] = []
     for i, row in enumerate(board):
         for j, cell in enumerate(row):
             if cell != ".":
+                if cell not in digits:
+                    return False
                 seen += [(cell, j), (i, cell), (i // 3, j // 3, cell)]
     return len(seen) == len(set(seen))

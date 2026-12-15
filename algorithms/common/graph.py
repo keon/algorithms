@@ -52,7 +52,7 @@ class Graph:
             >>> g.adj["b"]
             {'c': 1}
         """
-        weighted = {
+        weighted: dict[str, dict[str, float]] = {
             node: {neighbor: 1 for neighbor in neighbors}
             for node, neighbors in adj.items()
         }

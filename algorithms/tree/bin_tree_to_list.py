@@ -38,7 +38,7 @@ def bin_tree_to_list(root: TreeNode | None) -> TreeNode | None:
     return root
 
 
-def _bin_tree_to_list_util(root: TreeNode | None) -> TreeNode | None:
+def _bin_tree_to_list_util(root: TreeNode) -> TreeNode:
     """Recursively convert subtree nodes into a doubly linked list.
 
     Args:
@@ -47,8 +47,6 @@ def _bin_tree_to_list_util(root: TreeNode | None) -> TreeNode | None:
     Returns:
         The root of the partially converted subtree.
     """
-    if not root:
-        return root
     if root.left:
         left = _bin_tree_to_list_util(root.left)
         while left.right:

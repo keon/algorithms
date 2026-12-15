@@ -36,8 +36,8 @@ def get_factors(n: int) -> list[list[int]]:
     ) -> list[list[int]]:
         while i * i <= n:
             if n % i == 0:
-                res += (combi + [i, int(n / i)],)
-                _factor(n / i, i, combi + [i], res)
+                res += (combi + [i, n // i],)
+                _factor(n // i, i, combi + [i], res)
             i += 1
         return res
 

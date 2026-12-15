@@ -1,5 +1,5 @@
 """
-Sliding Window Maximum (Heap-based)
+Sliding Window Maximum
 
 Given an array and a window size k, find the maximum element in each
 sliding window using a deque that maintains decreasing order of values.
@@ -13,7 +13,7 @@ Complexity:
 
 from __future__ import annotations
 
-import collections
+from algorithms.queue.max_sliding_window import max_sliding_window as _window_max
 
 
 def max_sliding_window(nums: list[int], k: int) -> list[int]:
@@ -30,16 +30,4 @@ def max_sliding_window(nums: list[int], k: int) -> list[int]:
         >>> max_sliding_window([1, 3, -1, -3, 5, 3, 6, 7], 3)
         [3, 3, 5, 5, 6, 7]
     """
-    if not nums:
-        return nums
-    queue: collections.deque[int] = collections.deque()
-    result: list[int] = []
-    for num in nums:
-        if len(queue) < k:
-            queue.append(num)
-        else:
-            result.append(max(queue))
-            queue.popleft()
-            queue.append(num)
-    result.append(max(queue))
-    return result
+    return _window_max(nums, k)

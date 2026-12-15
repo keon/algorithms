@@ -7,7 +7,7 @@ the maximum profit subset such that no two jobs overlap.
 Reference: https://en.wikipedia.org/wiki/Job-shop_scheduling
 
 Complexity:
-    Time:  O(n^2)
+    Time:  O(n log n)
     Space: O(n)
 """
 
@@ -61,12 +61,14 @@ def schedule(job: list[Job]) -> int:
         >>> schedule([Job(1, 3, 2), Job(2, 3, 4)])
         4
     """
+    if not job:
+        return 0
     job = sorted(job, key=lambda j: j.finish)
 
     length = len(job)
     table = [0 for _ in range(length)]
 
-    table[0] = job[0].profit
+    table[0] = max(0, job[0].profit)
 
     for i in range(1, length):
         incl_prof = job[i].profit

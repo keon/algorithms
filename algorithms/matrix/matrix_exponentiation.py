@@ -71,6 +71,8 @@ def matrix_exponentiation(mat: list[list[int]], power: int) -> list[list[int]]:
         >>> matrix_exponentiation([[1, 0], [0, 1]], 5)
         [[1, 0], [0, 1]]
     """
+    if power < 0:
+        raise ValueError("Power must be non-negative")
     if power == 0:
         return identity(len(mat))
     elif power % 2 == 1:

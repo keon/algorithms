@@ -21,7 +21,7 @@ return its zigzag level order traversal as:
 
 
 def zigzag_level(root):
-    res = []
+    res: list[list[int]] = []
     if not root:
         return res
     level = [root]

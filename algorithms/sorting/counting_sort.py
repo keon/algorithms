@@ -28,8 +28,10 @@ def counting_sort(array: list[int]) -> list[int]:
         >>> counting_sort([3, 1, 2])
         [1, 2, 3]
     """
+    if not array:
+        return []
     min_value = min(array)
-    offset = -min_value if min_value < 0 else 0
+    offset = -min_value
 
     shifted = [v + offset for v in array]
     max_value = max(shifted)

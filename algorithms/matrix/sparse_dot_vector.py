@@ -49,7 +49,7 @@ def dot_product(
         >>> dot_product([(0, 1.0), (1, 2.0), (2, 3.0)], [(1, 2.0), (2, 2.0)])
         10.0
     """
-    product = 0
+    product = 0.0
     p1 = len(iv_list1) - 1
     p2 = len(iv_list2) - 1
 
@@ -57,9 +57,9 @@ def dot_product(
         i1, v1 = iv_list1[p1]
         i2, v2 = iv_list2[p2]
 
-        if i1 < i2:
+        if i1 > i2:
             p1 -= 1
-        elif i2 < i1:
+        elif i2 > i1:
             p2 -= 1
         else:
             product += v1 * v2

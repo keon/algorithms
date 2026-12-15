@@ -13,8 +13,10 @@ Complexity:
 
 from __future__ import annotations
 
+from algorithms.common.list_node import ListNode
 
-def remove_range(head: object | None, start: int, end: int) -> object | None:
+
+def remove_range(head: ListNode | None, start: int, end: int) -> ListNode | None:
     """Remove nodes from index start to end (inclusive) from a linked list.
 
     Args:
@@ -37,6 +39,8 @@ def remove_range(head: object | None, start: int, end: int) -> object | None:
     else:
         current = head
         for _ in range(start - 1):
+            if current is None:
+                return head
             current = current.next
         for _ in range(end - start + 1):
             if current is not None and current.next is not None:

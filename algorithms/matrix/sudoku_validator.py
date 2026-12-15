@@ -14,7 +14,9 @@ Complexity:
 
 from __future__ import annotations
 
-from collections import defaultdict
+
+def _is_square_board(board: list[list[int]]) -> bool:
+    return len(board) == 9 and all(len(row) == 9 for row in board)
 
 
 def valid_solution_hashtable(board: list[list[int]]) -> bool:
@@ -35,31 +37,17 @@ def valid_solution_hashtable(board: list[list[int]]) -> bool:
         >>> valid_solution_hashtable(board)
         True
     """
-    for i in range(len(board)):
-        row_seen = defaultdict(int)
-        col_seen = defaultdict(int)
-        for j in range(len(board[0])):
-            value_row = board[i][j]
-            value_col = board[j][i]
-            if not value_row or value_col == 0:
+    if not _is_square_board(board):
+        return False
+    seen = set()
+    for i, row in enumerate(board):
+        for j, digit in enumerate(row):
+            if not 1 <= digit <= 9:
                 return False
-            if value_row in row_seen:
-                return False
-            else:
-                row_seen[value_row] += 1
-            if value_col in col_seen:
-                return False
-            else:
-                col_seen[value_col] += 1
-
-    for i in range(3):
-        for j in range(3):
-            grid_sum = 0
-            for k in range(3):
-                for m in range(3):
-                    grid_sum += board[i * 3 + k][j * 3 + m]
-            if grid_sum != 45:
-                return False
+            for key in (("row", i), ("col", j), ("box", i // 3 * 3 + j // 3)):
+                if (key, digit) in seen:
+                    return False
+                seen.add((key, digit))
     return True
 
 
@@ -81,6 +69,8 @@ def valid_solution(board: list[list[int]]) -> bool:
         >>> valid_solution(board)
         True
     """
+    if not _is_square_board(board):
+        return False
     correct = [1, 2, 3, 4, 5, 6, 7, 8, 9]
 
     for row in board:
@@ -120,6 +110,8 @@ def valid_solution_set(board: list[list[int]]) -> bool:
         >>> valid_solution_set(board)
         True
     """
+    if not _is_square_board(board):
+        return False
     valid = set(range(1, 10))
 
     for row in board:

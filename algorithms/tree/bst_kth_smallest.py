@@ -6,7 +6,7 @@ class Node:
 
 
 def kth_smallest(root, k):
-    stack = []
+    stack: list[Node] = []
     while root or stack:
         while root:
             stack.append(root)
@@ -14,9 +14,9 @@ def kth_smallest(root, k):
         root = stack.pop()
         k -= 1
         if k == 0:
-            break
+            return root.val
         root = root.right
-    return root.val
+    raise IndexError("Rank outside tree")
 
 
 class Solution:
@@ -26,7 +26,9 @@ class Solution:
         :type k: int
         :rtype: int
         """
-        count = []
+        if k < 1:
+            raise IndexError("Rank outside tree")
+        count: list[int] = []
         self.helper(root, count)
         return count[k - 1]
 
