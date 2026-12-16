@@ -5,15 +5,17 @@
 3
 """
 
-from algorithms.data_structures import TreeNode
+from algorithms.data_structures.tree import TreeInput, tree_root
+from algorithms.data_structures.tree import TreeNode as TreeNode
 
 
-def num_empty(root: TreeNode | None) -> int:
+def num_empty(root: TreeInput) -> int:
+    root = tree_root(root)
     if root is None:
         return 1
-    elif root.left is None and root.right:
+    elif root.left is None and root.right is not None:
         return 1 + num_empty(root.right)
-    elif root.right is None and root.left:
+    elif root.right is None and root.left is not None:
         return 1 + num_empty(root.left)
     else:
         return num_empty(root.left) + num_empty(root.right)

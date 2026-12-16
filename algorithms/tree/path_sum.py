@@ -16,10 +16,11 @@ from __future__ import annotations
 
 from collections import deque
 
-from algorithms.data_structures.tree import TreeNode
+from algorithms.data_structures.tree import BinaryNode, TreeInput, tree_root
+from algorithms.data_structures.tree import TreeNode as TreeNode
 
 
-def has_path_sum(root: TreeNode | None, sum: int) -> bool:
+def has_path_sum(root: TreeInput, sum: int) -> bool:
     """Check if a root-to-leaf path with the given sum exists (recursive).
 
     Args:
@@ -33,6 +34,7 @@ def has_path_sum(root: TreeNode | None, sum: int) -> bool:
         >>> has_path_sum(None, 0)
         False
     """
+    root = tree_root(root)
     if root is None:
         return False
     if root.left is None and root.right is None and root.val == sum:
@@ -41,7 +43,7 @@ def has_path_sum(root: TreeNode | None, sum: int) -> bool:
     return has_path_sum(root.left, sum) or has_path_sum(root.right, sum)
 
 
-def has_path_sum2(root: TreeNode | None, sum: int) -> bool:
+def has_path_sum2(root: TreeInput, sum: int) -> bool:
     """Check if a root-to-leaf path with the given sum exists (DFS with stack).
 
     Args:
@@ -55,9 +57,10 @@ def has_path_sum2(root: TreeNode | None, sum: int) -> bool:
         >>> has_path_sum2(None, 0)
         False
     """
+    root = tree_root(root)
     if root is None:
         return False
-    stack: list[tuple[TreeNode, int]] = [(root, root.val)]
+    stack: list[tuple[BinaryNode, int]] = [(root, root.val)]
     while stack:
         node, val = stack.pop()
         if node.left is None and node.right is None and val == sum:
@@ -69,7 +72,7 @@ def has_path_sum2(root: TreeNode | None, sum: int) -> bool:
     return False
 
 
-def has_path_sum3(root: TreeNode | None, sum: int) -> bool:
+def has_path_sum3(root: TreeInput, sum: int) -> bool:
     """Check if a root-to-leaf path with the given sum exists (BFS with queue).
 
     Args:
@@ -83,9 +86,10 @@ def has_path_sum3(root: TreeNode | None, sum: int) -> bool:
         >>> has_path_sum3(None, 0)
         False
     """
+    root = tree_root(root)
     if root is None:
         return False
-    queue: deque[tuple[TreeNode, int]] = deque([(root, sum - root.val)])
+    queue: deque[tuple[BinaryNode, int]] = deque([(root, sum - root.val)])
     while queue:
         node, val = queue.popleft()
         if node.left is None and node.right is None and val == 0:

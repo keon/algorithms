@@ -3,22 +3,24 @@ Time complexity : O(n)
 """
 
 from algorithms.data_structures.tree import Node as Node
-from algorithms.data_structures.tree import TreeNode
+from algorithms.data_structures.tree import TreeInput, tree_root
+from algorithms.data_structures.tree import TreeNode as TreeNode
 
 
-def postorder(root: TreeNode | None) -> list[int]:
+def postorder(root: TreeInput) -> list[int]:
+    root = tree_root(root)
     res_temp = []
     res: list[int] = []
-    if not root:
+    if root is None:
         return res
     stack = []
     stack.append(root)
     while stack:
         root = stack.pop()
         res_temp.append(root.val)
-        if root.left:
+        if root.left is not None:
             stack.append(root.left)
-        if root.right:
+        if root.right is not None:
             stack.append(root.right)
     while res_temp:
         res.append(res_temp.pop())
@@ -26,7 +28,8 @@ def postorder(root: TreeNode | None) -> list[int]:
 
 
 # Recursive Implementation
-def postorder_rec(root: TreeNode | None, res: list[int] | None = None) -> list[int]:
+def postorder_rec(root: TreeInput, res: list[int] | None = None) -> list[int]:
+    root = tree_root(root)
     if root is None:
         return []
     if res is None:

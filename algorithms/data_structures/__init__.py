@@ -1,4 +1,4 @@
-"""Shared node types, graph representations and reusable containers.
+"""Shared node types, tree and graph representations and reusable containers.
 
 >>> from algorithms.data_structures import BinaryHeap, ArrayStack
 >>> from algorithms.data_structures import Graph, ListNode, TreeNode
@@ -8,25 +8,28 @@ from importlib import import_module
 from typing import TYPE_CHECKING
 
 __all__ = [
-    "AdjacencyList",
-    "AdjacencyMatrix",
-    "EdgeList",
-    "GraphLike",
-    "WeightedGraphLike",
     "AbstractHeap",
     "AbstractQueue",
     "AbstractStack",
+    "AdjacencyList",
+    "AdjacencyMatrix",
+    "AdjacencyTree",
     "ArrayQueue",
     "ArrayStack",
+    "ArrayTree",
     "AvlTree",
+    "BinaryHeap",
+    "BinaryNode",
+    "BinaryTreeLike",
     "BST",
     "BTree",
-    "BinaryHeap",
     "DirectedEdge",
     "DirectedGraph",
     "DoublyLinkedListNode",
+    "EdgeList",
     "Fenwick_Tree",
     "Graph",
+    "GraphLike",
     "HashTable",
     "KDTree",
     "LinkedListQueue",
@@ -36,6 +39,7 @@ __all__ = [
     "PriorityQueue",
     "PriorityQueueNode",
     "QueueNode",
+    "RBNode",
     "RBTree",
     "ResizableHashTable",
     "SegmentTree",
@@ -44,33 +48,41 @@ __all__ = [
     "SinglyLinkedListNode",
     "SqrtDecomposition",
     "StackNode",
+    "to_level_order",
+    "to_tree_node",
+    "TreeInput",
     "TreeNode",
+    "tree_root",
     "Trie",
     "Union",
+    "WeightedGraphLike",
 ]
 
 # Resolve each export independently to avoid loading all containers whenever
 # a caller imports a single node type.
 _MODULES = {
-    "AdjacencyList": "graph",
-    "AdjacencyMatrix": "graph",
-    "EdgeList": "graph",
-    "GraphLike": "graph",
-    "WeightedGraphLike": "graph",
     "AbstractHeap": "heap",
     "AbstractQueue": "queue",
     "AbstractStack": "stack",
+    "AdjacencyList": "graph",
+    "AdjacencyMatrix": "graph",
+    "AdjacencyTree": "tree",
     "ArrayQueue": "queue",
     "ArrayStack": "stack",
+    "ArrayTree": "tree",
     "AvlTree": "avl_tree",
+    "BinaryHeap": "heap",
+    "BinaryNode": "tree",
+    "BinaryTreeLike": "tree",
     "BST": "bst",
     "BTree": "b_tree",
-    "BinaryHeap": "heap",
     "DirectedEdge": "graph",
     "DirectedGraph": "graph",
     "DoublyLinkedListNode": "linked_list",
+    "EdgeList": "graph",
     "Fenwick_Tree": "fenwick_tree",
     "Graph": "graph",
+    "GraphLike": "graph",
     "HashTable": "hash_table",
     "KDTree": "kd_tree",
     "LinkedListQueue": "queue",
@@ -80,6 +92,7 @@ _MODULES = {
     "PriorityQueue": "priority_queue",
     "PriorityQueueNode": "priority_queue",
     "QueueNode": "queue",
+    "RBNode": "red_black_tree",
     "RBTree": "red_black_tree",
     "ResizableHashTable": "hash_table",
     "SegmentTree": "iterative_segment_tree",
@@ -88,9 +101,14 @@ _MODULES = {
     "SinglyLinkedListNode": "linked_list",
     "SqrtDecomposition": "sqrt_decomposition",
     "StackNode": "stack",
+    "to_level_order": "tree",
+    "to_tree_node": "tree",
+    "TreeInput": "tree",
     "TreeNode": "tree",
+    "tree_root": "tree",
     "Trie": "trie",
     "Union": "union_find",
+    "WeightedGraphLike": "graph",
 }
 
 if TYPE_CHECKING:
@@ -125,7 +143,7 @@ if TYPE_CHECKING:
         LinkedListQueue,
         QueueNode,
     )
-    from .red_black_tree import RBTree
+    from .red_black_tree import RBNode, RBTree
     from .segment_tree import SegmentTree as SegmentTreeRecursive
     from .separate_chaining_hash_table import (
         SeparateChainingHashTable,
@@ -137,7 +155,17 @@ if TYPE_CHECKING:
         LinkedListStack,
         StackNode,
     )
-    from .tree import TreeNode
+    from .tree import (
+        AdjacencyTree,
+        ArrayTree,
+        BinaryNode,
+        BinaryTreeLike,
+        TreeInput,
+        TreeNode,
+        to_level_order,
+        to_tree_node,
+        tree_root,
+    )
     from .trie import Trie
     from .union_find import Union
 else:

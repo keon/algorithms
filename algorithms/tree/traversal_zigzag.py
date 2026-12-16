@@ -19,10 +19,13 @@ return its zigzag level order traversal as:
 ]
 """
 
+from algorithms.data_structures.tree import TreeInput, tree_root
 
-def zigzag_level(root):
+
+def zigzag_level(root: TreeInput) -> list[list[int]]:
+    root = tree_root(root)
     res: list[list[int]] = []
-    if not root:
+    if root is None:
         return res
     level = [root]
     flag = 1
@@ -31,9 +34,9 @@ def zigzag_level(root):
         new_level = []
         for node in level:
             current.append(node.val)
-            if node.left:
+            if node.left is not None:
                 new_level.append(node.left)
-            if node.right:
+            if node.right is not None:
                 new_level.append(node.right)
         level = new_level
         res.append(current[::flag])

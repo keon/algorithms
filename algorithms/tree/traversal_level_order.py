@@ -17,10 +17,13 @@ return its level order traversal as:
 ]
 """
 
+from algorithms.data_structures.tree import TreeInput, tree_root
 
-def level_order(root):
+
+def level_order(root: TreeInput) -> list[list[int]]:
+    root = tree_root(root)
     ans: list[list[int]] = []
-    if not root:
+    if root is None:
         return ans
     level = [root]
     while level:
@@ -28,9 +31,9 @@ def level_order(root):
         new_level = []
         for node in level:
             current.append(node.val)
-            if node.left:
+            if node.left is not None:
                 new_level.append(node.left)
-            if node.right:
+            if node.right is not None:
                 new_level.append(node.right)
         level = new_level
         ans.append(current)

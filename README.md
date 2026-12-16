@@ -87,6 +87,28 @@ print(head.val)
 # => 2
 ```
 
+### Tree representations
+
+Binary tree algorithms accept linked nodes, `ArrayTree`, `AdjacencyTree`,
+`BST`, `AvlTree` and `RBTree`. Pass a container or a subtree root directly.
+
+```python
+from algorithms.data_structures import AdjacencyTree, ArrayTree, to_tree_node
+from algorithms.tree import inorder
+
+array = ArrayTree([4, 2, 6, None, 3])
+edges = AdjacencyTree.from_tree(array)
+for tree in (array, edges, to_tree_node(edges)):
+    print(inorder(tree))
+# => [2, 3, 4, 6]
+# => [2, 3, 4, 6]
+# => [2, 3, 4, 6]
+```
+
+`None` marks a missing child. Use `heap_indexed=True` for fixed array
+positions. See the [tree algorithm guide](docs/trees.md) for node identity,
+conversion rules and which operations change the original tree.
+
 ### Examples
 
 **Graph &mdash; Dijkstra's shortest path:**
@@ -232,12 +254,15 @@ All core data structures live in [`algorithms/data_structures/`](algorithms/data
 | Linked List | [`linked_list.py`](algorithms/data_structures/linked_list.py) | `ListNode`, `SinglyLinkedListNode`, `DoublyLinkedListNode` |
 | Priority Queue | [`priority_queue.py`](algorithms/data_structures/priority_queue.py) | `PriorityQueue` |
 | Queue | [`queue.py`](algorithms/data_structures/queue.py) | `ArrayQueue`, `LinkedListQueue` |
-| Red-Black Tree | [`red_black_tree.py`](algorithms/data_structures/red_black_tree.py) | `RBTree` |
+| Red-Black Tree | [`red_black_tree.py`](algorithms/data_structures/red_black_tree.py) | `RBTree`, `RBNode` |
 | Segment Tree | [`segment_tree.py`](algorithms/data_structures/segment_tree.py) | `SegmentTree` |
 | Separate Chaining Hash Table | [`separate_chaining_hash_table.py`](algorithms/data_structures/separate_chaining_hash_table.py) | `SeparateChainingHashTable` |
 | Sqrt Decomposition | [`sqrt_decomposition.py`](algorithms/data_structures/sqrt_decomposition.py) | `SqrtDecomposition` |
 | Stack | [`stack.py`](algorithms/data_structures/stack.py) | `ArrayStack`, `LinkedListStack` |
-| Binary Tree Node | [`tree.py`](algorithms/data_structures/tree.py) | `TreeNode` |
+| Tree Conversions | [`tree/conversions.py`](algorithms/data_structures/tree/conversions.py) | `to_tree_node`, `to_level_order` |
+| Indexed Binary Trees | [`tree/indexed.py`](algorithms/data_structures/tree/indexed.py) | `ArrayTree`, `AdjacencyTree` |
+| Binary Tree Nodes | [`tree/nodes.py`](algorithms/data_structures/tree/nodes.py) | `TreeNode`, `Node` |
+| Tree Protocols | [`tree/protocols.py`](algorithms/data_structures/tree/protocols.py) | `BinaryNode`, `BinaryTreeLike` |
 | Trie | [`trie.py`](algorithms/data_structures/trie.py) | `Trie` |
 | Union-Find | [`union_find.py`](algorithms/data_structures/union_find.py) | `Union` |
 | vEB Tree | [`veb_tree.py`](algorithms/data_structures/veb_tree.py) | `VEBTree` |
@@ -652,7 +677,7 @@ All core data structures live in [`algorithms/data_structures/`](algorithms/data
 - [min_height](algorithms/tree/min_height.py) &mdash; minimum depth from root to the nearest leaf
 - [path_sum](algorithms/tree/path_sum.py) &mdash; check if any root-to-leaf path sums to a target
 - [path_sum2](algorithms/tree/path_sum2.py) &mdash; find all root-to-leaf paths that sum to a target
-- [pretty_print](algorithms/tree/pretty_print.py) &mdash; pretty-print a binary tree to the console
+- [pretty_print](algorithms/tree/pretty_print.py) &mdash; format dictionary entries or binary tree branches as strings
 - [same_tree](algorithms/tree/same_tree.py) &mdash; check if two binary trees are structurally identical
 - [traversal_inorder](algorithms/tree/traversal_inorder.py) &mdash; in-order traversal (left, root, right)
 - [traversal_level_order](algorithms/tree/traversal_level_order.py) &mdash; level-order (breadth-first) traversal

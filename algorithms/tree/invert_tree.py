@@ -1,33 +1,35 @@
-"""
-Invert Binary Tree
+"""Invert a binary tree by swapping the children of every node."""
 
-Inverts a binary tree by swapping the left and right children of every node.
+from typing import overload
 
-Reference: https://en.wikipedia.org/wiki/Binary_tree
-
-Complexity:
-    Time:  O(n)
-    Space: O(n) due to recursion stack
-"""
-
-from __future__ import annotations
-
-from algorithms.data_structures.tree import TreeNode
+from algorithms.data_structures.tree import TreeInput, TreeNode, to_tree_node
 
 
-def reverse(root: TreeNode | None) -> None:
-    """Invert a binary tree in-place by swapping left and right children.
+@overload
+def reverse(root: TreeNode | None) -> None: ...
 
-    Args:
-        root: The root of the binary tree to invert.
 
-    Examples:
-        >>> reverse(None)
+@overload
+def reverse(root: TreeInput) -> TreeNode | None: ...
+
+
+def reverse(root: TreeInput) -> TreeNode | None:
+    """Mirror a bare TreeNode in place, returning None as before.
+
+    Containers and read-only nodes yield an independent mirrored TreeNode.
+    This preserves their search order, balance information and child indices.
+
+    >>> reverse(None)
     """
-    if root is None:
-        return
-    root.left, root.right = root.right, root.left
-    if root.left:
-        reverse(root.left)
-    if root.right:
-        reverse(root.right)
+    start = root if isinstance(root, TreeNode) else to_tree_node(root)
+    if start is None:
+        return None
+    stack = [start]
+    while stack:
+        node = stack.pop()
+        node.left, node.right = node.right, node.left
+        if node.left is not None:
+            stack.append(node.left)
+        if node.right is not None:
+            stack.append(node.right)
+    return None if start is root else start

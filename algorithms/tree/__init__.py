@@ -35,6 +35,10 @@ from algorithms.tree.path_sum2 import path_sum, path_sum2, path_sum3
 from algorithms.tree.pretty_print import tree_print
 from algorithms.tree.same_tree import is_same_tree
 from algorithms.tree.traversal_inorder import inorder, inorder_rec
+from algorithms.tree.traversal_level_order import level_order
+from algorithms.tree.traversal_postorder import postorder, postorder_rec
+from algorithms.tree.traversal_preorder import preorder, preorder_rec
+from algorithms.tree.traversal_zigzag import zigzag_level
 
 __all__ = [
     "BTree",
@@ -57,6 +61,12 @@ __all__ = [
     "inorder",
     "inorder_rec",
     "lca",
+    "level_order",
+    "postorder",
+    "postorder_rec",
+    "preorder",
+    "preorder_rec",
+    "zigzag_level",
     "longest_consecutive",
     "max_height",
     "max_path_sum",

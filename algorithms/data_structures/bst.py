@@ -12,10 +12,11 @@ Operations and complexities (n = number of nodes):
     - inorder:   O(n)
     - postorder: O(n)
 """
+
 from __future__ import annotations
 
+from algorithms.data_structures.tree import BinaryNode, TreeInput, TreeNode, tree_root
 from algorithms.data_structures.tree import Node as LegacyTreeNode
-from algorithms.data_structures.tree import TreeNode
 
 
 class Node(LegacyTreeNode):
@@ -83,29 +84,33 @@ class BST:
                 root.right = Node(data)
                 return True
 
-    def preorder(self, root: TreeNode | None) -> list[int]:
+    def preorder(self, root: TreeInput) -> list[int]:
         """Return list of node values in preorder (root, left, right)."""
-        result: list[int] = []
-        if root:
-            result.append(root.data)
-            result.extend(self.preorder(root.left))
-            result.extend(self.preorder(root.right))
-        return result
+        return self._traverse(tree_root(root), "pre")
 
-    def inorder(self, root: TreeNode | None) -> list[int]:
+    def inorder(self, root: TreeInput) -> list[int]:
         """Return list of node values in inorder (left, root, right)."""
-        result: list[int] = []
-        if root:
-            result.extend(self.inorder(root.left))
-            result.append(root.data)
-            result.extend(self.inorder(root.right))
-        return result
+        return self._traverse(tree_root(root), "in")
 
-    def postorder(self, root: TreeNode | None) -> list[int]:
+    def postorder(self, root: TreeInput) -> list[int]:
         """Return list of node values in postorder (left, right, root)."""
+        return self._traverse(tree_root(root), "post")
+
+    @staticmethod
+    def _traverse(root: BinaryNode | None, order: str) -> list[int]:
         result: list[int] = []
-        if root:
-            result.extend(self.postorder(root.left))
-            result.extend(self.postorder(root.right))
-            result.append(root.data)
+
+        def visit(node: BinaryNode | None) -> None:
+            if node is None:
+                return
+            if order == "pre":
+                result.append(node.val)
+            visit(node.left)
+            if order == "in":
+                result.append(node.val)
+            visit(node.right)
+            if order == "post":
+                result.append(node.val)
+
+        visit(root)
         return result

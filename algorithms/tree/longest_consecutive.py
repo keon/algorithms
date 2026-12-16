@@ -13,10 +13,11 @@ Complexity:
 
 from __future__ import annotations
 
-from algorithms.data_structures.tree import TreeNode
+from algorithms.data_structures.tree import BinaryNode, TreeInput, tree_root
+from algorithms.data_structures.tree import TreeNode as TreeNode
 
 
-def longest_consecutive(root: TreeNode | None) -> int:
+def longest_consecutive(root: TreeInput) -> int:
     """Find the length of the longest parent-to-child consecutive sequence.
 
     Args:
@@ -29,12 +30,13 @@ def longest_consecutive(root: TreeNode | None) -> int:
         >>> longest_consecutive(None)
         0
     """
+    root = tree_root(root)
     if root is None:
         return 0
     return _dfs(root, 0, root.val)
 
 
-def _dfs(root: TreeNode | None, current: int, target: int) -> int:
+def _dfs(root: BinaryNode | None, current: int, target: int) -> int:
     """Return the longest run seen at this node or below it."""
     if root is None:
         return 0

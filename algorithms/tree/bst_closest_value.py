@@ -1,29 +1,16 @@
-# Given a non-empty binary search tree and a target value,
-# find the value in the BST that is closest to the target.
+"""Find the closest value on a binary search path."""
 
-# Note:
-# Given target value is a floating point.
-# You are guaranteed to have only one unique value in the BST
-# that is closest to the target.
+from algorithms.data_structures.tree import TreeInput, tree_root
 
 
-# Definition for a binary tree node.
-# class TreeNode(object):
-#     def __init__(self, x):
-#         self.val = x
-#         self.left = None
-#         self.right = None
-
-
-def closest_value(root, target):
-    """
-    :type root: TreeNode
-    :type target: float
-    :rtype: int
-    """
-    a = root.val
-    kid = root.left if target < a else root.right
-    if not kid:
-        return a
-    b = closest_value(kid, target)
-    return min((a, b), key=lambda x: abs(target - x))
+def closest_value(root: TreeInput, target: float) -> int:
+    """Keep the first value on a tie. An empty tree has no closest value."""
+    node = tree_root(root)
+    if node is None:
+        raise ValueError("Cannot find a closest value in an empty tree")
+    closest = node.val
+    while node is not None:
+        if abs(node.val - target) < abs(closest - target):
+            closest = node.val
+        node = node.left if target < node.val else node.right
+    return closest

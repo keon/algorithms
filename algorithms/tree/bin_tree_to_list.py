@@ -1,62 +1,30 @@
-"""
-Binary Tree to Doubly Linked List
+"""Convert a binary tree into an inorder doubly linked list in O(n) time."""
 
-Converts a binary tree to a sorted doubly linked list in-place by
-rearranging the left and right pointers of each node.
-
-Reference: https://en.wikipedia.org/wiki/Binary_tree
-
-Complexity:
-    Time:  O(n)
-    Space: O(n) due to recursion stack
-"""
-
-from __future__ import annotations
-
-from algorithms.data_structures.tree import TreeNode
+from algorithms.data_structures.tree import TreeInput, TreeNode, to_tree_node
 
 
-def bin_tree_to_list(root: TreeNode | None) -> TreeNode | None:
-    """Convert a binary tree to a sorted doubly linked list.
+def bin_tree_to_list(root: TreeInput) -> TreeNode | None:
+    """Link nodes in inorder, sorted when the input is a BST.
 
-    Args:
-        root: The root of the binary tree.
+    A bare TreeNode is rewired in place. For a container or read-only node
+    the list owns a copy, so the original tree remains usable.
 
-    Returns:
-        The head (leftmost node) of the resulting doubly linked list,
-        or None if the tree is empty.
-
-    Examples:
-        >>> bin_tree_to_list(None) is None
-        True
+    >>> bin_tree_to_list(None) is None
+    True
     """
-    if not root:
-        return root
-    root = _bin_tree_to_list_util(root)
-    while root.left:
-        root = root.left
-    return root
-
-
-def _bin_tree_to_list_util(root: TreeNode) -> TreeNode:
-    """Recursively convert subtree nodes into a doubly linked list.
-
-    Args:
-        root: The root of the subtree to convert.
-
-    Returns:
-        The root of the partially converted subtree.
-    """
-    if root.left:
-        left = _bin_tree_to_list_util(root.left)
-        while left.right:
-            left = left.right
-        left.right = root
-        root.left = left
-    if root.right:
-        right = _bin_tree_to_list_util(root.right)
-        while right.left:
-            right = right.left
-        right.left = root
-        root.right = right
-    return root
+    node = root if isinstance(root, TreeNode) else to_tree_node(root)
+    stack: list[TreeNode] = []
+    head = previous = None
+    while node is not None or stack:
+        while node is not None:
+            stack.append(node)
+            node = node.left
+        node = stack.pop()
+        node.left = previous
+        if previous is None:
+            head = node
+        else:
+            previous.right = node
+        previous = node
+        node = node.right
+    return head

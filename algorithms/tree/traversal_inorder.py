@@ -2,18 +2,20 @@
 Time complexity : O(n)
 """
 
+from algorithms.data_structures.tree import BinaryNode, TreeInput, tree_root
 from algorithms.data_structures.tree import Node as Node
-from algorithms.data_structures.tree import TreeNode
+from algorithms.data_structures.tree import TreeNode as TreeNode
 
 
-def inorder(root: TreeNode | None) -> list[int]:
+def inorder(root: TreeInput) -> list[int]:
     """In order function"""
+    root = tree_root(root)
     res: list[int] = []
-    if not root:
+    if root is None:
         return res
-    stack: list[TreeNode] = []
-    while root or stack:
-        while root:
+    stack: list[BinaryNode] = []
+    while root is not None or stack:
+        while root is not None:
             stack.append(root)
             root = root.left
         root = stack.pop()
@@ -22,8 +24,9 @@ def inorder(root: TreeNode | None) -> list[int]:
     return res
 
 
-def inorder_rec(root: TreeNode | None, res: list[int] | None = None) -> list[int]:
+def inorder_rec(root: TreeInput, res: list[int] | None = None) -> list[int]:
     """Recursive Implementation"""
+    root = tree_root(root)
     if root is None:
         return []
     if res is None:

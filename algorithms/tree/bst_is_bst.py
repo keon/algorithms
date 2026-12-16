@@ -20,25 +20,26 @@ Example 2:
 Binary tree [1,2,3], return false.
 """
 
+from algorithms.data_structures.tree import BinaryNode, TreeInput, tree_root
+from algorithms.data_structures.tree import TreeNode as TreeNode
 
-from algorithms.data_structures.tree import TreeNode
 
-
-def is_bst(root: TreeNode | None) -> bool:
+def is_bst(root: TreeInput) -> bool:
     """
-    :type root: TreeNode
+    :type root: BinaryNode
     :rtype: bool
     """
+    root = tree_root(root)
 
-    stack: list[TreeNode] = []
+    stack: list[BinaryNode] = []
     pre = None
 
-    while root or stack:
-        while root:
+    while root is not None or stack:
+        while root is not None:
             stack.append(root)
             root = root.left
         root = stack.pop()
-        if pre and root.val <= pre.val:
+        if pre is not None and root.val <= pre.val:
             return False
         pre = root
         root = root.right

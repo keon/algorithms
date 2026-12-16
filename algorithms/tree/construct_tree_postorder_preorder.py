@@ -8,15 +8,14 @@ two children per node.
 Reference: https://en.wikipedia.org/wiki/Binary_tree#Types_of_binary_trees
 
 Complexity:
-    Time:  O(n^2) due to linear search in postorder array
+    Time:  O(n) using a postorder index
     Space: O(n) for the constructed tree
 """
 
 from __future__ import annotations
 
 from algorithms.data_structures.tree import TreeNode
-
-pre_index = 0
+from algorithms.tree.traversal_inorder import inorder
 
 
 def construct_tree_util(
@@ -24,8 +23,8 @@ def construct_tree_util(
 ) -> TreeNode | None:
     """Recursively construct a binary tree from preorder and postorder arrays.
 
-    Uses a global pre_index to track the current position in the preorder
-    array during recursive construction.
+    Values must be distinct so each subtree root has a unique postorder
+    position. The bounds are inclusive and describe one complete subtree.
 
     Args:
         pre: The preorder traversal array.
@@ -41,31 +40,29 @@ def construct_tree_util(
         >>> construct_tree_util([1, 2, 3], [2, 3, 1], 0, 2, 3) is not None
         True
     """
-    global pre_index
-
-    if low == 0 and high == size - 1:
-        pre_index = 0
-
-    if pre_index >= size or low > high:
+    if size != len(pre) or size != len(post):
+        raise ValueError("Traversal sizes do not match")
+    if low < 0 or high >= size or low > high:
         return None
+    positions = {value: i for i, value in enumerate(post)}
+    if len(positions) != size or set(pre) != positions.keys():
+        raise ValueError("Expected the same distinct keys in both traversals")
 
-    root = TreeNode(pre[pre_index])
-    pre_index += 1
+    def build(start: int, first: int, last: int) -> TreeNode:
+        if start + last - first >= size or pre[start] != post[last]:
+            raise ValueError("Inconsistent traversal roots")
+        node = TreeNode(pre[start])
+        if first == last:
+            return node
+        split = positions[pre[start + 1]]
+        # The final element is the parent. Both children must be nonempty.
+        if not first <= split < last - 1:
+            raise ValueError("Expected a full binary tree")
+        node.left = build(start + 1, first, split)
+        node.right = build(start + 2 + split - first, split + 1, last - 1)
+        return node
 
-    if low == high or pre_index >= size:
-        return root
-
-    i = low
-    while i <= high:
-        if pre[pre_index] == post[i]:
-            break
-        i += 1
-
-    if i <= high:
-        root.left = construct_tree_util(pre, post, low, i, size)
-        root.right = construct_tree_util(pre, post, i + 1, high, size)
-
-    return root
+    return build(pre.index(post[high]), low, high)
 
 
 def construct_tree(pre: list[int], post: list[int], size: int) -> list[int]:
@@ -85,25 +82,4 @@ def construct_tree(pre: list[int], post: list[int], size: int) -> list[int]:
         [4, 2, 5, 1, 6, 3, 7]
     """
     root = construct_tree_util(pre, post, 0, size - 1, size)
-    return _inorder(root)
-
-
-def _inorder(root: TreeNode | None, result: list[int] | None = None) -> list[int]:
-    """Return the inorder traversal of a binary tree.
-
-    Args:
-        root: The root of the tree to traverse.
-        result: Accumulator list for the traversal values.
-
-    Returns:
-        A list of node values in inorder sequence.
-    """
-    if root is None:
-        return []
-    if result is None:
-        result = []
-
-    _inorder(root.left, result)
-    result.append(root.val)
-    _inorder(root.right, result)
-    return result
+    return inorder(root)

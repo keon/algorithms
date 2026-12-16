@@ -3,14 +3,18 @@ Given an array where elements are sorted in ascending order,
 convert it to a height balanced BST.
 """
 
+from collections.abc import Sequence
+
 from algorithms.data_structures.tree import TreeNode
 
 
-def array_to_bst(nums):
-    if not nums:
-        return None
-    mid = len(nums) // 2
-    node = TreeNode(nums[mid])
-    node.left = array_to_bst(nums[:mid])
-    node.right = array_to_bst(nums[mid + 1 :])
-    return node
+def array_to_bst(nums: Sequence[int]) -> TreeNode | None:
+    """Construct a balanced linked tree in linear time without slicing."""
+
+    def build(start: int, end: int) -> TreeNode | None:
+        if start == end:
+            return None
+        mid = (start + end) // 2
+        return TreeNode(nums[mid], build(start, mid), build(mid + 1, end))
+
+    return build(0, len(nums))

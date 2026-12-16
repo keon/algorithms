@@ -27,11 +27,13 @@ F(n) = F(0) * F(n-1) + F(1) * F(n-2) + F(2) * F(n-3)
 """
 
 
-def num_trees(n):
+def num_trees(n: int) -> int:
     """
     :type n: int
     :rtype: int
     """
+    if n < 0:
+        raise ValueError("Node count must be nonnegative")
     dp = [0] * (n + 1)
     dp[0] = 1
     for i in range(1, n + 1):

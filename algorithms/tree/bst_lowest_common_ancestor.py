@@ -20,18 +20,28 @@ Another example is LCA of nodes 2 and 4 is 2,
 since a node can be a descendant of itself according to the LCA definition.
 """
 
+from algorithms.data_structures.tree import BinaryNode, TreeInput, tree_root
 
-def lowest_common_ancestor(root, p, q):
-    """
-    :type root: Node
-    :type p: Node
-    :type q: Node
-    :rtype: Node
-    """
-    while root:
+
+def lowest_common_ancestor(
+    root: TreeInput, p: BinaryNode, q: BinaryNode
+) -> BinaryNode | None:
+    root = tree_root(root)
+    while root is not None:
         if p.val > root.val < q.val:
             root = root.right
         elif p.val < root.val > q.val:
             root = root.left
         else:
-            return root
+            if _contains(root, p.val) and _contains(root, q.val):
+                return root
+            return None
+    return None
+
+
+def _contains(node: BinaryNode | None, key: int) -> bool:
+    while node is not None:
+        if node.val == key:
+            return True
+        node = node.left if key < node.val else node.right
+    return False

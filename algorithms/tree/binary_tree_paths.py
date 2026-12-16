@@ -13,10 +13,11 @@ Complexity:
 
 from __future__ import annotations
 
-from algorithms.data_structures.tree import TreeNode
+from algorithms.data_structures.tree import BinaryNode, TreeInput, tree_root
+from algorithms.data_structures.tree import TreeNode as TreeNode
 
 
-def binary_tree_paths(root: TreeNode | None) -> list[str]:
+def binary_tree_paths(root: TreeInput) -> list[str]:
     """Return all root-to-leaf paths in the binary tree.
 
     Args:
@@ -29,6 +30,7 @@ def binary_tree_paths(root: TreeNode | None) -> list[str]:
         >>> binary_tree_paths(None)
         []
     """
+    root = tree_root(root)
     result: list[str] = []
     if root is None:
         return result
@@ -36,7 +38,7 @@ def binary_tree_paths(root: TreeNode | None) -> list[str]:
     return result
 
 
-def _dfs(result: list[str], root: TreeNode, current: str) -> None:
+def _dfs(result: list[str], root: BinaryNode, current: str) -> None:
     """Perform depth-first search to collect all root-to-leaf paths.
 
     Args:
@@ -46,7 +48,7 @@ def _dfs(result: list[str], root: TreeNode, current: str) -> None:
     """
     if root.left is None and root.right is None:
         result.append(current)
-    if root.left:
+    if root.left is not None:
         _dfs(result, root.left, current + "->" + str(root.left.val))
-    if root.right:
+    if root.right is not None:
         _dfs(result, root.right, current + "->" + str(root.right.val))

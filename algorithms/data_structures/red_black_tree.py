@@ -2,9 +2,18 @@
 Implementation of Red-Black tree.
 """
 
+from __future__ import annotations
+
 
 class RBNode:
-    def __init__(self, val, is_red, parent=None, left=None, right=None):
+    def __init__(
+        self,
+        val: int,
+        is_red: int,
+        parent: RBNode | None = None,
+        left: RBNode | None = None,
+        right: RBNode | None = None,
+    ) -> None:
         self.val = val
         self.parent = parent
         self.left = left
@@ -13,8 +22,8 @@ class RBNode:
 
 
 class RBTree:
-    def __init__(self):
-        self.root = None
+    def __init__(self) -> None:
+        self.root: RBNode | None = None
 
     def left_rotate(self, node):
         # set the node as the left child node of the current node's right node
@@ -58,9 +67,9 @@ class RBTree:
             left_node.right = node
             node.parent = left_node
 
-    def insert(self, node):
+    def insert(self, node: RBNode) -> None:
         # the inserted node's color is default is red
-        root = self.root
+        root: RBNode | None = self.root
         insert_node_parent = None
         # find the position of inserted node
         while root is not None:
@@ -185,7 +194,7 @@ class RBTree:
         leaf = None
         removed = self.minimum(node.right) if node.left and node.right else node
         if removed.color == 0 and not removed.left and not removed.right:
-            leaf = RBNode(None, 0, parent=removed)
+            leaf = RBNode(0, 0, parent=removed)
             removed.right = leaf
         node_color = node.color
         if node.left is None:
@@ -282,7 +291,7 @@ class RBTree:
         if not self.root:
             return res
         stack: list[RBNode] = []
-        root = self.root
+        root: RBNode | None = self.root
         while root or stack:
             while root:
                 stack.append(root)

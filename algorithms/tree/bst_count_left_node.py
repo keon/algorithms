@@ -5,10 +5,12 @@
 1
 """
 
-from algorithms.data_structures import TreeNode
+from algorithms.data_structures.tree import TreeInput, tree_root
+from algorithms.data_structures.tree import TreeNode as TreeNode
 
 
-def count_left_node(root: TreeNode | None) -> int:
+def count_left_node(root: TreeInput) -> int:
+    root = tree_root(root)
     if root is None:
         return 0
     elif root.left is None:

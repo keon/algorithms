@@ -13,10 +13,11 @@ Complexity:
 
 from __future__ import annotations
 
-from algorithms.data_structures.tree import TreeNode
+from algorithms.data_structures.tree import TreeInput, tree_root
+from algorithms.data_structures.tree import TreeNode as TreeNode
 
 
-def is_same_tree(tree_p: TreeNode | None, tree_q: TreeNode | None) -> bool:
+def is_same_tree(tree_p: TreeInput, tree_q: TreeInput) -> bool:
     """Check whether two binary trees are identical.
 
     Args:
@@ -31,6 +32,7 @@ def is_same_tree(tree_p: TreeNode | None, tree_q: TreeNode | None) -> bool:
         >>> is_same_tree(None, None)
         True
     """
+    tree_p, tree_q = tree_root(tree_p), tree_root(tree_q)
     if tree_p is None and tree_q is None:
         return True
     if tree_p is not None and tree_q is not None and tree_p.val == tree_q.val:

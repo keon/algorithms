@@ -1,19 +1,22 @@
-class BSTIterator:
-    def __init__(self, root):
-        self.stack = []
-        while root:
-            self.stack.append(root)
-            root = root.left
+"""Iterate over a search tree in sorted order with a stack of ancestors."""
 
-    def has_next(self):
+from algorithms.data_structures.tree import BinaryNode, TreeInput, tree_root
+
+
+class BSTIterator:
+    def __init__(self, root: TreeInput) -> None:
+        self.stack: list[BinaryNode] = []
+        self._push_left(tree_root(root))
+
+    def _push_left(self, node: BinaryNode | None) -> None:
+        while node is not None:
+            self.stack.append(node)
+            node = node.left
+
+    def has_next(self) -> bool:
         return bool(self.stack)
 
-    def next(self):
+    def next(self) -> int:
         node = self.stack.pop()
-        tmp = node
-        if tmp.right:
-            tmp = tmp.right
-            while tmp:
-                self.stack.append(tmp)
-                tmp = tmp.left
+        self._push_left(node.right)
         return node.val

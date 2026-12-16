@@ -14,10 +14,11 @@ Complexity:
 
 from __future__ import annotations
 
-from algorithms.data_structures.tree import TreeNode
+from algorithms.data_structures.tree import BinaryNode, TreeInput, tree_root
+from algorithms.data_structures.tree import TreeNode as TreeNode
 
 
-def max_path_sum(root: TreeNode | None) -> float:
+def max_path_sum(root: TreeInput) -> float:
     """Find the maximum path sum in a binary tree.
 
     Args:
@@ -27,14 +28,16 @@ def max_path_sum(root: TreeNode | None) -> float:
         The maximum sum of any path through the tree.
 
     Examples:
+        >>> from algorithms import TreeNode
         >>> max_path_sum(TreeNode(1))
         1
     """
+    root = tree_root(root)
     _, maximum = _helper(root)
     return maximum
 
 
-def _helper(root: TreeNode | None) -> tuple[float, float]:
+def _helper(root: BinaryNode | None) -> tuple[float, float]:
     """Compute the best branch and overall path sums below ``root``.
 
     Args:

@@ -1,4 +1,4 @@
-"""Shared binary tree node for BSTs and tree algorithms."""
+"""Linked binary tree nodes."""
 
 from __future__ import annotations
 

@@ -103,7 +103,6 @@ class TestConstructTreePreorderPostorder(unittest.TestCase):
     def test_construct_tree(self):
 
         # Test 1
-        ctpp.pre_index = 0
         pre1 = [1, 2, 4, 8, 9, 5, 3, 6, 7]
         post1 = [8, 9, 4, 5, 2, 6, 7, 3, 1]
         size1 = len(pre1)
@@ -113,7 +112,6 @@ class TestConstructTreePreorderPostorder(unittest.TestCase):
         )
 
         # Test 2
-        ctpp.pre_index = 0
         pre2 = [1, 2, 4, 5, 3, 6, 7]
         post2 = [4, 5, 2, 6, 7, 3, 1]
         size2 = len(pre2)
@@ -121,7 +119,6 @@ class TestConstructTreePreorderPostorder(unittest.TestCase):
         self.assertEqual(ctpp.construct_tree(pre2, post2, size2), [4, 2, 5, 1, 6, 3, 7])
 
         # Test 3
-        ctpp.pre_index = 0
         pre3 = [12, 7, 16, 21, 5, 1, 9]
         post3 = [16, 21, 7, 1, 9, 5, 12]
         size3 = len(pre3)

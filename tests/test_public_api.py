@@ -8,9 +8,20 @@ from algorithms.data_structures import (
     BST,
     AdjacencyList,
     AdjacencyMatrix,
+    AdjacencyTree,
+    ArrayTree,
+    AvlTree,
+    BinaryNode,
+    BinaryTreeLike,
     EdgeList,
+    RBNode,
+    RBTree,
     SinglyLinkedListNode,
+    TreeInput,
     WeightedGraphLike,
+    to_level_order,
+    to_tree_node,
+    tree_root,
 )
 from algorithms.data_structures.bst import Node as BSTNode
 from algorithms.data_structures.graph import Graph as AdjacencyGraph
@@ -29,10 +40,11 @@ from algorithms.linked_list.merge_two_list import Node as MergeNode
 from algorithms.linked_list.partition import Node as PartitionNode
 from algorithms.linked_list.partition import partition
 from algorithms.tree import TreeNode as TreeExport
-from algorithms.tree import inorder
+from algorithms.tree import inorder, lca, min_depth, preorder, reverse
 from algorithms.tree.bst_depth_sum import depth_sum
 from algorithms.tree.bst_kth_smallest import Node as RankNode
 from algorithms.tree.traversal_inorder import Node as InorderNode
+from algorithms.tree.traversal_inorder import TreeNode as TraversalTreeNode
 from algorithms.tree.traversal_postorder import Node as PostorderNode
 from algorithms.tree.traversal_preorder import Node as PreorderNode
 from algorithms.tree.tree import TreeNode as OldTreeExport
@@ -44,7 +56,7 @@ def test_shared_type_exports() -> None:
     assert ListNode is common.ListNode is OldListNode
     assert TreeNode is data_structures.TreeNode is BinaryTreeNode
     assert TreeNode is common.TreeNode is OldTreeNode
-    assert TreeNode is TreeExport is OldTreeExport
+    assert TreeNode is TreeExport is OldTreeExport is TraversalTreeNode
 
 
 def test_graph_consumers() -> None:
@@ -121,6 +133,32 @@ def test_tree_consumers() -> None:
     assert bst.root.val == 5
 
 
+def test_tree_representations() -> None:
+    bst = BST()
+    avl = AvlTree()
+    red_black = RBTree()
+    for key in (2, 1, 3):
+        bst.insert(key)
+        avl.insert(key)
+        red_black.insert(RBNode(key, 1))
+    array = ArrayTree.from_tree(avl)
+    edges = AdjacencyTree.from_tree(array)
+    containers: list[BinaryTreeLike] = [bst, avl, red_black, array, edges]
+    views: list[TreeInput] = [*containers, bst.root, avl.root, red_black.root]
+    for tree in views:
+        node: BinaryNode | None = tree_root(tree)
+        assert node is not None and node.left is not None and node.right is not None
+        assert lca(tree, node.left, node.right) is node
+        assert min_depth(tree) == min_depth(None, tree) == 2
+        assert inorder(tree) == [1, 2, 3]
+        assert preorder(to_tree_node(tree)) == [2, 1, 3]
+    linked = TreeNode(1)
+    ancestor: TreeNode | None = lca(linked, linked, linked)
+    assert ancestor is linked
+    assert to_level_order(reverse(edges)) == [2, 3, 1]
+    assert to_level_order(edges) == [2, 1, 3]
+
+
 if __name__ == "__main__":
     test_shared_type_exports()
     test_graph_consumers()
@@ -128,3 +166,4 @@ if __name__ == "__main__":
     test_list_consumers()
     test_legacy_constructors()
     test_tree_consumers()
+    test_tree_representations()

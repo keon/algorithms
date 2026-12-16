@@ -13,7 +13,8 @@ Complexity:
 
 from __future__ import annotations
 
-from algorithms.data_structures.tree import TreeNode
+from algorithms.data_structures.tree import BinaryNode, TreeInput, tree_root
+from algorithms.data_structures.tree import TreeNode as TreeNode
 
 
 class DeepestLeft:
@@ -27,11 +28,11 @@ class DeepestLeft:
 
     def __init__(self) -> None:
         self.depth: int = 0
-        self.Node: TreeNode | None = None
+        self.Node: BinaryNode | None = None
 
 
 def find_deepest_left(
-    root: TreeNode | None, is_left: bool, depth: int, res: DeepestLeft
+    root: TreeInput, is_left: bool, depth: int, res: DeepestLeft
 ) -> None:
     """Recursively find the deepest left child in a binary tree.
 
@@ -45,7 +46,8 @@ def find_deepest_left(
         >>> res = DeepestLeft()
         >>> find_deepest_left(None, True, 1, res)
     """
-    if not root:
+    root = tree_root(root)
+    if root is None:
         return
     if is_left and depth > res.depth:
         res.depth = depth
