@@ -14,14 +14,16 @@ Complexity:
 
 from __future__ import annotations
 
-import collections
+from collections import deque
+
+from algorithms.data_structures.stack import StackInput, stack_values, top_first
 
 
-def first_is_consecutive(stack: list[int]) -> bool:
+def first_is_consecutive(stack: StackInput[int]) -> bool:
     """Check if a stack has consecutive integers using an auxiliary stack.
 
     Args:
-        stack: A list representing a stack (bottom to top).
+        stack: A top-first stack or a bottom-first sequence.
 
     Returns:
         True if the values are consecutive from bottom to top.
@@ -32,18 +34,18 @@ def first_is_consecutive(stack: list[int]) -> bool:
         >>> first_is_consecutive([3, 4, 6, 7])
         False
     """
-    storage_stack = stack.copy()
+    storage_stack = stack_values(stack)
     while len(storage_stack) > 1:
         if storage_stack.pop() != storage_stack[-1] + 1:
             return False
     return True
 
 
-def second_is_consecutive(stack: list[int]) -> bool:
+def second_is_consecutive(stack: StackInput[int]) -> bool:
     """Check if a stack has consecutive integers using an auxiliary queue.
 
     Args:
-        stack: A list representing a stack (bottom to top).
+        stack: A top-first stack or a bottom-first sequence.
 
     Returns:
         True if the values are consecutive from bottom to top.
@@ -54,8 +56,8 @@ def second_is_consecutive(stack: list[int]) -> bool:
         >>> second_is_consecutive([3, 4, 6, 7])
         False
     """
-    queue = collections.deque(stack)
+    queue = deque(top_first(stack))
     while len(queue) > 1:
-        if queue.popleft() + 1 != queue[0]:
+        if queue.popleft() != queue[0] + 1:
             return False
     return True

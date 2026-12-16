@@ -1,8 +1,8 @@
 """
 Max Sliding Window (Deque-based)
 
-Given an array and a window size k, find the maximum element in each
-sliding window using a monotonic deque that stores indices of elements
+Given an iterable and a window size k, find the maximum element in each
+sliding window using a monotonic deque that stores indices and values
 in decreasing order of their values.
 
 Reference: https://leetcode.com/problems/sliding-window-maximum/
@@ -14,10 +14,17 @@ Complexity:
 
 from __future__ import annotations
 
-import collections
+from collections import deque
+from collections.abc import Iterable
+
+from algorithms.data_structures.queue import DequeLike
+
+from ._storage import DequeFactory, back, check_empty, dequeue, enqueue, front, pop_back
 
 
-def max_sliding_window(arr: list[int], k: int) -> list[int]:
+def max_sliding_window(
+    arr: Iterable[int], k: int, *, queue_factory: DequeFactory[tuple[int, int]] = deque
+) -> list[int]:
     """Find the maximum in each sliding window of size k.
 
     Uses a deque to maintain indices of useful elements in decreasing
@@ -25,8 +32,9 @@ def max_sliding_window(arr: list[int], k: int) -> list[int]:
     window maximum.
 
     Args:
-        arr: Input array of integers.
+        arr: An iterable of integers, read once in iteration order.
         k: Window size.
+        queue_factory: Create empty double-ended storage for the candidates.
 
     Returns:
         List of maximum values for each window position.
@@ -35,16 +43,19 @@ def max_sliding_window(arr: list[int], k: int) -> list[int]:
         >>> max_sliding_window([1, 3, -1, -3, 5, 3, 6, 7], 3)
         [3, 3, 5, 5, 6, 7]
     """
-    if k <= 0:
-        raise ValueError("Window size must be positive")
-    index_deque: collections.deque[int] = collections.deque()
+    if not isinstance(k, int) or k <= 0:
+        raise ValueError("Window size must be a positive integer")
+    candidates = queue_factory()
+    if not isinstance(candidates, (deque, DequeLike)):
+        raise TypeError("Sliding windows require a double-ended queue")
+    check_empty(candidates, k)
     result: list[int] = []
     for i, value in enumerate(arr):
-        while index_deque and arr[index_deque[-1]] < value:
-            index_deque.pop()
-        index_deque.append(i)
-        if index_deque[0] == i - k:
-            index_deque.popleft()
+        if candidates and front(candidates)[0] <= i - k:
+            dequeue(candidates)
+        while candidates and back(candidates)[1] <= value:
+            pop_back(candidates)
+        enqueue(candidates, (i, value))
         if i >= k - 1:
-            result.append(arr[index_deque[0]])
+            result.append(front(candidates)[1])
     return result

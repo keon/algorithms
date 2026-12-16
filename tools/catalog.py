@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
 INDEX = ROOT / "docs/catalog.js"
 # These modules preserve old imports and have no separate implementation.
-REEXPORTS = {"graph/graph", "tree/tree"}
+REEXPORTS = {"graph/graph", "stack/ordered_stack", "tree/tree"}
 TABLE = "| Data Structure | Module | Key Classes |\n|---|---|---|\n"
 
 

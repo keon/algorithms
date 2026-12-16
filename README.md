@@ -130,6 +130,28 @@ for tree in (array, edges, to_tree_node(edges)):
 positions. See the [tree algorithm guide](docs/trees.md) for node identity,
 conversion rules and which operations change the original tree.
 
+### Stack and queue representations
+
+Stack algorithms accept lists, deques, `ArrayStack` and `LinkedListStack`.
+`stack_values` returns bottom-to-top order. Queue algorithms read inputs
+front first and accept streams as well as `ArrayQueue` and `LinkedListQueue`.
+
+```python
+from algorithms.data_structures import ArrayStack, LinkedListQueue, stack_values
+from algorithms.queue import max_sliding_window
+from algorithms.stack import first_switch_pairs
+
+stack = ArrayStack.from_stack([1, 2, 3])
+print(stack_values(first_switch_pairs(stack)))
+queue = LinkedListQueue.from_queue([4, 1, 6, 3])
+print(max_sliding_window(queue, 2))
+# => [2, 1, 3]
+# => [4, 6, 6]
+```
+
+See the [stack and queue guide](docs/stacks_and_queues.md) for storage
+choices, ordered stacks, priority ties and which operations change inputs.
+
 ### Examples
 
 **Graph &mdash; Dijkstra's shortest path:**
@@ -273,13 +295,14 @@ All core data structures live in [`algorithms/data_structures/`](algorithms/data
 | Iterative Segment Tree | [`iterative_segment_tree.py`](algorithms/data_structures/iterative_segment_tree.py) | `SegmentTree` |
 | KD Tree | [`kd_tree.py`](algorithms/data_structures/kd_tree.py) | `KDTree` |
 | Linked List | [`linked_list.py`](algorithms/data_structures/linked_list.py) | `ListNode`, `SinglyLinkedListNode`, `DoublyLinkedListNode`, `RandomListNode`, `LinkedListNodeLike` |
-| Priority Queue | [`priority_queue.py`](algorithms/data_structures/priority_queue.py) | `PriorityQueue` |
-| Queue | [`queue.py`](algorithms/data_structures/queue.py) | `ArrayQueue`, `LinkedListQueue` |
+| Ordered Stack | [`ordered_stack.py`](algorithms/data_structures/ordered_stack.py) | `OrderedStack` |
+| Priority Queue | [`priority_queue.py`](algorithms/data_structures/priority_queue.py) | `PriorityQueue`, `HeapPriorityQueue` |
+| Queue | [`queue.py`](algorithms/data_structures/queue.py) | `QueueLike`, `DequeLike`, `ArrayQueue`, `LinkedListQueue` |
 | Red-Black Tree | [`red_black_tree.py`](algorithms/data_structures/red_black_tree.py) | `RBTree`, `RBNode` |
 | Segment Tree | [`segment_tree.py`](algorithms/data_structures/segment_tree.py) | `SegmentTree` |
 | Separate Chaining Hash Table | [`separate_chaining_hash_table.py`](algorithms/data_structures/separate_chaining_hash_table.py) | `SeparateChainingHashTable` |
 | Sqrt Decomposition | [`sqrt_decomposition.py`](algorithms/data_structures/sqrt_decomposition.py) | `SqrtDecomposition` |
-| Stack | [`stack.py`](algorithms/data_structures/stack.py) | `ArrayStack`, `LinkedListStack` |
+| Stack | [`stack.py`](algorithms/data_structures/stack.py) | `StackLike`, `ArrayStack`, `LinkedListStack` |
 | Tree Conversions | [`tree/conversions.py`](algorithms/data_structures/tree/conversions.py) | `to_tree_node`, `to_level_order` |
 | Indexed Binary Trees | [`tree/indexed.py`](algorithms/data_structures/tree/indexed.py) | `ArrayTree`, `AdjacencyTree` |
 | Binary Tree Nodes | [`tree/nodes.py`](algorithms/data_structures/tree/nodes.py) | `TreeNode`, `Node` |
@@ -544,7 +567,7 @@ All core data structures live in [`algorithms/data_structures/`](algorithms/data
 - [max_sliding_window](algorithms/queue/max_sliding_window.py) &mdash; maximum in each sliding window using a deque
 - [moving_average](algorithms/queue/moving_average.py) &mdash; compute a running moving average from a stream
 - [reconstruct_queue](algorithms/queue/reconstruct_queue.py) &mdash; reconstruct a queue from (height, count) pairs
-- [zigzagiterator](algorithms/queue/zigzagiterator.py) &mdash; alternate elements from multiple iterators
+- [zigzagiterator](algorithms/queue/zigzagiterator.py) &mdash; alternate elements from two iterables
 
 ### Searching
 
@@ -603,8 +626,7 @@ All core data structures live in [`algorithms/data_structures/`](algorithms/data
 - [is_consecutive](algorithms/stack/is_consecutive.py) &mdash; check if stack elements are consecutive integers
 - [is_sorted](algorithms/stack/is_sorted.py) &mdash; check if a stack is sorted in ascending order
 - [longest_abs_path](algorithms/stack/longest_abs_path.py) &mdash; find the longest absolute file path in a file system string
-- [ordered_stack](algorithms/stack/ordered_stack.py) &mdash; maintain a stack in sorted order
-- [remove_min](algorithms/stack/remove_min.py) &mdash; remove the minimum element from a stack
+- [remove_min](algorithms/stack/remove_min.py) &mdash; remove all occurrences of the minimum from a stack
 - [simplify_path](algorithms/stack/simplify_path.py) &mdash; simplify a Unix-style file path
 - [stutter](algorithms/stack/stutter.py) &mdash; duplicate each element in a stack
 - [switch_pairs](algorithms/stack/switch_pairs.py) &mdash; swap adjacent pairs of stack elements

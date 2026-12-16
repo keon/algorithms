@@ -1,5 +1,7 @@
 """Consumer examples. CI also runs this file against the installed wheel."""
 
+from collections import deque
+
 from algorithms import Graph, ListNode, TreeNode, common, data_structures
 from algorithms.common.graph import Graph as OldGraph
 from algorithms.common.list_node import ListNode as OldListNode
@@ -9,20 +11,32 @@ from algorithms.data_structures import (
     AdjacencyList,
     AdjacencyMatrix,
     AdjacencyTree,
+    ArrayQueue,
+    ArrayStack,
     ArrayTree,
     AvlTree,
     BinaryNode,
     BinaryTreeLike,
+    DequeLike,
     DoublyLinkedListNode,
     EdgeList,
+    HeapPriorityQueue,
     LinkedListNodeLike,
+    LinkedListQueue,
+    LinkedListStack,
+    OrderedStack,
+    PriorityQueue,
+    QueueLike,
     RandomListNode,
     RBNode,
     RBTree,
     SinglyLinkedListNode,
+    StackLike,
     TreeInput,
     WeightedGraphLike,
     from_values,
+    queue_values,
+    stack_values,
     to_doubly_linked,
     to_level_order,
     to_singly_linked,
@@ -57,6 +71,21 @@ from algorithms.linked_list.intersection import Node as IntersectionNode
 from algorithms.linked_list.merge_two_list import Node as MergeNode
 from algorithms.linked_list.partition import Node as PartitionNode
 from algorithms.linked_list.partition import partition
+from algorithms.queue import (
+    MovingAverage,
+    ZigZagIterator,
+    max_sliding_window,
+    reconstruct_queue,
+)
+from algorithms.stack import (
+    first_is_consecutive,
+    first_stutter,
+    is_valid,
+    remove_min,
+    second_switch_pairs,
+    simplify_path,
+)
+from algorithms.stack.ordered_stack import OrderedStack as OldOrderedStack
 from algorithms.tree import TreeNode as TreeExport
 from algorithms.tree import inorder, lca, min_depth, preorder, reverse
 from algorithms.tree.bst_depth_sum import depth_sum
@@ -201,6 +230,57 @@ def test_tree_representations() -> None:
     assert to_level_order(edges) == [2, 1, 3]
 
 
+def test_stack_representations() -> None:
+    assert OldOrderedStack is OrderedStack
+    array: ArrayStack[int] = ArrayStack.from_stack([1, 2, 3])
+    linked: LinkedListStack[int] = LinkedListStack.from_stack(array)
+    ordered = OrderedStack(stack_factory=LinkedListStack)
+    for key in (2, 3, 1):
+        ordered.push(key)
+    views: list[StackLike[int]] = [array, linked, ordered]
+    for view in views:
+        assert first_is_consecutive(view)
+        assert stack_values(view) == [1, 2, 3]
+    pairs: ArrayStack[int] = second_switch_pairs(ordered)
+    assert stack_values(pairs) == [2, 1, 3]
+    assert stack_values(ordered) == [1, 2, 3]
+    doubled: LinkedListStack[int] = first_stutter(linked)
+    assert remove_min(doubled) is linked
+    assert stack_values(linked) == [2, 2, 3, 3]
+    assert first_stutter(deque(["x"])) == deque(["x", "x"])
+    assert is_valid("[()]", stack_factory=ArrayStack)
+    assert simplify_path("/a/../b", stack_factory=LinkedListStack) == "/b"
+
+
+def test_queue_representations() -> None:
+    array: ArrayQueue[int] = ArrayQueue.from_queue([2, 1, 3])
+    linked: LinkedListQueue[int] = LinkedListQueue.from_queue(array)
+    views: list[QueueLike[int]] = [array, linked]
+    ends: DequeLike[int] = linked
+    assert ends.peek_back() == 3
+    for view in views:
+        assert queue_values(view) == [2, 1, 3]
+        assert max_sliding_window(view, 2, queue_factory=ArrayQueue) == [2, 3]
+        moving = MovingAverage(2, queue_factory=LinkedListQueue)
+        assert moving.extend(view) == [2, 1.5, 2]
+    assert list(ZigZagIterator(array, linked, queue_factory=ArrayQueue)) == [
+        2,
+        2,
+        1,
+        1,
+        3,
+        3,
+    ]
+    people = LinkedListQueue.from_queue([(1, 1), (2, 0)])
+    assert reconstruct_queue(people) == [[2, 0], [1, 1]]
+    for queue in (
+        PriorityQueue(["b", "a"], [2, 1]),
+        HeapPriorityQueue(["b", "a"], [2, 1]),
+    ):
+        assert queue_values(queue) == ["a", "b"]
+        assert queue.pop() == "a"
+
+
 if __name__ == "__main__":
     test_shared_type_exports()
     test_graph_consumers()
@@ -210,3 +290,5 @@ if __name__ == "__main__":
     test_legacy_constructors()
     test_tree_consumers()
     test_tree_representations()
+    test_stack_representations()
+    test_queue_representations()

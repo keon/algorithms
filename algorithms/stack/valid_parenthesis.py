@@ -13,11 +13,15 @@ Complexity:
 
 from __future__ import annotations
 
+from algorithms.data_structures.ordered_stack import new_lifo
+from algorithms.data_structures.stack import StackFactory, push
 
-def is_valid(s: str) -> bool:
+
+def is_valid(s: str, *, stack_factory: StackFactory[str] = list) -> bool:
     """Check if the bracket string is valid.
 
     Args:
+        stack_factory: Construct empty LIFO storage for this call.
         s: A string containing only bracket characters.
 
     Returns:
@@ -29,11 +33,11 @@ def is_valid(s: str) -> bool:
         >>> is_valid("(]")
         False
     """
-    stack: list[str] = []
+    stack = new_lifo(stack_factory)
     matching = {")": "(", "}": "{", "]": "["}
     for char in s:
         if char in matching.values():
-            stack.append(char)
-        elif char in matching and (not stack or matching[char] != stack.pop()):
-                return False
+            push(stack, char)
+        elif char not in matching or not stack or matching[char] != stack.pop():
+            return False
     return not stack

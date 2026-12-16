@@ -14,11 +14,17 @@ Complexity:
 
 from __future__ import annotations
 
+from algorithms.data_structures.ordered_stack import new_lifo
+from algorithms.data_structures.stack import StackFactory, push
 
-def length_longest_path(input_str: str) -> int:
+
+def length_longest_path(
+    input_str: str, *, stack_factory: StackFactory[int] = list
+) -> int:
     """Find the length of the longest absolute path to a file.
 
     Args:
+        stack_factory: Construct empty LIFO storage for this call.
         input_str: A string encoding the file system structure using
             newlines and tabs.
 
@@ -31,14 +37,16 @@ def length_longest_path(input_str: str) -> int:
     """
     current_length = 0
     max_length = 0
-    stack: list[int] = []
+    stack = new_lifo(stack_factory)
     for segment in input_str.split("\n"):
-        depth = segment.count("\t")
+        name = segment.lstrip("\t")
+        depth = len(segment) - len(name)
         while len(stack) > depth:
             current_length -= stack.pop()
-        name_length = len(segment.strip("\t")) + 1
-        stack.append(name_length)
-        current_length += stack[-1]
-        if "." in segment:
-            max_length = max(max_length, current_length - 1)
+        if "." in name:
+            max_length = max(max_length, current_length + len(name))
+        elif name:
+            directory_length = len(name) + 1
+            push(stack, directory_length)
+            current_length += directory_length
     return max_length
