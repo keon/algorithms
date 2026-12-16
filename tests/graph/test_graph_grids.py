@@ -6,7 +6,9 @@ from algorithms.graph import (
     find_path_dfs,
     maze_search,
     num_islands_dfs,
+    num_islands_unionfind,
     pacific_atlantic,
+    shortest_distance,
     walls_and_gates,
 )
 
@@ -119,3 +121,19 @@ class TestMazeSearchDfs(unittest.TestCase):
         self.assertEqual(14, find_path_dfs(maze_2))
         maze_3 = [[1, 0, 0], [0, 1, 1], [0, 1, 1]]
         self.assertEqual(-1, find_path_dfs(maze_3))
+
+
+def test_empty_and_blocked_grids():
+    for maze in ([], [[]], [[0]], [[0, 1]]):
+        assert maze_search(maze) == find_path_dfs(maze) == -1
+    assert count_islands([]) == num_islands_dfs([]) == 0
+    assert shortest_distance([[2]]) == -1
+    assert num_islands_unionfind([[0, 0], [0, 1], [0, 0], [0, 3]]) == [1, 1, 1, 2]
+
+
+def test_rectangular_water_flow_and_long_corridor():
+    for terrain in ([[1, 2, 3]], [[1], [2], [3]]):
+        assert len(pacific_atlantic(terrain)) == 3
+    rooms = [[0] + [9999] * 1100]
+    walls_and_gates(rooms)
+    assert rooms[0][-1] == 1100

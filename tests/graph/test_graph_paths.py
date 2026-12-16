@@ -151,3 +151,9 @@ class TestWordLadder(unittest.TestCase):
 
         # not possible to reach !
         self.assertEqual(-1, ladder_length("rahul", "coder", ["blahh", "blhah"]))
+
+
+def test_ladder_does_not_consume_dictionary():
+    words = ["hot", "dot", "dog", "lot", "log"]
+    assert ladder_length("hit", "cog", words) == 5
+    assert words == ["hot", "dot", "dog", "lot", "log"]

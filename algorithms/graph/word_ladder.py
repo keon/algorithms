@@ -45,6 +45,7 @@ def ladder_length(begin_word: str, end_word: str, word_list: list[str]) -> int:
     end_set: set[str] = set()
     begin_set.add(begin_word)
     end_set.add(end_word)
+    remaining = set(word_list) - {begin_word, end_word}
     result = 2
     while begin_set and end_set:
         if len(begin_set) > len(end_set):
@@ -55,9 +56,9 @@ def ladder_length(begin_word: str, end_word: str, word_list: list[str]) -> int:
             for ladder_word in _word_range(word):
                 if ladder_word in end_set:
                     return result
-                if ladder_word in word_list:
+                if ladder_word in remaining:
                     next_begin_set.add(ladder_word)
-                    word_list.remove(ladder_word)
+                    remaining.remove(ladder_word)
         begin_set = next_begin_set
         result += 1
     return -1
