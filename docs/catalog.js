@@ -79,7 +79,7 @@ const CATALOG = {
     "graph/edge_list": "Edge List (EdgeList)",
     "graph/protocols": "Graph Protocols (GraphLike, WeightedGraphLike)",
     "hash_table": "Hash Table (HashTable, ResizableHashTable)",
-    "heap": "Heap (BinaryHeap)",
+    "heap": "Heap (BinaryHeap, LinkedHeap, HeapNode, HeapLike)",
     "iterative_segment_tree": "Iterative Segment Tree (SegmentTree)",
     "kd_tree": "KD Tree (KDTree)",
     "linked_list": "Linked List (ListNode, SinglyLinkedListNode, DoublyLinkedListNode, RandomListNode, LinkedListNodeLike)",
@@ -176,7 +176,7 @@ const CATALOG = {
     "k_closest_points": "find k points closest to the origin",
     "merge_sorted_k_lists": "merge k sorted linked lists using a min-heap",
     "skyline": "compute the skyline silhouette from building rectangles",
-    "sliding_window_max": "maximum value in each sliding window position"
+    "sliding_window_max": "sliding-window maxima with a deque or heap"
   },
   "linked_list": {
     "add_two_numbers": "add two numbers stored as reversed linked lists",

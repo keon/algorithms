@@ -1,49 +1,54 @@
-"""
-Skyline Problem
+"""Skyline Problem
 
-Given building triplets [left, right, height], compute the skyline
-contour as a list of key points using a heap-based sweep line approach.
-
-Reference: https://leetcode.com/problems/the-skyline-problem/
-
-Complexity:
-    Time:  O(n log n)
-    Space: O(n)
+Sweep the endpoints of buildings in coordinate order. A binary heap
+uses O(n log n) time and O(n) space.
 """
 
 from __future__ import annotations
 
-import heapq
+from collections.abc import Iterable, Sequence
+from itertools import groupby
+from operator import itemgetter
+
+from algorithms.data_structures.heap import (
+    HeapFactory,
+    heap_peek,
+    heap_pop,
+    heap_push,
+    new_heap,
+)
 
 
-def get_skyline(lrh: list[list[int]]) -> list[list[int]]:
-    """Compute the skyline from a list of buildings.
+def get_skyline(
+    lrh: Iterable[Sequence[int]], *, heap_factory: HeapFactory[tuple[int, int]] = list
+) -> list[list[int]]:
+    """Return [x, height] changes for (left, right, height) triples in any order.
 
-    Args:
-        lrh: List of [left, right, height] building triplets, sorted
-            by left coordinate.
+    Buildings cover [left, right). Zero-width and zero-height buildings
+    have no effect. Negative widths or heights raise ValueError.
 
-    Returns:
-        List of [x, height] key points defining the skyline.
-
-    Examples:
-        >>> get_skyline([[2, 9, 10], [3, 7, 15]])
-        [[2, 10], [3, 15], [7, 10], [9, 0]]
+    >>> get_skyline([[2, 9, 10], [3, 7, 15]])
+    [[2, 10], [3, 15], [7, 10], [9, 0]]
     """
+    live = new_heap(heap_factory)
+    events = []
+    for left, right, height in lrh:
+        if right < left or height < 0:
+            raise ValueError("Building width and height must be nonnegative")
+        if left < right and height:
+            events.append((left, -height, right))
+            events.append((right, 0, right))
+
     skyline: list[list[int]] = []
-    live: list[list[int]] = []
-    i, n = 0, len(lrh)
-    while i < n or live:
-        if not live or i < n and lrh[i][0] <= -live[0][1]:
-            x = lrh[i][0]
-            while i < n and lrh[i][0] == x:
-                heapq.heappush(live, [-lrh[i][2], -lrh[i][1]])
-                i += 1
-        else:
-            x = -live[0][1]
-            while live and -live[0][1] <= x:
-                heapq.heappop(live)
-        height = len(live) and -live[0][0]
+    events.sort()
+    for x, changes in groupby(events, key=itemgetter(0)):
+        # Apply every change at x before emitting a single height.
+        for _, negative_height, right in changes:
+            if negative_height:
+                heap_push(live, (negative_height, right))
+        while live and heap_peek(live)[1] <= x:
+            heap_pop(live)
+        height = -heap_peek(live)[0] if live else 0
         if not skyline or height != skyline[-1][1]:
-            skyline += [[x, height]]
+            skyline.append([x, height])
     return skyline

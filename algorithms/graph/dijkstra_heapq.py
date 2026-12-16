@@ -16,10 +16,10 @@ Complexity:
 
 from __future__ import annotations
 
-import heapq
 from itertools import count
 
 from algorithms.data_structures.graph.protocols import V
+from algorithms.data_structures.heap import HeapFactory, heap_pop, heap_push, new_heap
 
 from ._views import WeightedInput, arcs, weights_of
 
@@ -28,6 +28,8 @@ def dijkstra(
     graph: WeightedInput[V],
     source: V,
     target: V | None = None,
+    *,
+    heap_factory: HeapFactory[tuple[float, int, V]] = list,
 ) -> tuple[int | float, list[V]]:
     """Return the shortest distance and path from *source* to *target*.
 
@@ -39,6 +41,7 @@ def dijkstra(
                 distances to all reachable vertices and return the path
                 to the last vertex relaxed (mainly useful when a target
                 is provided).
+        heap_factory: Create empty minimum-first storage for the search.
 
     Returns:
         A ``(distance, path)`` tuple where *distance* is the total
@@ -64,10 +67,11 @@ def dijkstra(
     dist: dict[V, float] = {source: 0}
     prev: dict[V, V] = {}
     order = count()
-    heap: list[tuple[float, int, V]] = [(0, next(order), source)]
+    heap = new_heap(heap_factory)
+    heap_push(heap, (0, next(order), source))
     last = source
     while heap:
-        d, _, u = heapq.heappop(heap)
+        d, _, u = heap_pop(heap)
         if d > dist[u]:
             continue
         if target is not None and u == target:
@@ -78,7 +82,7 @@ def dijkstra(
                 dist[v] = alt
                 prev[v] = u
                 last = v
-                heapq.heappush(heap, (alt, next(order), v))
+                heap_push(heap, (alt, next(order), v))
 
     destination = last if target is None else target
     if destination not in dist:

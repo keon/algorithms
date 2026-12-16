@@ -33,9 +33,13 @@ __all__ = [
     "Graph",
     "GraphLike",
     "HashTable",
+    "HeapFactory",
+    "HeapLike",
+    "HeapNode",
     "HeapPriorityQueue",
     "iter_nodes",
     "KDTree",
+    "LinkedHeap",
     "LinkedListNodeLike",
     "LinkedListQueue",
     "LinkedListStack",
@@ -101,9 +105,13 @@ _MODULES = {
     "Graph": "graph",
     "GraphLike": "graph",
     "HashTable": "hash_table",
+    "HeapFactory": "heap",
+    "HeapLike": "heap",
+    "HeapNode": "heap",
     "HeapPriorityQueue": "priority_queue",
     "iter_nodes": "linked_list",
     "KDTree": "kd_tree",
+    "LinkedHeap": "heap",
     "LinkedListNodeLike": "linked_list",
     "LinkedListQueue": "queue",
     "LinkedListStack": "stack",
@@ -158,7 +166,14 @@ if TYPE_CHECKING:
         WeightedGraphLike,
     )
     from .hash_table import HashTable, ResizableHashTable
-    from .heap import AbstractHeap, BinaryHeap
+    from .heap import (
+        AbstractHeap,
+        BinaryHeap,
+        HeapFactory,
+        HeapLike,
+        HeapNode,
+        LinkedHeap,
+    )
     from .iterative_segment_tree import SegmentTree
     from .kd_tree import KDTree
     from .linked_list import (

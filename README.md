@@ -152,6 +152,26 @@ print(max_sliding_window(queue, 2))
 See the [stack and queue guide](docs/stacks_and_queues.md) for storage
 choices, ordered stacks, priority ties and which operations change inputs.
 
+### Heap representations
+
+Use `heap_factory` to choose a Python `heapq` list, a one-based `BinaryHeap`,
+a pointer-based `LinkedHeap` or a compatible priority queue. Each algorithm
+chooses the priority needed for minimum-first or maximum-first processing.
+
+```python
+from algorithms.data_structures import BinaryHeap, LinkedHeap
+from algorithms.heap import max_sliding_window
+
+for storage in (list, BinaryHeap, LinkedHeap):
+    print(max_sliding_window([4, 1, 6, 3], 2, heap_factory=storage))
+# => [4, 6, 6]
+# => [4, 6, 6]
+# => [4, 6, 6]
+```
+
+See the [heap guide](docs/heaps.md) for copying, custom storage and the
+ordering, memory and mutation rules for each algorithm.
+
 ### Examples
 
 **Graph &mdash; Dijkstra's shortest path:**
@@ -291,7 +311,7 @@ All core data structures live in [`algorithms/data_structures/`](algorithms/data
 | Edge List | [`graph/edge_list.py`](algorithms/data_structures/graph/edge_list.py) | `EdgeList` |
 | Graph Protocols | [`graph/protocols.py`](algorithms/data_structures/graph/protocols.py) | `GraphLike`, `WeightedGraphLike` |
 | Hash Table | [`hash_table.py`](algorithms/data_structures/hash_table.py) | `HashTable`, `ResizableHashTable` |
-| Heap | [`heap.py`](algorithms/data_structures/heap.py) | `BinaryHeap` |
+| Heap | [`heap.py`](algorithms/data_structures/heap.py) | `BinaryHeap`, `LinkedHeap`, `HeapNode`, `HeapLike` |
 | Iterative Segment Tree | [`iterative_segment_tree.py`](algorithms/data_structures/iterative_segment_tree.py) | `SegmentTree` |
 | KD Tree | [`kd_tree.py`](algorithms/data_structures/kd_tree.py) | `KDTree` |
 | Linked List | [`linked_list.py`](algorithms/data_structures/linked_list.py) | `ListNode`, `SinglyLinkedListNode`, `DoublyLinkedListNode`, `RandomListNode`, `LinkedListNodeLike` |
@@ -465,7 +485,7 @@ All core data structures live in [`algorithms/data_structures/`](algorithms/data
 - [k_closest_points](algorithms/heap/k_closest_points.py) &mdash; find k points closest to the origin
 - [merge_sorted_k_lists](algorithms/heap/merge_sorted_k_lists.py) &mdash; merge k sorted linked lists using a min-heap
 - [skyline](algorithms/heap/skyline.py) &mdash; compute the skyline silhouette from building rectangles
-- [sliding_window_max](algorithms/heap/sliding_window_max.py) &mdash; maximum value in each sliding window position
+- [sliding_window_max](algorithms/heap/sliding_window_max.py) &mdash; sliding-window maxima with a deque or heap
 
 ### Linked List
 

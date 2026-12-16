@@ -13,23 +13,26 @@ Complexity:
 
 from __future__ import annotations
 
-import heapq
 from collections.abc import Mapping
 from itertools import count
 from typing import Any
 
 from algorithms.data_structures.graph import WeightedGraphLike
+from algorithms.data_structures.heap import HeapFactory, heap_pop, heap_push, new_heap
 
 from ._views import WeightedInput, arcs
 
 
 def prims_minimum_spanning(
     graph_used: dict[Any, list[list[int | Any]]] | WeightedInput[Any],
+    *,
+    heap_factory: HeapFactory[tuple[float, int, Any]] = list,
 ) -> float:
     """Return the total weight of the MST using Prim's algorithm.
 
     Args:
         graph_used: Weighted graph or legacy lists of [weight, neighbor] pairs.
+        heap_factory: Create empty minimum-first storage for the search.
 
     Returns:
         Sum of edge weights in the minimum spanning tree.
@@ -63,18 +66,19 @@ def prims_minimum_spanning(
     if not rows:
         return 0
     order = count()
-    heap: list[tuple[float, int, Any]] = [(0, next(order), next(iter(rows)))]
+    heap = new_heap(heap_factory)
+    heap_push(heap, (0, next(order), next(iter(rows))))
     visited = set()
     mincost: float = 0
     while heap:
-        cost, _, node = heapq.heappop(heap)
+        cost, _, node = heap_pop(heap)
         if node in visited:
             continue
         visited.add(node)
         mincost += cost
         for adjacent, distance in rows[node]:
             if adjacent not in visited:
-                heapq.heappush(heap, (distance, next(order), adjacent))
+                heap_push(heap, (distance, next(order), adjacent))
     if len(visited) != len(rows):
         raise ValueError("Graph must be connected")
     return mincost

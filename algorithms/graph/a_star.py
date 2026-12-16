@@ -12,12 +12,12 @@ Complexity:
 
 from __future__ import annotations
 
-import heapq
 from collections.abc import Callable, Iterable, Mapping
 from itertools import count
 from typing import Any
 
 from algorithms.data_structures.graph import WeightedGraphLike
+from algorithms.data_structures.heap import HeapFactory, heap_pop, heap_push, new_heap
 
 from ._views import WeightedInput
 
@@ -27,6 +27,8 @@ def a_star(
     start: Any,
     goal: Any,
     h: Callable[[Any], float],
+    *,
+    heap_factory: HeapFactory[tuple[float, int, float, Any]] = list,
 ) -> tuple[list[Any] | None, float]:
     """Find the shortest path using A* search.
 
@@ -35,6 +37,7 @@ def a_star(
         start: Starting node.
         goal: Goal node.
         h: Admissible heuristic with h(goal) equal to zero.
+        heap_factory: Create empty minimum-first storage for the search.
 
     Returns:
         A tuple (path, total_cost). If no path exists, returns (None, inf).
@@ -60,11 +63,12 @@ def a_star(
         raise ValueError("A* requires nonnegative weights")
 
     order = count()
-    queue: list[tuple[float, int, float, Any]] = [(h(start), next(order), 0, start)]
+    queue = new_heap(heap_factory)
+    heap_push(queue, (h(start), next(order), 0, start))
     best = {start: 0.0}
     parent: dict[Any, Any] = {}
     while queue:
-        _, _, cost, current = heapq.heappop(queue)
+        _, _, cost, current = heap_pop(queue)
         if cost > best[current]:
             continue
         if current == goal:
@@ -77,7 +81,7 @@ def a_star(
             if candidate < best.get(neighbor, float("inf")):
                 best[neighbor] = candidate
                 parent[neighbor] = current
-                heapq.heappush(
+                heap_push(
                     queue, (candidate + h(neighbor), next(order), candidate, neighbor)
                 )
     return None, float("inf")

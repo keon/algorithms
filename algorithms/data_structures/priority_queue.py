@@ -7,9 +7,10 @@ each in the heap. Equal priorities leave in insertion order.
 from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
-from heapq import heappop, heappush
 from itertools import count
 from typing import Any, Generic, TypeVar
+
+from .heap import HeapFactory, heap_peek, heap_pop, heap_push, new_heap
 
 T = TypeVar("T")
 
@@ -86,6 +87,10 @@ class PriorityQueue(Generic[T]):
     def pop(self) -> T:
         return self.priority_queue_list.pop().data
 
+    # As heap storage, the item itself provides the ordering key.
+    insert = push
+    remove_min = pop
+
 
 class HeapPriorityQueue(Generic[T]):
     """Binary heap with FIFO tie breaking, including for noncomparable payloads.
@@ -96,9 +101,13 @@ class HeapPriorityQueue(Generic[T]):
     """
 
     def __init__(
-        self, items: Iterable[T] | None = None, priorities: Iterable[Any] | None = None
+        self,
+        items: Iterable[T] | None = None,
+        priorities: Iterable[Any] | None = None,
+        *,
+        heap_factory: HeapFactory[tuple[Any, int, T]] = list,
     ) -> None:
-        self._heap: list[tuple[Any, int, T]] = []
+        self._heap = new_heap(heap_factory)
         self._order = count()
         for item, priority in _entries(items, priorities):
             self.push(item, priority)
@@ -119,10 +128,13 @@ class HeapPriorityQueue(Generic[T]):
 
     def push(self, item: T, priority: Any = None) -> None:
         key = item if priority is None else priority
-        heappush(self._heap, (key, next(self._order), item))
+        heap_push(self._heap, (key, next(self._order), item))
 
     def peek(self) -> T:
-        return self._heap[0][2]
+        return heap_peek(self._heap)[2]
 
     def pop(self) -> T:
-        return heappop(self._heap)[2]
+        return heap_pop(self._heap)[2]
+
+    insert = push
+    remove_min = pop

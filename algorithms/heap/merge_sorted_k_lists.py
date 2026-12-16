@@ -14,9 +14,9 @@ Complexity:
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Sequence
-from heapq import heappop, heappush
+from collections.abc import Iterable
 
+from algorithms.data_structures.heap import HeapFactory, heap_pop, heap_push, new_heap
 from algorithms.data_structures.linked_list import LegacyListNode
 from algorithms.data_structures.linked_list import ListNode as SharedNode
 from algorithms.linked_list._links import finish, tail_of
@@ -27,12 +27,15 @@ class ListNode(LegacyListNode[int]):
 
 
 def merge_k_lists(
-    lists: Sequence[SharedNode[int] | None],
+    lists: Iterable[SharedNode[int] | None],
+    *,
+    heap_factory: HeapFactory[tuple[int, int, SharedNode[int]]] = list,
 ) -> SharedNode[int] | None:
     """Merge k sorted linked lists into a single sorted linked list.
 
     Args:
-        lists: A list of head nodes of sorted linked lists.
+        lists: An iterable of sorted linked list heads. Nodes are reused.
+        heap_factory: Create empty minimum-first storage for the active heads.
 
     Returns:
         Head of the merged sorted linked list, or None if all are empty.
@@ -44,14 +47,16 @@ def merge_k_lists(
         >>> result.val
         1
     """
-    tails = [tail_of(head) for head in lists]
+    heap = new_heap(heap_factory)
+    heads = list(lists)
+    tails = [tail_of(head) for head in heads]
     ends = [tail for tail in tails if tail is not None]
     circular = any(tail.next is not None for tail in ends)
     # Linear chains intersect exactly when their last nodes are identical.
     overlapping = circular or len({id(node) for node in ends}) != len(ends)
     arrivals: Counter[int] = Counter()
     inputs = []
-    for index, (head, tail) in enumerate(zip(lists, tails, strict=True)):
+    for index, (head, tail) in enumerate(zip(heads, tails, strict=True)):
         if head is None or tail is None:
             continue
         if tail.next is not None and id(head) in arrivals:
@@ -68,8 +73,6 @@ def merge_k_lists(
                 assert current.next is not None
                 current = current.next
 
-    heap: list[tuple[int, int, SharedNode[int]]] = []
-
     def enqueue(node: SharedNode[int] | None, index: int) -> None:
         if node is None:
             return
@@ -77,13 +80,13 @@ def merge_k_lists(
             arrivals[id(node)] -= 1
             if arrivals[id(node)]:
                 return
-        heappush(heap, (node.val, index, node))
+        heap_push(heap, (node.val, index, node))
 
     for index, head in inputs:
         enqueue(head, index)
     sentinel = current = SharedNode(0)
     while heap:
-        _, index, node = heappop(heap)
+        _, index, node = heap_pop(heap)
         if node is not tails[index]:
             enqueue(node.next, index)
         current.next = node

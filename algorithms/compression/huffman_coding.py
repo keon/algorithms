@@ -14,9 +14,11 @@ Complexity:
 
 from __future__ import annotations
 
-import heapq
 from collections import defaultdict, deque
+from itertools import count
 from typing import BinaryIO
+
+from algorithms.data_structures.heap import HeapFactory, heap_pop, heap_push, new_heap
 
 
 class Node:
@@ -325,6 +327,7 @@ class HuffmanCoding:
             additional_bits: Number of padding bits in the last byte.
         """
         tree_finder = TreeFinder(tree)
+
         # get_bit keeps the last byte buffered until padding can be removed.
         def consume(bit: str) -> None:
             if tree_finder.find(bit):
@@ -341,32 +344,35 @@ class HuffmanCoding:
             raise ValueError("Truncated Huffman code")
 
     @staticmethod
-    def encode_file(file_in_name: str, file_out_name: str) -> None:
-        """Encode a file using Huffman coding.
-
-        Args:
-            file_in_name: Path to the raw input file.
-            file_out_name: Path to the encoded output file.
-        """
-        with (
-            open(file_in_name, "rb") as file_in,
-            open(file_out_name, mode="wb+") as file_out,
-        ):
+    def encode_file(
+        file_in_name: str,
+        file_out_name: str,
+        *,
+        heap_factory: HeapFactory[tuple[int, int, Node]] = list,
+    ) -> None:
+        """Encode a file, using heap_factory to order nodes by frequency."""
+        with open(file_in_name, "rb") as file_in:
             signs_frequency = HuffmanCoding._get_char_frequency(file_in)
-            if not signs_frequency:
-                return
             if len(signs_frequency) == 1:
                 # Give the sole symbol a one-bit code instead of an empty code.
                 signs_frequency[next(iter(signs_frequency)) ^ 1] = 0
-            file_in.seek(0)
-            tree = HuffmanCoding._create_tree(signs_frequency)
-            codes = HuffmanCoding._generate_codes(tree)
-
-            writer = HuffmanWriter(file_out)
-            writer.write_bits("000")
-            writer.save_tree(tree)
-            HuffmanCoding._encode_and_write_signs_to_file(file_in, writer, codes)
-            writer.close()
+            # Build the tree before opening the output so a bad factory
+            # cannot truncate an existing file.
+            tree = (
+                HuffmanCoding._create_tree(signs_frequency, heap_factory=heap_factory)
+                if signs_frequency
+                else None
+            )
+            with open(file_out_name, mode="wb+") as file_out:
+                if tree is None:
+                    return
+                file_in.seek(0)
+                codes = HuffmanCoding._generate_codes(tree)
+                writer = HuffmanWriter(file_out)
+                writer.write_bits("000")
+                writer.save_tree(tree)
+                HuffmanCoding._encode_and_write_signs_to_file(file_in, writer, codes)
+                writer.close()
 
     @staticmethod
     def _encode_and_write_signs_to_file(
@@ -422,32 +428,30 @@ class HuffmanCoding:
         return codes
 
     @staticmethod
-    def _create_tree(signs_frequency: dict[int, int]) -> Node:
-        """Build a Huffman tree from character frequencies.
-
-        Args:
-            signs_frequency: Mapping of byte values to frequencies.
-
-        Returns:
-            The root node of the constructed Huffman tree.
-        """
-        nodes = [
-            Node(frequency=frequency, sign=char_int)
-            for char_int, frequency in signs_frequency.items()
-        ]
-        heapq.heapify(nodes)
-
+    def _create_tree(
+        signs_frequency: dict[int, int],
+        *,
+        heap_factory: HeapFactory[tuple[int, int, Node]] = list,
+    ) -> Node:
+        """Merge the two least frequent nodes, breaking ties by creation order."""
+        order = count()
+        nodes = new_heap(
+            heap_factory,
+            (
+                (frequency, next(order), Node(frequency=frequency, sign=sign))
+                for sign, frequency in signs_frequency.items()
+            ),
+        )
         while len(nodes) > 1:
-            left = heapq.heappop(nodes)
-            right = heapq.heappop(nodes)
-            new_node = Node(
+            _, _, left = heap_pop(nodes)
+            _, _, right = heap_pop(nodes)
+            parent = Node(
                 frequency=left.frequency + right.frequency,
                 left=left,
                 right=right,
             )
-            heapq.heappush(nodes, new_node)
-
-        return nodes[0]
+            heap_push(nodes, (parent.frequency, next(order), parent))
+        return heap_pop(nodes)[2]
 
     @staticmethod
     def _go_through_tree_and_create_codes(

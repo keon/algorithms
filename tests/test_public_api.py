@@ -15,12 +15,16 @@ from algorithms.data_structures import (
     ArrayStack,
     ArrayTree,
     AvlTree,
+    BinaryHeap,
     BinaryNode,
     BinaryTreeLike,
     DequeLike,
     DoublyLinkedListNode,
     EdgeList,
+    HeapFactory,
+    HeapLike,
     HeapPriorityQueue,
+    LinkedHeap,
     LinkedListNodeLike,
     LinkedListQueue,
     LinkedListStack,
@@ -56,7 +60,8 @@ from algorithms.graph import (
     dijkstra,
 )
 from algorithms.heap import ListNode as HeapListNode
-from algorithms.heap import merge_k_lists
+from algorithms.heap import get_skyline, k_closest, merge_k_lists
+from algorithms.heap import max_sliding_window as heap_window
 from algorithms.linked_list import (
     copy_random_pointer_v2,
     first_cyclic_node,
@@ -77,6 +82,7 @@ from algorithms.queue import (
     max_sliding_window,
     reconstruct_queue,
 )
+from algorithms.sorting import max_heap_sort, min_heap_sort
 from algorithms.stack import (
     first_is_consecutive,
     first_stutter,
@@ -281,6 +287,34 @@ def test_queue_representations() -> None:
         assert queue.pop() == "a"
 
 
+def test_heap_representations() -> None:
+    array = BinaryHeap([4, 1, 1, 3])
+    linked: LinkedHeap[int] = LinkedHeap(array)
+    assert to_level_order(linked) == list(linked)
+    views: list[HeapLike[int]] = [
+        array,
+        linked,
+        HeapPriorityQueue(array),
+        PriorityQueue(array),
+    ]
+    for view in views:
+        assert view.remove_min() == 1
+        view.insert(0)
+        assert view.peek() == 0
+    storage: HeapFactory[int] = LinkedHeap
+    assert min_heap_sort(linked, heap_factory=storage) == [0, 1, 3, 4]
+    assert max_heap_sort(array, heap_factory=HeapPriorityQueue) == [0, 1, 3, 4]
+    assert heap_window([1, 7, 2], 2, heap_factory=BinaryHeap) == [7, 7]
+    assert get_skyline([(1, 3, 4)], heap_factory=PriorityQueue) == [[1, 4], [3, 0]]
+    assert k_closest([(1, 0), (4, 1)], 1, heap_factory=LinkedHeap) == [(1, 0)]
+    merged = merge_k_lists([ListNode(1), ListNode(2)], heap_factory=BinaryHeap)
+    assert to_values(merged) == [1, 2]
+    queue = HeapPriorityQueue(["a", "b"], [2, 1], heap_factory=LinkedHeap)
+    assert queue.pop() == "b"
+    graph = Graph.unweighted({"a": ["b"]})
+    assert dijkstra(graph, "a", "b", heap_factory=LinkedHeap) == (1, ["a", "b"])
+
+
 if __name__ == "__main__":
     test_shared_type_exports()
     test_graph_consumers()
@@ -292,3 +326,4 @@ if __name__ == "__main__":
     test_tree_representations()
     test_stack_representations()
     test_queue_representations()
+    test_heap_representations()
