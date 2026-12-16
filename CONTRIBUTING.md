@@ -31,8 +31,9 @@ On Windows, activate the environment with `.venv\Scripts\Activate.ps1` in PowerS
   when changing how public types work together.
 - Run `python tools/catalog.py` after adding, renaming or removing modules.
   Edit labels and descriptions in the README, then rerun the command to
-  update [the website index](docs/catalog.js). The generator skips package
-  initializers and compatibility re-exports.
+  update [the website index](docs/catalog.js). The generator includes nested
+  implementation modules and skips private helpers, package initializers
+  and compatibility re-exports.
 - Preview the site with `python -m http.server` from the repository root
   and open [the local catalog](http://localhost:8000/docs/). It reads code
   from your checkout. For a hosted preview, add `?ref=branch-name` or a

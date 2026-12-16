@@ -18,20 +18,22 @@ TABLE = "| Data Structure | Module | Key Classes |\n|---|---|---|\n"
 
 def inventory() -> list[str]:
     package = ROOT / "algorithms"
-    return sorted(
-        path.relative_to(package).with_suffix("").as_posix()
-        for path in package.glob("*/*.py")
-        if path.parent.name != "common"
-        and path.stem != "__init__"
-        and f"{path.parent.name}/{path.stem}" not in REEXPORTS
-    )
+    modules = []
+    for path in package.rglob("*.py"):
+        relative = path.relative_to(package)
+        if len(relative.parts) < 2 or relative.parts[0] == "common":
+            continue
+        key = relative.with_suffix("").as_posix()
+        if not path.stem.startswith("_") and key not in REEXPORTS:
+            modules.append(key)
+    return sorted(modules)
 
 
 def new_entry(key: str) -> tuple[str, str]:
     """Seed new rows from the module. Authors can refine them in the README."""
-    topic, name = key.split("/")
+    topic, name = key.split("/", 1)
     tree = ast.parse((ROOT / f"algorithms/{key}.py").read_text(encoding="utf-8"))
-    title = name.replace("_", " ").title()
+    title = Path(name).name.replace("_", " ").title()
     if topic == "data_structures":
         classes = [
             f"`{node.name}`"
@@ -50,11 +52,11 @@ def generate(readme: str) -> tuple[str, str]:
     annotations = {
         key: (label, desc)
         for label, key, desc in re.findall(
-            r"^- \[(.+?)\]\(algorithms/(\w+/\w+)\.py\) &mdash; (.+)$", catalog, re.M
+            r"^- \[(.+?)\]\(algorithms/(\w+/[\w/]+)\.py\) &mdash; (.+)$", catalog, re.M
         )
     }
     for label, key, classes in re.findall(
-        r"^\| (.+?) \| \[.+?\]\(algorithms/(data_structures/\w+)\.py\) \| (.*) \|$",
+        r"^\| (.+?) \| \[.+?\]\(algorithms/(data_structures/[\w/]+)\.py\) \| (.*) \|$",
         catalog,
         re.M,
     ):
@@ -64,7 +66,7 @@ def generate(readme: str) -> tuple[str, str]:
     sections: dict[str, list[str]] = {}
     index: dict[str, dict[str, str]] = {}
     for key in inventory():
-        topic, name = key.split("/")
+        topic, name = key.split("/", 1)
         label, desc = annotations.get(key) or new_entry(key)
         path = f"algorithms/{key}.py"
         if topic == "data_structures":

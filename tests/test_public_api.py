@@ -4,7 +4,14 @@ from algorithms import Graph, ListNode, TreeNode, common, data_structures
 from algorithms.common.graph import Graph as OldGraph
 from algorithms.common.list_node import ListNode as OldListNode
 from algorithms.common.tree_node import TreeNode as OldTreeNode
-from algorithms.data_structures import BST, SinglyLinkedListNode
+from algorithms.data_structures import (
+    BST,
+    AdjacencyList,
+    AdjacencyMatrix,
+    EdgeList,
+    SinglyLinkedListNode,
+    WeightedGraphLike,
+)
 from algorithms.data_structures.bst import Node as BSTNode
 from algorithms.data_structures.graph import Graph as AdjacencyGraph
 from algorithms.data_structures.linked_list import ListNode as LinkedListNode
@@ -52,6 +59,17 @@ def test_graph_consumers() -> None:
     graph.add_edge("t", "u", 2.5)
     assert dijkstra(graph, "s", "u") == (3.5, ["s", "t", "u"])
     assert bfs_traverse({"a": ["b"]}, "a") == {"a", "b"}
+
+
+def test_graph_representations() -> None:
+    edges = EdgeList([(2, 0, 0), (0, 1, 3)], vertices=[0, 1, 2, 3])
+    graph: AdjacencyList[int] = edges.to_adjacency_list()
+    matrix: AdjacencyMatrix[int] = graph.to_adjacency_matrix()
+    views: list[WeightedGraphLike[int]] = [edges, graph, matrix]
+    for view in views:
+        assert dijkstra(view, 2, 0) == (0, [2, 0])
+        assert bfs_traverse(view, 2) == {0, 1, 2}
+        assert bellman_ford(view, 2)
 
 
 def test_list_consumers() -> None:
@@ -106,6 +124,7 @@ def test_tree_consumers() -> None:
 if __name__ == "__main__":
     test_shared_type_exports()
     test_graph_consumers()
+    test_graph_representations()
     test_list_consumers()
     test_legacy_constructors()
     test_tree_consumers()

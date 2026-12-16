@@ -14,6 +14,12 @@ Complexity:
 from __future__ import annotations
 
 import collections
+from copy import deepcopy
+from typing import Any, TypeVar, overload
+
+from ._views import GraphInput
+
+G = TypeVar("G", bound=GraphInput[Any])
 
 
 class UndirectedGraphNode:
@@ -40,7 +46,17 @@ class UndirectedGraphNode:
         self.neighbors.append(node)
 
 
-def clone_graph1(node: UndirectedGraphNode | None) -> UndirectedGraphNode | None:
+@overload
+def clone_graph1(node: UndirectedGraphNode | None) -> UndirectedGraphNode | None: ...
+
+
+@overload
+def clone_graph1(node: G) -> G: ...
+
+
+def clone_graph1(
+    node: UndirectedGraphNode | G | None,
+) -> UndirectedGraphNode | G | None:
     """Clone a graph using BFS.
 
     Args:
@@ -49,6 +65,9 @@ def clone_graph1(node: UndirectedGraphNode | None) -> UndirectedGraphNode | None
     Returns:
         The corresponding node in the cloned graph, or None.
     """
+    if node is not None and not isinstance(node, UndirectedGraphNode):
+        # Whole-graph copies also retain disconnected vertices and edge metadata.
+        return deepcopy(node)
     if not node:
         return None
     node_copy = node.shallow_copy()
@@ -67,7 +86,17 @@ def clone_graph1(node: UndirectedGraphNode | None) -> UndirectedGraphNode | None
     return node_copy
 
 
-def clone_graph2(node: UndirectedGraphNode | None) -> UndirectedGraphNode | None:
+@overload
+def clone_graph2(node: UndirectedGraphNode | None) -> UndirectedGraphNode | None: ...
+
+
+@overload
+def clone_graph2(node: G) -> G: ...
+
+
+def clone_graph2(
+    node: UndirectedGraphNode | G | None,
+) -> UndirectedGraphNode | G | None:
     """Clone a graph using iterative DFS.
 
     Args:
@@ -76,6 +105,9 @@ def clone_graph2(node: UndirectedGraphNode | None) -> UndirectedGraphNode | None
     Returns:
         The corresponding node in the cloned graph, or None.
     """
+    if node is not None and not isinstance(node, UndirectedGraphNode):
+        # Whole-graph copies also retain disconnected vertices and edge metadata.
+        return deepcopy(node)
     if not node:
         return None
     node_copy = node.shallow_copy()
@@ -94,7 +126,15 @@ def clone_graph2(node: UndirectedGraphNode | None) -> UndirectedGraphNode | None
     return node_copy
 
 
-def clone_graph(node: UndirectedGraphNode | None) -> UndirectedGraphNode | None:
+@overload
+def clone_graph(node: UndirectedGraphNode | None) -> UndirectedGraphNode | None: ...
+
+
+@overload
+def clone_graph(node: G) -> G: ...
+
+
+def clone_graph(node: UndirectedGraphNode | G | None) -> UndirectedGraphNode | G | None:
     """Clone a graph using recursive DFS.
 
     Args:
@@ -103,6 +143,9 @@ def clone_graph(node: UndirectedGraphNode | None) -> UndirectedGraphNode | None:
     Returns:
         The corresponding node in the cloned graph, or None.
     """
+    if node is not None and not isinstance(node, UndirectedGraphNode):
+        # Whole-graph copies also retain disconnected vertices and edge metadata.
+        return deepcopy(node)
     if not node:
         return None
     node_copy = node.shallow_copy()

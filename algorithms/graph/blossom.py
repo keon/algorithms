@@ -1,82 +1,98 @@
-"""Edmonds' blossom algorithm — maximum cardinality matching.
-
-Finds a maximum matching in a general (non-bipartite) undirected graph.
-The algorithm handles odd-length cycles ("blossoms") by contracting them
-and recursing.
-
-Time: O(V^2 * E).
-
-Inspired by PR #826 (abhishekiitm).
-"""
+"""Edmonds' blossom algorithm for maximum cardinality matching in O(V^3)."""
 
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Iterator
+from typing import Any
+
+from ._views import GraphInput, indexed
 
 
-def max_matching(n: int, edges: list[tuple[int, int]]) -> list[tuple[int, int]]:
-    """Return a maximum cardinality matching for an undirected graph.
+def max_matching(
+    n: int | GraphInput[Any], edges: list[tuple[int, int]] | None = None
+) -> list[tuple[Any, Any]]:
+    """Find a maximum matching in the underlying undirected graph.
 
-    *n* is the number of vertices (0..n-1).
-    *edges* is a list of (u, v) edges.
+    Pass a graph, or a vertex count and pairs of integer endpoints.
+    Self-loops are ignored. The returned pairs use the original labels.
 
-    Returns a list of matched (u, v) pairs.
-
-    >>> sorted(max_matching(4, [(0,1),(1,2),(2,3)]))
+    >>> max_matching(4, [(0, 1), (1, 2), (2, 3)])
     [(0, 1), (2, 3)]
     """
-    adj: list[list[int]] = [[] for _ in range(n)]
+    if isinstance(n, int):
+        if edges is None:
+            raise TypeError("Pass edges with the vertex count")
+        labels: list[Any] = list(range(n))
+    else:
+        if edges is not None:
+            raise TypeError("Pass a graph on its own")
+        labels, rows = indexed(n)
+        edges = [(u, v) for u, row in enumerate(rows) for v in row]
+        n = len(labels)
+    adj: list[list[int]] = [[] for _ in labels]
     for u, v in edges:
-        adj[u].append(v)
-        adj[v].append(u)
+        if u != v:
+            adj[u].append(v)
+            adj[v].append(u)
 
     match = [-1] * n
+    for root in range(n):
+        if match[root] == -1:
+            _augment_from(root, adj, match)
+    return [(labels[u], labels[v]) for u, v in enumerate(match) if u < v]
 
-    def find_augmenting_path() -> bool:
-        """Try to find an augmenting path from any free vertex."""
-        parent = [-1] * n
-        visited = [False] * n
-        for start in range(n):
-            if match[start] != -1:
+
+def _augment_from(root: int, adj: list[list[int]], match: list[int]) -> None:
+    """Grow an alternating tree, contracting odd cycles during the search."""
+    n = len(adj)
+    parent = [-1] * n
+    base = list(range(n))
+    queue = deque([root])
+    outer = {root}
+
+    def ancestors(vertex: int) -> Iterator[int]:
+        while True:
+            vertex = base[vertex]
+            yield vertex
+            if match[vertex] == -1:
+                return
+            vertex = parent[match[vertex]]
+
+    def contract(u: int, v: int) -> None:
+        # The two branches meet at the base of the odd cycle.
+        branch = set(ancestors(u))
+        common = next(a for a in ancestors(v) if a in branch)
+        cycle: set[int] = set()
+        for vertex, child in ((u, v), (v, u)):
+            while base[vertex] != common:
+                partner = match[vertex]
+                cycle.update((base[vertex], base[partner]))
+                parent[vertex] = child
+                vertex, child = parent[partner], partner
+        for i in range(n):
+            if base[i] in cycle:
+                base[i] = common
+                if i not in outer:
+                    outer.add(i)
+                    queue.append(i)
+
+    while queue:
+        u = queue.popleft()
+        for v in adj[u]:
+            if base[u] == base[v] or match[u] == v:
                 continue
-            # BFS from this free vertex
-            queue: deque[int] = deque([start])
-            visited[start] = True
-            found = False
-            while queue and not found:
-                u = queue.popleft()
-                for v in adj[u]:
-                    if visited[v] or v == match[u]:
-                        continue
-                    if match[v] == -1 and v != start:
-                        # Augmenting path found — trace back and flip
-                        _augment(parent, match, u, v)
-                        return True
-                    if match[v] != -1:
-                        visited[v] = True
-                        visited[match[v]] = True
-                        parent[match[v]] = u
-                        queue.append(match[v])
-        return False
-
-    while find_augmenting_path():
-        pass
-
-    result = []
-    seen = set()
-    for i in range(n):
-        if match[i] != -1 and i not in seen:
-            result.append((i, match[i]))
-            seen.add(i)
-            seen.add(match[i])
-    return result
-
-
-def _augment(parent: list[int], match: list[int], u: int, v: int) -> None:
-    """Augment the matching along the path ending with edge (u, v)."""
-    while u != -1:
-        prev = match[u]
-        match[u] = v
-        match[v] = u
-        v = prev
-        u = parent[v] if v != -1 else -1
+            if v in outer:
+                contract(u, v)
+            elif parent[v] == -1:
+                parent[v] = u
+                if match[v] == -1:
+                    # Flip every edge along the augmenting path.
+                    while v != -1:
+                        p = parent[v]
+                        previous = match[p]
+                        match[v], match[p] = p, v
+                        v = previous
+                    return
+                outer.add(match[v])
+                queue.append(match[v])

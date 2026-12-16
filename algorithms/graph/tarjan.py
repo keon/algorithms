@@ -7,41 +7,53 @@ Reference: https://en.wikipedia.org/wiki/Tarjan%27s_strongly_connected_component
 
 Complexity:
     Time:  O(V + E)
-    Space: O(V)
+    Space: O(V + E)
 """
 
 from __future__ import annotations
 
-from algorithms.data_structures.graph import DirectedGraph, Node
+from typing import Any
+
+from algorithms.data_structures.graph import DirectedGraph
+
+from ._views import GraphInput, adjacency
 
 
 class Tarjan:
     """Find SCCs via Tarjan's algorithm."""
 
-    def __init__(self, dict_graph: dict[str, list[str]]) -> None:
+    def __init__(self, dict_graph: GraphInput[Any]) -> None:
         """Build the graph and compute all SCCs.
 
         Args:
-            dict_graph: Adjacency dict ``{vertex: [neighbours]}``.
+            dict_graph: Graph or adjacency dictionary.
         """
-        self.graph = DirectedGraph(dict_graph)
-        self.stack: list[Node] = []
-        self._on_stack: set[Node] = set()
-        self._indices: dict[Node, int] = {}
-        self._lowlinks: dict[Node, int] = {}
-        self.sccs: list[list[Node]] = []
-        for vertex in self.graph.nodes:
+        rows = adjacency(dict_graph)
+        # Preserve the original Node-based result for string dictionaries.
+        if type(dict_graph) is dict and all(isinstance(v, str) for v in rows):
+            self.graph: GraphInput[Any] = DirectedGraph(rows)
+            self._rows: dict[Any, list[Any]] = self.graph.adjacency_list
+        else:
+            self.graph = dict_graph
+            self._rows = rows
+        self.stack: list[Any] = []
+        self._on_stack: set[Any] = set()
+        self._indices: dict[Any, int] = {}
+        self._lowlinks: dict[Any, int] = {}
+        self.sccs: list[list[Any]] = []
+
+        for vertex in self._rows:
             if vertex not in self._indices:
                 self._strongconnect(vertex)
 
-    def _strongconnect(self, vertex: Node) -> None:
+    def _strongconnect(self, vertex: Any) -> None:
         """Visit a vertex and emit its component if it is the root."""
         index = len(self._indices)
         self._indices[vertex] = self._lowlinks[vertex] = index
         self.stack.append(vertex)
         self._on_stack.add(vertex)
 
-        for adjacent in self.graph.adjacency_list[vertex]:
+        for adjacent in self._rows[vertex]:
             if adjacent not in self._indices:
                 self._strongconnect(adjacent)
                 candidate = self._lowlinks[adjacent]
@@ -59,4 +71,8 @@ class Tarjan:
                 component.append(member)
                 if member == vertex:
                     break
-            self.sccs.append(sorted(component))
+            try:
+                component = sorted(component)
+            except TypeError:
+                component.reverse()  # Mixed labels retain DFS discovery order.
+            self.sccs.append(component)

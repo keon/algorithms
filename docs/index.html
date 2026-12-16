@@ -98,7 +98,7 @@ const modalBody=document.getElementById("modal-body");
 // Source cache
 const cache=new Map();
 
-function fmt(s){return s.replace(/_/g," ")}
+function fmt(s){return s.replace(/[_/]/g," ")}
 function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function getDesc(dir,a){return CATALOG[dir][a]}
 
@@ -181,14 +181,14 @@ async function openModal(cat,dir,algo){
   // Build usage snippet
   let usage=`pip install algorithms\n`;
   if(isClass){
-   usage+=`from algorithms.${dir}.${algo} import ${funcName}\n\n`;
+   usage+=`from algorithms.${dir}.${algo.replaceAll("/",".")} import ${funcName}\n\n`;
    if(examples.length){
     usage+=examples[0].replace(/^>>> /gm,"").replace(/^\.\.\. /gm,"").replace(/^# /gm,"# => ");
    } else {
     usage+=`obj = ${funcName}(...)\n# see source for constructor args`;
    }
   } else if(funcName){
-   usage+=`from algorithms.${dir}.${algo} import ${funcName}\n\n`;
+   usage+=`from algorithms.${dir}.${algo.replaceAll("/",".")} import ${funcName}\n\n`;
    if(examples.length){
     usage+=examples[0].replace(/^>>> /gm,"").replace(/^\.\.\. /gm,"").replace(/^# /gm,"# => ");
    } else {
@@ -224,7 +224,7 @@ function render(q=""){
   const cat=fmt(dir).replace(/\b\w/g,ch=>ch.toUpperCase());
   const algos=Object.keys(entries);
   const matched=lq?algos.filter(a=>{
-   const name=a.replaceAll("_"," ");
+   const name=fmt(a);
    const desc=getDesc(dir,a).toLowerCase();
    return name.includes(lq)||cat.toLowerCase().includes(lq)||desc.includes(lq);
   }):algos;

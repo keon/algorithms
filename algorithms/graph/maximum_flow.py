@@ -15,6 +15,9 @@ Complexity:
 from __future__ import annotations
 
 from queue import Queue
+from typing import Any
+
+from ._views import WeightedInput, capacity_matrix
 
 
 def _dfs(
@@ -54,11 +57,13 @@ def _dfs(
     return 0
 
 
-def ford_fulkerson(capacity: list[list[int]], source: int, sink: int) -> int:
+def ford_fulkerson(
+    capacity: list[list[int]] | WeightedInput[Any], source: Any, sink: Any
+) -> int:
     """Compute maximum flow using Ford-Fulkerson (DFS).
 
     Args:
-        capacity: Capacity matrix.
+        capacity: Capacity matrix or weighted graph.
         source: Source vertex.
         sink: Sink vertex.
 
@@ -69,6 +74,9 @@ def ford_fulkerson(capacity: list[list[int]], source: int, sink: int) -> int:
         >>> ford_fulkerson([[0, 10, 0], [0, 0, 10], [0, 0, 0]], 0, 2)
         10
     """
+    if not isinstance(capacity, list):
+        labels, capacity = capacity_matrix(capacity)
+        source, sink = labels.index(source), labels.index(sink)
     if source == sink:
         return 0
     vertices = len(capacity)
@@ -84,11 +92,13 @@ def ford_fulkerson(capacity: list[list[int]], source: int, sink: int) -> int:
     return ret
 
 
-def edmonds_karp(capacity: list[list[int]], source: int, sink: int) -> int:
+def edmonds_karp(
+    capacity: list[list[int]] | WeightedInput[Any], source: Any, sink: Any
+) -> int:
     """Compute maximum flow using Edmonds-Karp (BFS).
 
     Args:
-        capacity: Capacity matrix.
+        capacity: Capacity matrix or weighted graph.
         source: Source vertex.
         sink: Sink vertex.
 
@@ -99,6 +109,9 @@ def edmonds_karp(capacity: list[list[int]], source: int, sink: int) -> int:
         >>> edmonds_karp([[0, 10, 0], [0, 0, 10], [0, 0, 0]], 0, 2)
         10
     """
+    if not isinstance(capacity, list):
+        labels, capacity = capacity_matrix(capacity)
+        source, sink = labels.index(source), labels.index(sink)
     if source == sink:
         return 0
     vertices = len(capacity)
@@ -208,11 +221,13 @@ def _dinic_dfs(
     return 0
 
 
-def dinic(capacity: list[list[int]], source: int, sink: int) -> int:
+def dinic(
+    capacity: list[list[int]] | WeightedInput[Any], source: Any, sink: Any
+) -> int:
     """Compute maximum flow using Dinic's algorithm.
 
     Args:
-        capacity: Capacity matrix.
+        capacity: Capacity matrix or weighted graph.
         source: Source vertex.
         sink: Sink vertex.
 
@@ -223,6 +238,9 @@ def dinic(capacity: list[list[int]], source: int, sink: int) -> int:
         >>> dinic([[0, 10, 0], [0, 0, 10], [0, 0, 0]], 0, 2)
         10
     """
+    if not isinstance(capacity, list):
+        labels, capacity = capacity_matrix(capacity)
+        source, sink = labels.index(source), labels.index(sink)
     if source == sink:
         return 0
     vertices = len(capacity)

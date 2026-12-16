@@ -39,15 +39,40 @@ Existing `algorithms.common` imports continue to work.
 as `val` on the shared nodes. Use `Graph` for weighted adjacency mappings
 and `DirectedGraph` when working with explicit `Node` and `DirectedEdge` objects.
 
-| Graph input | Algorithms |
-|---|---|
-| `Graph` or a mapping of nodes to neighbor iterables | `bfs_traverse`, `dfs_traverse`, `dfs_traverse_recursive` |
-| `Graph` or a mapping of nodes to neighbor-weight mappings | `dijkstra` for nonnegative weights, `bellman_ford` for graphs that may have negative weights |
-| Adjacency matrix | `all_pairs_shortest_path` and the `Dijkstra` class |
-| Vertex count and a list of directed edges | `topological_sort` |
+### Graph representations
 
-`Graph.unweighted` assigns a weight of one to each edge. Pass
-`directed=False` to add the reverse edges too.
+`Graph` is also exported as `AdjacencyList`. Choose a representation for the
+operations you need. The algorithms accept the objects directly.
+
+| Representation | Storage | Useful for |
+|---|---|---|
+| `AdjacencyList` | O(V + E) | Sparse graphs, traversal and weighted lookups |
+| `AdjacencyMatrix` | O(V²) | Dense graphs and matrix algorithms |
+| `EdgeList` | O(V + E) | Parallel edges and scanning edges. A neighbor index is built on demand. |
+| `DirectedGraph` | O(V + E) | Explicit node and edge objects. Each edge has weight one. |
+
+```python
+from algorithms.data_structures import AdjacencyList
+from algorithms.graph import dijkstra
+
+graph = AdjacencyList(directed=True)
+graph.add_vertex("isolated")
+graph.add_edge("a", "b", 0)
+graph.add_edge("b", "c", 3)
+
+matrix = graph.to_adjacency_matrix()
+edges = matrix.to_edge_list()
+for view in (graph, matrix, edges):
+    print(dijkstra(view, "a", "c"))
+# => (3, ['a', 'b', 'c'])
+# => (3, ['a', 'b', 'c'])
+# => (3, ['a', 'b', 'c'])
+```
+
+Use `Graph.unweighted({"a": ["b"]})` for unit weights. Pass `directed=False`
+for undirected edges. Conversions create independent graphs and preserve
+vertex order, labels, isolated vertices and loops. See the
+[graph algorithm guide](docs/graphs.md) for input formats and conversion rules.
 
 ```python
 from algorithms import Graph, ListNode
@@ -194,7 +219,12 @@ All core data structures live in [`algorithms/data_structures/`](algorithms/data
 | B-Tree | [`b_tree.py`](algorithms/data_structures/b_tree.py) | `BTree` |
 | Binary Search Tree | [`bst.py`](algorithms/data_structures/bst.py) | `BST` |
 | Fenwick Tree | [`fenwick_tree.py`](algorithms/data_structures/fenwick_tree.py) | `Fenwick_Tree` |
-| Graph | [`graph.py`](algorithms/data_structures/graph.py) | `Graph`, `Node`, `DirectedEdge`, `DirectedGraph` |
+| Adjacency List | [`graph/adjacency_list.py`](algorithms/data_structures/graph/adjacency_list.py) | `Graph`, `AdjacencyList` |
+| Adjacency Matrix | [`graph/adjacency_matrix.py`](algorithms/data_structures/graph/adjacency_matrix.py) | `AdjacencyMatrix` |
+| Graph Conversions | [`graph/conversions.py`](algorithms/data_structures/graph/conversions.py) | `Conversions` |
+| Directed Graph | [`graph/directed_graph.py`](algorithms/data_structures/graph/directed_graph.py) | `Node`, `DirectedEdge`, `DirectedGraph` |
+| Edge List | [`graph/edge_list.py`](algorithms/data_structures/graph/edge_list.py) | `EdgeList` |
+| Graph Protocols | [`graph/protocols.py`](algorithms/data_structures/graph/protocols.py) | `GraphLike`, `WeightedGraphLike` |
 | Hash Table | [`hash_table.py`](algorithms/data_structures/hash_table.py) | `HashTable`, `ResizableHashTable` |
 | Heap | [`heap.py`](algorithms/data_structures/heap.py) | `BinaryHeap` |
 | Iterative Segment Tree | [`iterative_segment_tree.py`](algorithms/data_structures/iterative_segment_tree.py) | `SegmentTree` |

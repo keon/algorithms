@@ -13,9 +13,11 @@ from __future__ import annotations
 
 from typing import Any
 
+from ._views import GraphInput, neighbors_of
+
 
 def find_path(
-    graph: dict[Any, list[Any]],
+    graph: GraphInput[Any],
     start: Any,
     end: Any,
     path: list[Any] | None = None,
@@ -40,17 +42,16 @@ def find_path(
     path = path + [start]
     if start == end:
         return path
-    if start not in graph:
-        return None
-    for node in graph[start]:
+    for node in neighbors_of(graph)(start):
         if node not in path:
             newpath = find_path(graph, node, end, path)
-            return newpath
+            if newpath is not None:
+                return newpath
     return None
 
 
 def find_all_path(
-    graph: dict[Any, list[Any]],
+    graph: GraphInput[Any],
     start: Any,
     end: Any,
     path: list[Any] | None = None,
@@ -75,10 +76,8 @@ def find_all_path(
     path = path + [start]
     if start == end:
         return [path]
-    if start not in graph:
-        return []
     paths: list[list[Any]] = []
-    for node in graph[start]:
+    for node in neighbors_of(graph)(start):
         if node not in path:
             newpaths = find_all_path(graph, node, end, path)
             for newpath in newpaths:
@@ -87,7 +86,7 @@ def find_all_path(
 
 
 def find_shortest_path(
-    graph: dict[Any, list[Any]],
+    graph: GraphInput[Any],
     start: Any,
     end: Any,
     path: list[Any] | None = None,
@@ -112,12 +111,10 @@ def find_shortest_path(
     path = path + [start]
     if start == end:
         return path
-    if start not in graph:
-        return None
     shortest: list[Any] | None = None
-    for node in graph[start]:
+    for node in neighbors_of(graph)(start):
         if node not in path:
             newpath = find_shortest_path(graph, node, end, path)
             if newpath and (not shortest or len(newpath) < len(shortest)):
-                    shortest = newpath
+                shortest = newpath
     return shortest

@@ -8,6 +8,11 @@ from importlib import import_module
 from typing import TYPE_CHECKING
 
 __all__ = [
+    "AdjacencyList",
+    "AdjacencyMatrix",
+    "EdgeList",
+    "GraphLike",
+    "WeightedGraphLike",
     "AbstractHeap",
     "AbstractQueue",
     "AbstractStack",
@@ -47,6 +52,11 @@ __all__ = [
 # Resolve each export independently to avoid loading all containers whenever
 # a caller imports a single node type.
 _MODULES = {
+    "AdjacencyList": "graph",
+    "AdjacencyMatrix": "graph",
+    "EdgeList": "graph",
+    "GraphLike": "graph",
+    "WeightedGraphLike": "graph",
     "AbstractHeap": "heap",
     "AbstractQueue": "queue",
     "AbstractStack": "stack",
@@ -88,7 +98,17 @@ if TYPE_CHECKING:
     from .b_tree import BTree
     from .bst import BST
     from .fenwick_tree import Fenwick_Tree
-    from .graph import DirectedEdge, DirectedGraph, Graph, Node
+    from .graph import (
+        AdjacencyList,
+        AdjacencyMatrix,
+        DirectedEdge,
+        DirectedGraph,
+        EdgeList,
+        Graph,
+        GraphLike,
+        Node,
+        WeightedGraphLike,
+    )
     from .hash_table import HashTable, ResizableHashTable
     from .heap import AbstractHeap, BinaryHeap
     from .iterative_segment_tree import SegmentTree

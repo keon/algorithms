@@ -14,17 +14,22 @@ Complexity:
 from __future__ import annotations
 
 import heapq
+from collections.abc import Mapping
 from itertools import count
 from typing import Any
 
+from algorithms.data_structures.graph import WeightedGraphLike
+
+from ._views import WeightedInput, arcs
+
 
 def prims_minimum_spanning(
-    graph_used: dict[Any, list[list[int | Any]]],
-) -> int:
+    graph_used: dict[Any, list[list[int | Any]]] | WeightedInput[Any],
+) -> float:
     """Return the total weight of the MST using Prim's algorithm.
 
     Args:
-        graph_used: Adjacency list as ``{node: [[weight, neighbour], ...]}``.
+        graph_used: Weighted graph or legacy lists of [weight, neighbor] pairs.
 
     Returns:
         Sum of edge weights in the minimum spanning tree.
@@ -36,22 +41,40 @@ def prims_minimum_spanning(
         >>> prims_minimum_spanning({1: [[1, 2]], 2: [[1, 1]]})
         1
     """
-    if not graph_used:
+    # Like Kruskal, treat each input edge as an undirected connection.
+    rows: dict[Any, list[tuple[Any, float]]]
+    if isinstance(graph_used, WeightedGraphLike):
+        rows = {v: [] for v in graph_used.vertices()}
+        for u, v, weight in arcs(graph_used):
+            rows[u].append((v, weight))
+            if getattr(graph_used, "directed", True):
+                rows[v].append((u, weight))
+    else:
+        rows = {v: [] for v in graph_used}
+        for u, row in graph_used.items():
+            neighbors = (
+                row.items()
+                if isinstance(row, Mapping)
+                else ((v, weight) for weight, v in row)
+            )
+            for v, weight in neighbors:
+                rows[u].append((v, weight))
+                rows.setdefault(v, []).append((u, weight))
+    if not rows:
         return 0
-    # Break ties without comparing arbitrary vertex labels.
     order = count()
-    heap = [(0, next(order), next(iter(graph_used)))]
+    heap: list[tuple[float, int, Any]] = [(0, next(order), next(iter(rows)))]
     visited = set()
-    mincost = 0
+    mincost: float = 0
     while heap:
         cost, _, node = heapq.heappop(heap)
         if node in visited:
             continue
         visited.add(node)
         mincost += cost
-        for distance, adjacent in graph_used[node]:
+        for adjacent, distance in rows[node]:
             if adjacent not in visited:
                 heapq.heappush(heap, (distance, next(order), adjacent))
-    if len(visited) != len(graph_used):
+    if len(visited) != len(rows):
         raise ValueError("Graph must be connected")
     return mincost

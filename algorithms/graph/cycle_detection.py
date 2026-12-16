@@ -1,19 +1,22 @@
 """
-Cycle Detection in a Directed Graph
+Cycle Detection
 
-Uses DFS with three-colour marking to determine whether a directed graph
-contains a cycle.
+Use DFS with three-colour marking for directed graphs and parent tracking
+for undirected graphs.
 
 Reference: https://en.wikipedia.org/wiki/Cycle_(graph_theory)
 
 Complexity:
     Time:  O(V + E)
-    Space: O(V)
+    Space: O(V + E)
 """
 
 from __future__ import annotations
 
 from enum import Enum
+from typing import Any
+
+from ._views import GraphInput, adjacency, neighbors_of
 
 
 class TraversalState(Enum):
@@ -25,9 +28,9 @@ class TraversalState(Enum):
 
 
 def is_in_cycle(
-    graph: dict[str, list[str]],
-    traversal_states: dict[str, TraversalState],
-    vertex: str,
+    graph: GraphInput[Any],
+    traversal_states: dict[Any, TraversalState],
+    vertex: Any,
 ) -> bool:
     """Return True if *vertex* is part of a cycle.
 
@@ -39,21 +42,23 @@ def is_in_cycle(
     Returns:
         True if a cycle is detected through *vertex*.
     """
-    if traversal_states[vertex] == TraversalState.GRAY:
+    if traversal_states.get(vertex) == TraversalState.BLACK:
+        return False
+    if traversal_states.get(vertex) == TraversalState.GRAY:
         return True
     traversal_states[vertex] = TraversalState.GRAY
-    for neighbor in graph[vertex]:
+    for neighbor in neighbors_of(graph)(vertex):
         if is_in_cycle(graph, traversal_states, neighbor):
             return True
     traversal_states[vertex] = TraversalState.BLACK
     return False
 
 
-def contains_cycle(graph: dict[str, list[str]]) -> bool:
+def contains_cycle(graph: GraphInput[Any]) -> bool:
     """Return True if *graph* contains at least one cycle.
 
     Args:
-        graph: Directed graph as ``{vertex: [neighbours], ...}``.
+        graph: Graph or adjacency mapping. Mappings are directed by default.
 
     Returns:
         True when a cycle exists.
@@ -64,10 +69,26 @@ def contains_cycle(graph: dict[str, list[str]]) -> bool:
         >>> contains_cycle({'A': ['B'], 'B': []})
         False
     """
-    traversal_states = {vertex: TraversalState.WHITE for vertex in graph}
+    rows = adjacency(graph)
+    if not getattr(graph, "directed", True):
+        # Skip one reverse edge per tree edge. A second is a parallel cycle.
+        visited: set[Any] = set()
+
+        def visit(u: Any, parent: Any) -> bool:
+            visited.add(u)
+            skipped = False
+            for v in rows[u]:
+                if v == parent and not skipped:
+                    skipped = True
+                elif v in visited or visit(v, u):
+                    return True
+            return False
+
+        return any(visit(v, object()) for v in rows if v not in visited)
+    traversal_states = {vertex: TraversalState.WHITE for vertex in rows}
     for vertex, state in traversal_states.items():
         if state == TraversalState.WHITE and is_in_cycle(
-            graph, traversal_states, vertex
+            rows, traversal_states, vertex
         ):
             return True
     return False

@@ -13,56 +13,39 @@ Complexity:
 
 from __future__ import annotations
 
+from typing import Any
+
+from ._views import GraphInput, graph_rows
+from .traversal import dfs_traverse
+
 
 class Graph:
     """A directed graph for transitive closure computation."""
 
-    def __init__(self, vertices: int) -> None:
-        """Create a graph with *vertices* vertices.
+    def __init__(self, vertices: int | GraphInput[Any]) -> None:
+        self.graph = graph_rows(vertices)
+        self.vertex_count = len(self.graph)
+        self.closure = [[0] * self.vertex_count for _ in self.graph]
 
-        Args:
-            vertices: Number of vertices.
-        """
-        self.vertex_count = vertices
-        self.graph: dict[int, list[int]] = {}
-        self.closure = [[0 for _ in range(vertices)] for _ in range(vertices)]
-
-    def add_edge(self, source: int, target: int) -> None:
-        """Add a directed edge.
-
-        Args:
-            source: Source vertex.
-            target: Target vertex.
-        """
-        if source in self.graph:
-            self.graph[source].append(target)
-        else:
-            self.graph[source] = [target]
-
-    def _dfs_util(self, source: int, target: int) -> None:
-        """Recursive DFS marking reachability from *source* through *target*.
-
-        Args:
-            source: Origin vertex.
-            target: Current vertex being explored.
-        """
-        self.closure[source][target] = 1
-
-        for adjacent in self.graph.get(target, []):
-            if self.closure[source][adjacent] == 0:
-                self._dfs_util(source, adjacent)
+    def add_edge(self, source: Any, target: Any) -> None:
+        self.graph.setdefault(source, []).append(target)
+        self.graph.setdefault(target, [])
+        self.vertex_count = len(self.graph)
 
     def transitive_closure(self) -> list[list[int]]:
-        """Compute and return the transitive closure matrix.
+        """Return reachability in vertex order, including zero-length paths.
 
-        Returns:
-            An n*n matrix where entry [i][j] is 1 if j is reachable from i.
-
-        Examples:
-            >>> g = Graph(2); g.add_edge(0, 1); g.transitive_closure()
-            [[1, 1], [0, 1]]
+        >>> g = Graph(2); g.add_edge(0, 1); g.transitive_closure()
+        [[1, 1], [0, 1]]
         """
-        for i in range(self.vertex_count):
-            self._dfs_util(i, i)
-
+        self.closure = transitive_closure(self.graph)
         return self.closure
+
+
+def transitive_closure(graph: GraphInput[Any]) -> list[list[int]]:
+    rows = graph_rows(graph)
+    result = []
+    for source in rows:
+        reached = dfs_traverse(rows, source)
+        result.append([int(v in reached) for v in rows])
+    return result
