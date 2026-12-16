@@ -15,6 +15,8 @@ from __future__ import annotations
 
 from algorithms.data_structures.linked_list import LegacyListNode, ListNode
 
+from ._links import tail_of
+
 
 class Node(LegacyListNode[int]):
     def __init__(self, val: int | str = 0) -> None:
@@ -42,9 +44,13 @@ def partition(head: ListNode[int] | None, x: int) -> None:
         (3, 1, 5)
     """
     # The API keeps the original head, so move values without relinking nodes.
+    tail = tail_of(head)
     boundary = current = head
-    while current and boundary:
+    while current is not None:
         if int(current.val) < x:
+            assert boundary is not None
             current.val, boundary.val = boundary.val, current.val
             boundary = boundary.next
+        if current is tail:
+            break
         current = current.next

@@ -134,6 +134,15 @@ class StackNode:
         self.value = value
         self.next: StackNode | None = None
 
+    @property
+    def val(self) -> object:
+        """Expose the payload for linked list queries."""
+        return self.value
+
+    @val.setter
+    def val(self, value: object) -> None:
+        self.value = value
+
 
 class LinkedListStack(AbstractStack):
     """Stack implemented with a singly linked list.

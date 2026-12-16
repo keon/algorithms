@@ -13,14 +13,21 @@ from algorithms.data_structures import (
     AvlTree,
     BinaryNode,
     BinaryTreeLike,
+    DoublyLinkedListNode,
     EdgeList,
+    LinkedListNodeLike,
+    RandomListNode,
     RBNode,
     RBTree,
     SinglyLinkedListNode,
     TreeInput,
     WeightedGraphLike,
+    from_values,
+    to_doubly_linked,
     to_level_order,
+    to_singly_linked,
     to_tree_node,
+    to_values,
     tree_root,
 )
 from algorithms.data_structures.bst import Node as BSTNode
@@ -34,7 +41,18 @@ from algorithms.graph import (
     dfs_traverse_recursive,
     dijkstra,
 )
-from algorithms.linked_list import is_sorted, merge_two_list, reverse_list
+from algorithms.heap import ListNode as HeapListNode
+from algorithms.heap import merge_k_lists
+from algorithms.linked_list import (
+    copy_random_pointer_v2,
+    first_cyclic_node,
+    is_sorted,
+    merge_two_list,
+    reverse_list,
+)
+from algorithms.linked_list.copy_random_pointer import (
+    RandomListNode as OldRandomListNode,
+)
 from algorithms.linked_list.intersection import Node as IntersectionNode
 from algorithms.linked_list.merge_two_list import Node as MergeNode
 from algorithms.linked_list.partition import Node as PartitionNode
@@ -101,6 +119,30 @@ def test_list_consumers() -> None:
     assert left.next is None
 
 
+def test_linked_list_representations() -> None:
+    assert OldRandomListNode is RandomListNode
+    ring: DoublyLinkedListNode[int] | None = from_values(
+        [1, 2, 3], DoublyLinkedListNode, circular=True
+    )
+    assert ring is not None and ring.prev is not None and ring.prev.val == 3
+    assert first_cyclic_node(ring) is ring
+    copied = to_singly_linked(ring)
+    assert to_values(copied) == [1, 2, 3]
+    flipped = reverse_list(ring)
+    assert to_values(flipped) == [3, 2, 1]
+    assert first_cyclic_node(flipped) is flipped
+    assert to_values(to_doubly_linked(copied)) == [1, 2, 3]
+    random = RandomListNode(label=1)
+    random.random = random
+    view: LinkedListNodeLike[int] = random
+    clone = copy_random_pointer_v2(view)
+    assert clone is not None and clone.random is clone and clone is not random
+    node = HeapListNode(2)
+    merged = merge_k_lists([ListNode(1), node, DoublyLinkedListNode(3)])
+    assert merged is not None and merged.next is node
+    assert to_values(merged) == [1, 2, 3]
+
+
 def test_legacy_constructors() -> None:
     assert BSTNode(data=1).val == 1
     for node_type in (RankNode, InorderNode, PostorderNode, PreorderNode):
@@ -164,6 +206,7 @@ if __name__ == "__main__":
     test_graph_consumers()
     test_graph_representations()
     test_list_consumers()
+    test_linked_list_representations()
     test_legacy_constructors()
     test_tree_consumers()
     test_tree_representations()

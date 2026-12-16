@@ -8,27 +8,27 @@ Reference: https://leetcode.com/problems/merge-k-sorted-lists/
 
 Complexity:
     Time:  O(n log k) where n is total elements and k is number of lists
-    Space: O(k)
+    Space: O(k) for disjoint chains, O(n + k) for rings or shared tails
 """
 
 from __future__ import annotations
 
-from heapq import heapify, heappop, heapreplace
+from collections import Counter
+from collections.abc import Sequence
+from heapq import heappop, heappush
+
+from algorithms.data_structures.linked_list import LegacyListNode
+from algorithms.data_structures.linked_list import ListNode as SharedNode
+from algorithms.linked_list._links import finish, tail_of
 
 
-class ListNode:
-    """Singly linked list node.
-
-    Args:
-        val: The node value.
-    """
-
-    def __init__(self, val: int) -> None:
-        self.val = val
-        self.next: ListNode | None = None
+class ListNode(LegacyListNode[int]):
+    """Preserve the heap module's identity-based node constructor."""
 
 
-def merge_k_lists(lists: list[ListNode | None]) -> ListNode | None:
+def merge_k_lists(
+    lists: Sequence[SharedNode[int] | None],
+) -> SharedNode[int] | None:
     """Merge k sorted linked lists into a single sorted linked list.
 
     Args:
@@ -44,19 +44,49 @@ def merge_k_lists(lists: list[ListNode | None]) -> ListNode | None:
         >>> result.val
         1
     """
-    dummy = node = ListNode(0)
-    heap: list[tuple[int, int, ListNode]] = []
-    for idx, head in enumerate(lists):
-        if head:
-            heap.append((head.val, idx, head))
-    heapify(heap)
-    while heap:
-        val, idx, n_val = heap[0]
-        if n_val.next is None:
-            heappop(heap)
-        else:
-            heapreplace(heap, (n_val.next.val, idx, n_val.next))
-        node.next = n_val
-        node = node.next
+    tails = [tail_of(head) for head in lists]
+    ends = [tail for tail in tails if tail is not None]
+    circular = any(tail.next is not None for tail in ends)
+    # Linear chains intersect exactly when their last nodes are identical.
+    overlapping = circular or len({id(node) for node in ends}) != len(ends)
+    arrivals: Counter[int] = Counter()
+    inputs = []
+    for index, (head, tail) in enumerate(zip(lists, tails, strict=True)):
+        if head is None or tail is None:
+            continue
+        if tail.next is not None and id(head) in arrivals:
+            continue  # Another input already traverses this whole ring.
+        inputs.append((index, head))
+        if overlapping:
+            # Count incoming paths only up to their first shared node.
+            # Its outgoing link contributes just once to the next node.
+            current = head
+            while True:
+                arrivals[id(current)] += 1
+                if arrivals[id(current)] > 1 or current is tail:
+                    break
+                assert current.next is not None
+                current = current.next
 
-    return dummy.next
+    heap: list[tuple[int, int, SharedNode[int]]] = []
+
+    def enqueue(node: SharedNode[int] | None, index: int) -> None:
+        if node is None:
+            return
+        if overlapping:
+            arrivals[id(node)] -= 1
+            if arrivals[id(node)]:
+                return
+        heappush(heap, (node.val, index, node))
+
+    for index, head in inputs:
+        enqueue(head, index)
+    sentinel = current = SharedNode(0)
+    while heap:
+        _, index, node = heappop(heap)
+        if node is not tails[index]:
+            enqueue(node.next, index)
+        current.next = node
+        current = node
+    current.next = None
+    return finish(sentinel.next, circular)

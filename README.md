@@ -87,6 +87,27 @@ print(head.val)
 # => 2
 ```
 
+### Linked list representations
+
+Use `ListNode`, `SinglyLinkedListNode`, `DoublyLinkedListNode` or
+`RandomListNode`. Each supports linear chains and circular lists.
+
+```python
+from algorithms.data_structures import DoublyLinkedListNode, from_values, to_values
+from algorithms.linked_list import reverse_list
+
+ring = from_values([1, 2, 3], DoublyLinkedListNode, circular=True)
+head = reverse_list(ring)
+print(to_values(head))
+print(head.prev.val)
+# => [3, 2, 1]
+# => 1
+```
+
+A circular traversal visits each node once, starting at the supplied head.
+See the [linked list guide](docs/linked_lists.md) for conversions, shared
+tails, random pointers and in-place edits.
+
 ### Tree representations
 
 Binary tree algorithms accept linked nodes, `ArrayTree`, `AdjacencyTree`,
@@ -251,7 +272,7 @@ All core data structures live in [`algorithms/data_structures/`](algorithms/data
 | Heap | [`heap.py`](algorithms/data_structures/heap.py) | `BinaryHeap` |
 | Iterative Segment Tree | [`iterative_segment_tree.py`](algorithms/data_structures/iterative_segment_tree.py) | `SegmentTree` |
 | KD Tree | [`kd_tree.py`](algorithms/data_structures/kd_tree.py) | `KDTree` |
-| Linked List | [`linked_list.py`](algorithms/data_structures/linked_list.py) | `ListNode`, `SinglyLinkedListNode`, `DoublyLinkedListNode` |
+| Linked List | [`linked_list.py`](algorithms/data_structures/linked_list.py) | `ListNode`, `SinglyLinkedListNode`, `DoublyLinkedListNode`, `RandomListNode`, `LinkedListNodeLike` |
 | Priority Queue | [`priority_queue.py`](algorithms/data_structures/priority_queue.py) | `PriorityQueue` |
 | Queue | [`queue.py`](algorithms/data_structures/queue.py) | `ArrayQueue`, `LinkedListQueue` |
 | Red-Black Tree | [`red_black_tree.py`](algorithms/data_structures/red_black_tree.py) | `RBTree`, `RBNode` |
@@ -429,7 +450,7 @@ All core data structures live in [`algorithms/data_structures/`](algorithms/data
 - [copy_random_pointer](algorithms/linked_list/copy_random_pointer.py) &mdash; deep-copy a linked list with random pointers
 - [delete_node](algorithms/linked_list/delete_node.py) &mdash; delete a node given only a reference to it
 - [first_cyclic_node](algorithms/linked_list/first_cyclic_node.py) &mdash; find the first node where a cycle begins (Floyd's)
-- [intersection](algorithms/linked_list/intersection.py) &mdash; find the intersection point of two singly linked lists
+- [intersection](algorithms/linked_list/intersection.py) &mdash; find the first shared node of two chains or cycles
 - [is_cyclic](algorithms/linked_list/is_cyclic.py) &mdash; detect whether a linked list has a cycle
 - [is_palindrome](algorithms/linked_list/is_palindrome.py) &mdash; check if a linked list reads the same forwards and backwards
 - [is_sorted](algorithms/linked_list/is_sorted.py) &mdash; check if a linked list is sorted in order

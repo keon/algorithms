@@ -132,6 +132,15 @@ class QueueNode:
         self.value = value
         self.next: QueueNode | None = None
 
+    @property
+    def val(self) -> object:
+        """Expose the payload for linked list queries."""
+        return self.value
+
+    @val.setter
+    def val(self, value: object) -> None:
+        self.value = value
+
 
 class LinkedListQueue(AbstractQueue):
     """Queue implemented with a singly linked list.

@@ -1,85 +1,81 @@
-"""
-Copy List with Random Pointer
-
-Given a linked list where each node contains an additional random pointer that
-could point to any node in the list or null, return a deep copy of the list.
-
-Reference: https://leetcode.com/problems/copy-list-with-random-pointer/
-
-Complexity:
-    Time:  O(n)
-    Space: O(n)
-"""
+"""Clone nodes and their next and random pointers by identity in O(n) space."""
 
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import deque
+from typing import TypeVar
+
+from algorithms.data_structures.linked_list import LinkedListNodeLike
+from algorithms.data_structures.linked_list import RandomListNode as RandomListNode
+
+T = TypeVar("T")
 
 
-class RandomListNode:
-    """Node with next and random pointers for deep-copy problem."""
-
-    def __init__(self, label: int) -> None:
-        self.label = label
-        self.next: RandomListNode | None = None
-        self.random: RandomListNode | None = None
+def _random(node: LinkedListNodeLike[T]) -> LinkedListNodeLike[T] | None:
+    """Plain nodes have no random pointer."""
+    target: LinkedListNodeLike[T] | None = getattr(node, "random", None)
+    return target
 
 
-def copy_random_pointer_v1(head: RandomListNode | None) -> RandomListNode | None:
-    """Deep-copy a linked list with random pointers using a dictionary.
+def copy_random_pointer_v1(
+    head: LinkedListNodeLike[T] | None,
+) -> RandomListNode[T] | None:
+    """Allocate all reachable nodes before connecting the copied links.
 
-    Args:
-        head: Head of the original list.
-
-    Returns:
-        Head of the deep-copied list.
-
-    Examples:
-        >>> node = RandomListNode(1)
-        >>> node.random = node
-        >>> copied = copy_random_pointer_v1(node)
-        >>> copied.label == 1 and copied.random is copied
-        True
+    >>> node = RandomListNode(1)
+    >>> node.random = node
+    >>> copied = copy_random_pointer_v1(node)
+    >>> copied.label == 1 and copied.random is copied
+    True
     """
-    node_map: dict[RandomListNode, RandomListNode] = {}
-    current = head
-    while current:
-        node_map[current] = RandomListNode(current.label)
-        current = current.next
-    current = head
-    while current:
-        node_map[current].next = node_map[current.next] if current.next else None
-        node_map[current].random = (
-            node_map.get(current.random) if current.random else None
-        )
-        current = current.next
-    return node_map[head] if head else None
+    if head is None:
+        return None
+    # Dataclass nodes may be unhashable and equal-valued nodes can be distinct.
+    copies: dict[int, RandomListNode[T]] = {}
+    originals = []
+    pending = [head]
+    while pending:
+        node = pending.pop()
+        if id(node) in copies:
+            continue
+        copies[id(node)] = RandomListNode(node.val)
+        originals.append(node)
+        for target in (node.next, _random(node)):
+            if target is not None:
+                pending.append(target)
+    for node in originals:
+        clone = copies[id(node)]
+        clone.next = copies.get(id(node.next))
+        clone.random = copies.get(id(_random(node)))
+    return copies[id(head)]
 
 
-def copy_random_pointer_v2(head: RandomListNode | None) -> RandomListNode | None:
-    """Deep-copy a linked list with random pointers using defaultdict.
+def copy_random_pointer_v2(
+    head: LinkedListNodeLike[T] | None,
+) -> RandomListNode[T] | None:
+    """Build links as targets are discovered in breadth-first order.
 
-    Args:
-        head: Head of the original list.
-
-    Returns:
-        Head of the deep-copied list.
-
-    Examples:
-        >>> node = RandomListNode(1)
-        >>> node.random = node
-        >>> copied = copy_random_pointer_v2(node)
-        >>> copied.label == 1 and copied.random is copied
-        True
+    >>> node = RandomListNode(1)
+    >>> node.random = node
+    >>> copied = copy_random_pointer_v2(node)
+    >>> copied.label == 1 and copied.random is copied
+    True
     """
-    copies: defaultdict[RandomListNode, RandomListNode] = defaultdict(
-        lambda: RandomListNode(0)
-    )
-    node = head
-    while node:
-        clone = copies[node]
-        clone.label = node.label
-        clone.next = copies[node.next] if node.next else None
-        clone.random = copies[node.random] if node.random else None
-        node = node.next
-    return copies[head] if head else None
+    copies: dict[int, RandomListNode[T]] = {}
+    queue: deque[LinkedListNodeLike[T]] = deque()
+
+    def discover(node: LinkedListNodeLike[T] | None) -> RandomListNode[T] | None:
+        if node is None:
+            return None
+        if id(node) not in copies:
+            copies[id(node)] = RandomListNode(node.val)
+            queue.append(node)
+        return copies[id(node)]
+
+    result = discover(head)
+    while queue:
+        node = queue.popleft()
+        clone = copies[id(node)]
+        clone.next = discover(node.next)
+        clone.random = discover(_random(node))
+    return result

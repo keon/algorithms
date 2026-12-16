@@ -17,6 +17,8 @@ from typing import TypeVar
 
 from algorithms.data_structures.linked_list import ListNode
 
+from ._links import detach, finish, open_ring, tail_of
+
 T = TypeVar("T")
 
 
@@ -35,18 +37,21 @@ def remove_range(head: ListNode[T] | None, start: int, end: int) -> ListNode[T] 
         >>> remove_range(None, 0, 0) is None
         True
     """
-    assert start <= end
-    if start == 0:
-        for _ in range(end + 1):
-            if head is not None:
-                head = head.next
-    else:
-        current = head
-        for _ in range(start - 1):
-            if current is None:
-                return head
-            current = current.next
-        for _ in range(end - start + 1):
-            if current is not None and current.next is not None:
-                current.next = current.next.next
-    return head
+    if start < 0 or end < start:
+        raise ValueError("Expected 0 <= start <= end")
+    if head is None:
+        return None
+    circular = open_ring(tail_of(head))
+    sentinel = ListNode(head.val, head)
+    before = sentinel
+    for _ in range(start):
+        if before.next is None:
+            return finish(head, circular)
+        before = before.next
+    for _ in range(end - start + 1):
+        removed = before.next
+        if removed is None:
+            break
+        before.next = removed.next
+        detach(removed)
+    return finish(sentinel.next, circular)

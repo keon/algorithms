@@ -15,9 +15,14 @@ from __future__ import annotations
 
 from typing import TypeVar
 
-from algorithms.data_structures.linked_list import ListNode
+from algorithms.data_structures.linked_list import (
+    LinkedListNodeLike,
+    ListNode,
+    iter_nodes,
+)
 
-from .reverse import reverse_list
+from ._links import open_ring, tail_of
+from .reverse import _reverse
 
 T = TypeVar("T")
 
@@ -35,27 +40,34 @@ def is_palindrome(head: ListNode[T] | None) -> bool:
         >>> is_palindrome(None)
         True
     """
-    if not head:
+    if head is None:
         return True
+    tail = tail_of(head)
+    circular = open_ring(tail)
     fast, slow = head.next, head
-    while fast and fast.next:
+    while fast is not None and fast.next is not None:
         fast = fast.next.next
         assert slow.next is not None
         slow = slow.next
-    second = reverse_list(slow.next)
-    node = second
+    # Only next changes temporarily. Existing prev and random links stay intact.
+    second = _reverse(slow.next)
+    left: ListNode[T] | None = head
+    right = second
     try:
-        while node:
-            if head is None or node.val != head.val:
+        while right is not None:
+            assert left is not None
+            if right.val != left.val:
                 return False
-            node = node.next
-            head = head.next
+            right, left = right.next, left.next
         return True
     finally:
-        slow.next = reverse_list(second)
+        slow.next = _reverse(second)
+        if circular:
+            assert tail is not None
+            tail.next = head
 
 
-def is_palindrome_stack(head: ListNode[T] | None) -> bool:
+def is_palindrome_stack(head: LinkedListNodeLike[T] | None) -> bool:
     """Check if a linked list is a palindrome using a stack.
 
     Args:
@@ -68,34 +80,14 @@ def is_palindrome_stack(head: ListNode[T] | None) -> bool:
         >>> is_palindrome_stack(None)
         True
     """
-    if not head or not head.next:
-        return True
-
-    slow = head
-    fast: ListNode[T] | None = head
-    current: ListNode[T] | None = head
-    while fast and fast.next:
-        assert slow.next is not None
-        fast, slow = fast.next.next, slow.next
-
-    stack = [slow.val]
-    while slow.next:
-        slow = slow.next
-        stack.append(slow.val)
-
-    while stack:
-        if current is None or stack.pop() != current.val:
-            return False
-        current = current.next
-
-    return True
+    stack = [node.val for node in iter_nodes(head)]
+    return all(node.val == stack.pop() for node in iter_nodes(head))
 
 
-def is_palindrome_dict(head: ListNode[T] | None) -> bool:
+def is_palindrome_dict(head: LinkedListNodeLike[T] | None) -> bool:
     """Check if a linked list is a palindrome using a dictionary of positions.
 
-    Builds a dictionary mapping each value to its list of positions, then
-    verifies that positions are symmetric around the center.
+    Index by position so unhashable values also work.
 
     Args:
         head: Head node of the linked list.
@@ -107,21 +99,6 @@ def is_palindrome_dict(head: ListNode[T] | None) -> bool:
         >>> is_palindrome_dict(None)
         True
     """
-    if not head or not head.next:
-        return True
-    positions: dict[object, list[int]] = {}
-    pos = 0
-    current: ListNode[T] | None = head
-    while current:
-        if current.val in positions:
-            positions[current.val].append(pos)
-        else:
-            positions[current.val] = [pos]
-        current = current.next
-        pos += 1
-    checksum = pos - 1
-    return all(
-        left + right == checksum
-        for indices in positions.values()
-        for left, right in zip(indices, reversed(indices), strict=True)
-    )
+    values = {i: node.val for i, node in enumerate(iter_nodes(head))}
+    last = len(values) - 1
+    return all(values[i] == values[last - i] for i in range(len(values) // 2))

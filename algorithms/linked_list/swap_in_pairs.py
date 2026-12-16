@@ -18,6 +18,8 @@ from typing import TypeVar
 from algorithms.data_structures.linked_list import ListNode
 from algorithms.data_structures.linked_list import Node as Node
 
+from ._links import finish, open_ring, tail_of
+
 T = TypeVar("T")
 
 
@@ -36,16 +38,16 @@ def swap_pairs(head: ListNode[T] | None) -> ListNode[T] | None:
         >>> result.val
         2
     """
-    if not head:
-        return head
-    sentinel = ListNode(head.val)
-    sentinel.next = head
+    if head is None:
+        return None
+    circular = open_ring(tail_of(head))
+    sentinel = ListNode(head.val, head)
     current = sentinel
-    while current.next and current.next.next:
+    while current.next is not None and current.next.next is not None:
         first = current.next
         second = current.next.next
         first.next = second.next
         current.next = second
-        current.next.next = first
-        current = current.next.next
-    return sentinel.next
+        second.next = first
+        current = first
+    return finish(sentinel.next, circular)
