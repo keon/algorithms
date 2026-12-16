@@ -5,7 +5,7 @@
 1
 """
 
-from algorithms.common import TreeNode
+from algorithms.data_structures import TreeNode
 
 
 def count_left_node(root: TreeNode | None) -> int:

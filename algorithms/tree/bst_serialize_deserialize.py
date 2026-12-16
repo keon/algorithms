@@ -1,4 +1,4 @@
-from algorithms.common.tree_node import TreeNode
+from algorithms.data_structures.tree import TreeNode
 
 
 def serialize(root):

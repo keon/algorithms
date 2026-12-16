@@ -15,8 +15,8 @@ from __future__ import annotations
 
 from typing import TypeVar
 
-from algorithms.common.list_node import ListNode
-from algorithms.common.list_node import OptionalNode as Node
+from algorithms.data_structures.linked_list import ListNode
+from algorithms.data_structures.linked_list import OptionalNode as Node
 
 __all__ = ["Node", "intersection"]
 

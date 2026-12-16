@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import unittest
 
-from algorithms.common.tree_node import TreeNode
 from algorithms.data_structures import SqrtDecomposition
+from algorithms.data_structures.tree import TreeNode
 from algorithms.graph.dijkstra_heapq import dijkstra
 from algorithms.math.goldbach import goldbach, verify_goldbach
 from algorithms.tree.binary_tree_views import (

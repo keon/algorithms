@@ -14,8 +14,8 @@ Complexity:
 
 from __future__ import annotations
 
-from algorithms.common.list_node import ListNode
-from algorithms.common.list_node import Node as Node
+from algorithms.data_structures.linked_list import ListNode
+from algorithms.data_structures.linked_list import Node as Node
 
 
 def add_two_numbers(left: ListNode[int], right: ListNode[int]) -> ListNode[int]:

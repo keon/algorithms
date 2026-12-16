@@ -13,7 +13,7 @@ Complexity:
 
 from __future__ import annotations
 
-from algorithms.tree.tree import TreeNode
+from algorithms.data_structures.tree import TreeNode
 
 
 def is_balanced(root: TreeNode | None) -> bool:

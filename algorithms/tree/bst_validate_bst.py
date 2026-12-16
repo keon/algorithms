@@ -12,7 +12,7 @@ tree (BST), we need to ensure that:
 """
 # ===============================================================================
 
-from algorithms.common.tree_node import TreeNode
+from algorithms.data_structures.tree import TreeNode
 
 
 # Function to validate if a binary tree is a BST

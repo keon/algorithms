@@ -2,7 +2,6 @@ from random import Random
 
 import pytest
 
-from algorithms.common.list_node import ListNode
 from algorithms.data_structures.avl_tree import AvlTree
 from algorithms.data_structures.b_tree import BTree
 from algorithms.data_structures.bst import BST
@@ -10,6 +9,7 @@ from algorithms.data_structures.fenwick_tree import Fenwick_Tree
 from algorithms.data_structures.kd_tree import KDTree
 from algorithms.data_structures.linked_list import (
     DoublyLinkedListNode,
+    ListNode,
     SinglyLinkedListNode,
 )
 from algorithms.data_structures.queue import ArrayQueue

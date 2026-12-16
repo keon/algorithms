@@ -14,7 +14,7 @@ Complexity:
 
 from __future__ import annotations
 
-from algorithms.common.tree_node import TreeNode
+from algorithms.data_structures.tree import TreeNode
 
 pre_index = 0
 

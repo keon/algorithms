@@ -14,8 +14,8 @@ Operations and complexities (n = number of nodes):
 """
 from __future__ import annotations
 
-from algorithms.common.tree_node import Node as LegacyTreeNode
-from algorithms.common.tree_node import TreeNode
+from algorithms.data_structures.tree import Node as LegacyTreeNode
+from algorithms.data_structures.tree import TreeNode
 
 
 class Node(LegacyTreeNode):

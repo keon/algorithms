@@ -13,7 +13,7 @@ Complexity:
 
 from __future__ import annotations
 
-from algorithms.tree.tree import TreeNode
+from algorithms.data_structures.tree import TreeNode
 
 
 def is_same_tree(tree_p: TreeNode | None, tree_q: TreeNode | None) -> bool:

@@ -1,46 +1,11 @@
-"""Reusable data structure implementations.
+"""Shared node types, graph representations and reusable containers.
 
-This package contains the core data structures used throughout the library.
-Each module provides a self-contained implementation suitable for study.
-
-    >>> from algorithms.data_structures import BinaryHeap, ArrayStack
+>>> from algorithms.data_structures import BinaryHeap, ArrayStack
+>>> from algorithms.data_structures import Graph, ListNode, TreeNode
 """
 
-# Tree data structures (moved from tree/ subdirectories in Phase 8)
-from algorithms.data_structures.avl_tree import AvlTree
-from algorithms.data_structures.b_tree import BTree
-from algorithms.data_structures.bst import BST
-from algorithms.data_structures.fenwick_tree import Fenwick_Tree
-from algorithms.data_structures.graph import DirectedEdge, DirectedGraph, Node
-from algorithms.data_structures.hash_table import HashTable, ResizableHashTable
-from algorithms.data_structures.heap import AbstractHeap, BinaryHeap
-from algorithms.data_structures.iterative_segment_tree import SegmentTree
-from algorithms.data_structures.kd_tree import KDTree
-from algorithms.data_structures.linked_list import (
-    DoublyLinkedListNode,
-    SinglyLinkedListNode,
-)
-from algorithms.data_structures.priority_queue import PriorityQueue, PriorityQueueNode
-from algorithms.data_structures.queue import (
-    AbstractQueue,
-    ArrayQueue,
-    LinkedListQueue,
-    QueueNode,
-)
-from algorithms.data_structures.red_black_tree import RBTree
-from algorithms.data_structures.segment_tree import SegmentTree as SegmentTreeRecursive
-from algorithms.data_structures.separate_chaining_hash_table import (
-    SeparateChainingHashTable,
-)
-from algorithms.data_structures.sqrt_decomposition import SqrtDecomposition
-from algorithms.data_structures.stack import (
-    AbstractStack,
-    ArrayStack,
-    LinkedListStack,
-    StackNode,
-)
-from algorithms.data_structures.trie import Trie
-from algorithms.data_structures.union_find import Union
+from importlib import import_module
+from typing import TYPE_CHECKING
 
 __all__ = [
     "AbstractHeap",
@@ -48,31 +13,129 @@ __all__ = [
     "AbstractStack",
     "ArrayQueue",
     "ArrayStack",
+    "AvlTree",
+    "BST",
+    "BTree",
     "BinaryHeap",
     "DirectedEdge",
     "DirectedGraph",
     "DoublyLinkedListNode",
+    "Fenwick_Tree",
+    "Graph",
     "HashTable",
+    "KDTree",
     "LinkedListQueue",
     "LinkedListStack",
+    "ListNode",
     "Node",
     "PriorityQueue",
     "PriorityQueueNode",
     "QueueNode",
-    "ResizableHashTable",
-    "SeparateChainingHashTable",
-    "SinglyLinkedListNode",
-    "StackNode",
-    "Union",
-    # Tree data structures
-    "AvlTree",
-    "BTree",
-    "BST",
-    "Fenwick_Tree",
     "RBTree",
+    "ResizableHashTable",
     "SegmentTree",
     "SegmentTreeRecursive",
-    "Trie",
-    "KDTree",
+    "SeparateChainingHashTable",
+    "SinglyLinkedListNode",
     "SqrtDecomposition",
+    "StackNode",
+    "TreeNode",
+    "Trie",
+    "Union",
 ]
+
+# Resolve each export independently to avoid loading all containers whenever
+# a caller imports a single node type.
+_MODULES = {
+    "AbstractHeap": "heap",
+    "AbstractQueue": "queue",
+    "AbstractStack": "stack",
+    "ArrayQueue": "queue",
+    "ArrayStack": "stack",
+    "AvlTree": "avl_tree",
+    "BST": "bst",
+    "BTree": "b_tree",
+    "BinaryHeap": "heap",
+    "DirectedEdge": "graph",
+    "DirectedGraph": "graph",
+    "DoublyLinkedListNode": "linked_list",
+    "Fenwick_Tree": "fenwick_tree",
+    "Graph": "graph",
+    "HashTable": "hash_table",
+    "KDTree": "kd_tree",
+    "LinkedListQueue": "queue",
+    "LinkedListStack": "stack",
+    "ListNode": "linked_list",
+    "Node": "graph",
+    "PriorityQueue": "priority_queue",
+    "PriorityQueueNode": "priority_queue",
+    "QueueNode": "queue",
+    "RBTree": "red_black_tree",
+    "ResizableHashTable": "hash_table",
+    "SegmentTree": "iterative_segment_tree",
+    "SegmentTreeRecursive": "segment_tree",
+    "SeparateChainingHashTable": "separate_chaining_hash_table",
+    "SinglyLinkedListNode": "linked_list",
+    "SqrtDecomposition": "sqrt_decomposition",
+    "StackNode": "stack",
+    "TreeNode": "tree",
+    "Trie": "trie",
+    "Union": "union_find",
+}
+
+if TYPE_CHECKING:
+    from .avl_tree import AvlTree
+    from .b_tree import BTree
+    from .bst import BST
+    from .fenwick_tree import Fenwick_Tree
+    from .graph import DirectedEdge, DirectedGraph, Graph, Node
+    from .hash_table import HashTable, ResizableHashTable
+    from .heap import AbstractHeap, BinaryHeap
+    from .iterative_segment_tree import SegmentTree
+    from .kd_tree import KDTree
+    from .linked_list import (
+        DoublyLinkedListNode,
+        ListNode,
+        SinglyLinkedListNode,
+    )
+    from .priority_queue import PriorityQueue, PriorityQueueNode
+    from .queue import (
+        AbstractQueue,
+        ArrayQueue,
+        LinkedListQueue,
+        QueueNode,
+    )
+    from .red_black_tree import RBTree
+    from .segment_tree import SegmentTree as SegmentTreeRecursive
+    from .separate_chaining_hash_table import (
+        SeparateChainingHashTable,
+    )
+    from .sqrt_decomposition import SqrtDecomposition
+    from .stack import (
+        AbstractStack,
+        ArrayStack,
+        LinkedListStack,
+        StackNode,
+    )
+    from .tree import TreeNode
+    from .trie import Trie
+    from .union_find import Union
+else:
+
+    def __getattr__(name: str) -> object:
+        module_name = _MODULES.get(name)
+        if module_name is None:
+            # Previously imported submodules were also available as attributes.
+            if name in _MODULES.values():
+                return import_module(f".{name}", __name__)
+            raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+        module = import_module(f".{module_name}", __name__)
+        symbol = "SegmentTree" if name == "SegmentTreeRecursive" else name
+        value = getattr(module, symbol)
+        globals()[name] = value
+        return value
+
+
+def __dir__() -> list[str]:
+    return sorted(set(globals()).union(__all__, _MODULES.values()))

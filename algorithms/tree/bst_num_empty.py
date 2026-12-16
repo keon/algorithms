@@ -5,7 +5,7 @@
 3
 """
 
-from algorithms.common import TreeNode
+from algorithms.data_structures import TreeNode
 
 
 def num_empty(root: TreeNode | None) -> int:

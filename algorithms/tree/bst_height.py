@@ -5,7 +5,7 @@
 2
 """
 
-from algorithms.common import TreeNode
+from algorithms.data_structures import TreeNode
 
 
 def height(root: TreeNode | None) -> int:

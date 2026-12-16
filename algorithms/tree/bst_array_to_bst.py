@@ -3,7 +3,7 @@ Given an array where elements are sorted in ascending order,
 convert it to a height balanced BST.
 """
 
-from algorithms.common.tree_node import TreeNode
+from algorithms.data_structures.tree import TreeNode
 
 
 def array_to_bst(nums):

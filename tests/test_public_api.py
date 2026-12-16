@@ -1,8 +1,14 @@
 """Consumer examples. CI also runs this file against the installed wheel."""
 
-from algorithms import Graph, ListNode, TreeNode
+from algorithms import Graph, ListNode, TreeNode, common, data_structures
+from algorithms.common.graph import Graph as OldGraph
+from algorithms.common.list_node import ListNode as OldListNode
+from algorithms.common.tree_node import TreeNode as OldTreeNode
 from algorithms.data_structures import BST, SinglyLinkedListNode
 from algorithms.data_structures.bst import Node as BSTNode
+from algorithms.data_structures.graph import Graph as AdjacencyGraph
+from algorithms.data_structures.linked_list import ListNode as LinkedListNode
+from algorithms.data_structures.tree import TreeNode as BinaryTreeNode
 from algorithms.graph import (
     bellman_ford,
     bfs_traverse,
@@ -15,12 +21,23 @@ from algorithms.linked_list.intersection import Node as IntersectionNode
 from algorithms.linked_list.merge_two_list import Node as MergeNode
 from algorithms.linked_list.partition import Node as PartitionNode
 from algorithms.linked_list.partition import partition
+from algorithms.tree import TreeNode as TreeExport
 from algorithms.tree import inorder
 from algorithms.tree.bst_depth_sum import depth_sum
 from algorithms.tree.bst_kth_smallest import Node as RankNode
 from algorithms.tree.traversal_inorder import Node as InorderNode
 from algorithms.tree.traversal_postorder import Node as PostorderNode
 from algorithms.tree.traversal_preorder import Node as PreorderNode
+from algorithms.tree.tree import TreeNode as OldTreeExport
+
+
+def test_shared_type_exports() -> None:
+    assert Graph is data_structures.Graph is AdjacencyGraph is common.Graph is OldGraph
+    assert ListNode is data_structures.ListNode is LinkedListNode
+    assert ListNode is common.ListNode is OldListNode
+    assert TreeNode is data_structures.TreeNode is BinaryTreeNode
+    assert TreeNode is common.TreeNode is OldTreeNode
+    assert TreeNode is TreeExport is OldTreeExport
 
 
 def test_graph_consumers() -> None:
@@ -87,6 +104,7 @@ def test_tree_consumers() -> None:
 
 
 if __name__ == "__main__":
+    test_shared_type_exports()
     test_graph_consumers()
     test_list_consumers()
     test_legacy_constructors()

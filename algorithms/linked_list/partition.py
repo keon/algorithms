@@ -13,7 +13,7 @@ Complexity:
 
 from __future__ import annotations
 
-from algorithms.common.list_node import LegacyListNode, ListNode
+from algorithms.data_structures.linked_list import LegacyListNode, ListNode
 
 
 class Node(LegacyListNode[int]):

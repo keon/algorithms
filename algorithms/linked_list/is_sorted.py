@@ -13,7 +13,7 @@ Complexity:
 
 from __future__ import annotations
 
-from algorithms.common.list_node import ListNode
+from algorithms.data_structures.linked_list import ListNode
 
 
 def is_sorted(head: ListNode[int] | None) -> bool:

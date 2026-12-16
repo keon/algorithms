@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from collections import deque
 
-from algorithms.common.tree_node import TreeNode
+from algorithms.data_structures.tree import TreeNode
 
 
 def left_view(root: TreeNode | None) -> list[int]:
@@ -34,7 +34,7 @@ def left_view(root: TreeNode | None) -> list[int]:
         List of node values, one per level, from the left.
 
     Examples:
-        >>> from algorithms.common.tree_node import TreeNode
+        >>> from algorithms.data_structures.tree import TreeNode
         >>> root = TreeNode(1, TreeNode(2, TreeNode(4)), TreeNode(3))
         >>> left_view(root)
         [1, 2, 4]
@@ -66,7 +66,7 @@ def right_view(root: TreeNode | None) -> list[int]:
         List of node values, one per level, from the right.
 
     Examples:
-        >>> from algorithms.common.tree_node import TreeNode
+        >>> from algorithms.data_structures.tree import TreeNode
         >>> root = TreeNode(1, TreeNode(2, TreeNode(4)), TreeNode(3))
         >>> right_view(root)
         [1, 3, 4]
@@ -100,7 +100,7 @@ def top_view(root: TreeNode | None) -> list[int]:
         List of node values visible from the top.
 
     Examples:
-        >>> from algorithms.common.tree_node import TreeNode
+        >>> from algorithms.data_structures.tree import TreeNode
         >>> root = TreeNode(1, TreeNode(2, TreeNode(4), TreeNode(5)),
         ...                    TreeNode(3, None, TreeNode(6)))
         >>> top_view(root)
@@ -136,7 +136,7 @@ def bottom_view(root: TreeNode | None) -> list[int]:
         List of node values visible from the bottom.
 
     Examples:
-        >>> from algorithms.common.tree_node import TreeNode
+        >>> from algorithms.data_structures.tree import TreeNode
         >>> root = TreeNode(1, TreeNode(2, TreeNode(4), TreeNode(5)),
         ...                    TreeNode(3, None, TreeNode(6)))
         >>> bottom_view(root)

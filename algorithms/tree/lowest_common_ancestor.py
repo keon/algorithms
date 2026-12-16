@@ -14,7 +14,7 @@ Complexity:
 
 from __future__ import annotations
 
-from algorithms.tree.tree import TreeNode
+from algorithms.data_structures.tree import TreeNode
 
 
 def lca(root: TreeNode | None, p: TreeNode, q: TreeNode) -> TreeNode | None:

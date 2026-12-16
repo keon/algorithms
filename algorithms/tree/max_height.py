@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from collections import deque
 
-from algorithms.tree.tree import TreeNode
+from algorithms.data_structures.tree import TreeNode
 
 
 def max_height(root: TreeNode | None) -> int:

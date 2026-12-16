@@ -21,7 +21,7 @@ Binary tree [1,2,3], return false.
 """
 
 
-from algorithms.common.tree_node import TreeNode
+from algorithms.data_structures.tree import TreeNode
 
 
 def is_bst(root: TreeNode | None) -> bool:

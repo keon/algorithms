@@ -2,8 +2,8 @@
 Time complexity : O(n)
 """
 
-from algorithms.common.tree_node import Node as Node
-from algorithms.common.tree_node import TreeNode
+from algorithms.data_structures.tree import Node as Node
+from algorithms.data_structures.tree import TreeNode
 
 
 def inorder(root: TreeNode | None) -> list[int]:

@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import TypeVar
 
-from algorithms.common.list_node import ListNode
+from algorithms.data_structures.linked_list import ListNode
 
 T = TypeVar("T")
 

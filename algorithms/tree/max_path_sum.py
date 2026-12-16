@@ -14,7 +14,7 @@ Complexity:
 
 from __future__ import annotations
 
-from algorithms.tree.tree import TreeNode
+from algorithms.data_structures.tree import TreeNode
 
 
 def max_path_sum(root: TreeNode | None) -> float:

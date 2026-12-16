@@ -21,15 +21,18 @@ On Windows, activate the environment with `.venv\Scripts\Activate.ps1` in PowerS
 
 - Put each module under its topic, such as [array](algorithms/array) or
   [dynamic programming](algorithms/dynamic_programming). Reuse the shared
-  types in [common](algorithms/common) where applicable.
+  types in [data_structures](algorithms/data_structures) where applicable.
+  Keep dependencies one-way. Algorithms can use data structures, and data
+  structures should work independently of the algorithm modules.
+  `algorithms.common` exists only for older imports.
 - Document inputs, edge cases and complexity in a [docstring][docstr].
   Include type hints, a short runnable example and tests under [tests](tests).
   Add a consumer case in [test_public_api.py](tests/test_public_api.py)
   when changing how public types work together.
 - Run `python tools/catalog.py` after adding, renaming or removing modules.
   Edit labels and descriptions in the README, then rerun the command to
-  update [the website index](docs/catalog.js). The generator skips shared
-  infrastructure, package initializers and the graph and tree re-exports.
+  update [the website index](docs/catalog.js). The generator skips package
+  initializers and compatibility re-exports.
 - Preview the site with `python -m http.server` from the repository root
   and open [the local catalog](http://localhost:8000/docs/). It reads code
   from your checkout. For a hosted preview, add `?ref=branch-name` or a

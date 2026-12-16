@@ -5,7 +5,7 @@
 10
 """
 
-from algorithms.common import TreeNode
+from algorithms.data_structures import TreeNode
 
 
 def depth_sum(root: TreeNode | None, n: int) -> int:

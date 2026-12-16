@@ -12,7 +12,7 @@ Complexity:
 
 from __future__ import annotations
 
-from algorithms.graph.graph import DirectedGraph, Node
+from algorithms.data_structures.graph import DirectedGraph, Node
 
 
 class Tarjan:

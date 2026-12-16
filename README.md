@@ -25,17 +25,19 @@ print(merge_sort([38, 27, 43, 3, 9, 82, 10]))
 ```
 
 ```python
-from algorithms.data_structures import BinaryHeap, Trie, BST
-from algorithms.graph import dijkstra, bellman_ford
-from algorithms import Graph, ListNode, TreeNode
+from algorithms.data_structures import BinaryHeap, BST, Graph, ListNode, TreeNode, Trie
+from algorithms.graph import bellman_ford, dijkstra
 ```
 
 ### Shared types
 
-Import `Graph`, `ListNode` and `TreeNode` from `algorithms`. The
-`algorithms.data_structures` package also exports the containers. Its
-`SinglyLinkedListNode.value` and `BST` nodes' `data` refer to the same
-values as `val` on the shared nodes.
+`algorithms.data_structures` defines `Graph`, `ListNode` and `TreeNode`
+alongside the containers. The same classes are available from `algorithms`.
+Existing `algorithms.common` imports continue to work.
+
+`SinglyLinkedListNode.value` and `BST` nodes' `data` refer to the same values
+as `val` on the shared nodes. Use `Graph` for weighted adjacency mappings
+and `DirectedGraph` when working with explicit `Node` and `DirectedEdge` objects.
 
 | Graph input | Algorithms |
 |---|---|
@@ -156,8 +158,7 @@ python -m pytest tests/
 
 ```
 algorithms/
-    common/              # Shared Graph, ListNode and TreeNode types
-    data_structures/     # Reusable data structure implementations
+    data_structures/     # Shared nodes, graph representations and containers
     array/               # Array manipulation algorithms
     backtracking/        # Constraint satisfaction & enumeration
     bit_manipulation/    # Bitwise operations & tricks
@@ -193,12 +194,12 @@ All core data structures live in [`algorithms/data_structures/`](algorithms/data
 | B-Tree | [`b_tree.py`](algorithms/data_structures/b_tree.py) | `BTree` |
 | Binary Search Tree | [`bst.py`](algorithms/data_structures/bst.py) | `BST` |
 | Fenwick Tree | [`fenwick_tree.py`](algorithms/data_structures/fenwick_tree.py) | `Fenwick_Tree` |
-| Graph | [`graph.py`](algorithms/data_structures/graph.py) | `Node`, `DirectedEdge`, `DirectedGraph` |
+| Graph | [`graph.py`](algorithms/data_structures/graph.py) | `Graph`, `Node`, `DirectedEdge`, `DirectedGraph` |
 | Hash Table | [`hash_table.py`](algorithms/data_structures/hash_table.py) | `HashTable`, `ResizableHashTable` |
 | Heap | [`heap.py`](algorithms/data_structures/heap.py) | `BinaryHeap` |
 | Iterative Segment Tree | [`iterative_segment_tree.py`](algorithms/data_structures/iterative_segment_tree.py) | `SegmentTree` |
 | KD Tree | [`kd_tree.py`](algorithms/data_structures/kd_tree.py) | `KDTree` |
-| Linked List | [`linked_list.py`](algorithms/data_structures/linked_list.py) | `SinglyLinkedListNode`, `DoublyLinkedListNode` |
+| Linked List | [`linked_list.py`](algorithms/data_structures/linked_list.py) | `ListNode`, `SinglyLinkedListNode`, `DoublyLinkedListNode` |
 | Priority Queue | [`priority_queue.py`](algorithms/data_structures/priority_queue.py) | `PriorityQueue` |
 | Queue | [`queue.py`](algorithms/data_structures/queue.py) | `ArrayQueue`, `LinkedListQueue` |
 | Red-Black Tree | [`red_black_tree.py`](algorithms/data_structures/red_black_tree.py) | `RBTree` |
@@ -206,6 +207,7 @@ All core data structures live in [`algorithms/data_structures/`](algorithms/data
 | Separate Chaining Hash Table | [`separate_chaining_hash_table.py`](algorithms/data_structures/separate_chaining_hash_table.py) | `SeparateChainingHashTable` |
 | Sqrt Decomposition | [`sqrt_decomposition.py`](algorithms/data_structures/sqrt_decomposition.py) | `SqrtDecomposition` |
 | Stack | [`stack.py`](algorithms/data_structures/stack.py) | `ArrayStack`, `LinkedListStack` |
+| Binary Tree Node | [`tree.py`](algorithms/data_structures/tree.py) | `TreeNode` |
 | Trie | [`trie.py`](algorithms/data_structures/trie.py) | `Trie` |
 | Union-Find | [`union_find.py`](algorithms/data_structures/union_find.py) | `Union` |
 | vEB Tree | [`veb_tree.py`](algorithms/data_structures/veb_tree.py) | `VEBTree` |

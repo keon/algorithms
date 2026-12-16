@@ -1,5 +1,5 @@
-from algorithms.common.tree_node import Node as Node
-from algorithms.common.tree_node import TreeNode
+from algorithms.data_structures.tree import Node as Node
+from algorithms.data_structures.tree import TreeNode
 
 
 def kth_smallest(root, k):
