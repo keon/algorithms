@@ -13,10 +13,14 @@ Complexity:
 
 from __future__ import annotations
 
-from algorithms.common.list_node import ListNode
+from algorithms.data_structures.linked_list import (
+    LinkedListNodeLike,
+    iter_nodes,
+)
+from algorithms.data_structures.linked_list import ListNode as ListNode
 
 
-def is_sorted(head: ListNode | None) -> bool:
+def is_sorted(head: LinkedListNodeLike[int] | None) -> bool:
     """Check if a linked list is sorted in non-decreasing order.
 
     Args:
@@ -29,11 +33,10 @@ def is_sorted(head: ListNode | None) -> bool:
         >>> is_sorted(None)
         True
     """
-    if not head:
-        return True
-    current = head
-    while current.next:
-        if current.val > current.next.val:
-            return False
-        current = current.next
-    return True
+    previous = None
+    ordered = True
+    for node in iter_nodes(head):
+        if previous is not None and previous.val > node.val:
+            ordered = False
+        previous = node
+    return ordered

@@ -15,10 +15,11 @@ from __future__ import annotations
 
 from collections import deque
 
-from algorithms.tree.tree import TreeNode
+from algorithms.data_structures.tree import BinaryNode, TreeInput, tree_root
+from algorithms.data_structures.tree import TreeNode as TreeNode
 
 
-def max_height(root: TreeNode | None) -> int:
+def max_height(root: TreeInput) -> int:
     """Compute the maximum depth of a binary tree using iterative BFS.
 
     Args:
@@ -31,13 +32,14 @@ def max_height(root: TreeNode | None) -> int:
         >>> max_height(None)
         0
     """
+    root = tree_root(root)
     if root is None:
         return 0
     height = 0
-    queue: deque[TreeNode] = deque([root])
+    queue: deque[BinaryNode] = deque([root])
     while queue:
         height += 1
-        level: deque[TreeNode] = deque()
+        level: deque[BinaryNode] = deque()
         while queue:
             node = queue.popleft()
             if node.left is not None:

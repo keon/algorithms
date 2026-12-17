@@ -13,14 +13,27 @@ Complexity:
 
 from __future__ import annotations
 
+from typing import TypeVar, overload
 
-class Node:
-    def __init__(self, x: object) -> None:
-        self.val = x
-        self.next: Node | None = None
+from algorithms.data_structures.linked_list import LinkedListNodeLike, ListNode
+from algorithms.data_structures.linked_list import Node as Node
+
+T = TypeVar("T")
 
 
-def first_cyclic_node(head: Node | None) -> Node | None:
+@overload
+def first_cyclic_node(head: ListNode[T] | None) -> ListNode[T] | None: ...
+
+
+@overload
+def first_cyclic_node(
+    head: LinkedListNodeLike[T] | None,
+) -> LinkedListNodeLike[T] | None: ...
+
+
+def first_cyclic_node(
+    head: LinkedListNodeLike[T] | None,
+) -> LinkedListNodeLike[T] | None:
     """Find the first node of a cycle in the linked list.
 
     Args:
@@ -35,17 +48,18 @@ def first_cyclic_node(head: Node | None) -> Node | None:
         >>> first_cyclic_node(a).val
         2
     """
-    runner = walker = head
-    while runner and runner.next and walker:
-        runner = runner.next.next
-        walker = walker.next
-        if runner is walker:
+    slow = fast = head
+    while fast is not None and fast.next is not None:
+        assert slow is not None
+        slow = slow.next
+        fast = fast.next.next
+        if fast is slow:
             break
-
-    if runner is None or runner.next is None:
+    else:
         return None
 
-    walker = head
-    while runner is not None and walker is not None and runner is not walker:
-        runner, walker = runner.next, walker.next
-    return runner
+    slow = head
+    while slow is not fast:
+        assert slow is not None and fast is not None
+        slow, fast = slow.next, fast.next
+    return slow

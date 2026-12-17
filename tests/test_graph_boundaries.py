@@ -113,3 +113,12 @@ def test_sudoku_rejects_conflicts_and_restores_unsolvable_board():
     assert not solver.solve()
     assert not valid_solution_hashtable([])
     assert not valid_solution_hashtable([[10] * 9 for _ in range(9)])
+
+
+def test_sat_contradiction_and_empty_formula():
+    from algorithms.graph.satisfiability import solve_sat
+
+    x = ("x", False)
+    negated = ("x", True)
+    assert solve_sat([(x, x), (negated, negated)]) is None
+    assert solve_sat([]) == {}

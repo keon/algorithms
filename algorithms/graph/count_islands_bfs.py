@@ -30,6 +30,8 @@ def count_islands(grid: list[list[int]]) -> int:
         >>> count_islands([[1, 0], [0, 1]])
         2
     """
+    if not grid:
+        return 0
     row = len(grid)
     col = len(grid[0])
 
@@ -48,11 +50,14 @@ def count_islands(grid: list[list[int]]) -> int:
                     for k in range(len(directions)):
                         nx_x = x + directions[k][0]
                         nx_y = y + directions[k][1]
-                        if (0 <= nx_x < row and 0 <= nx_y < col
-                                and visited[nx_x][nx_y] != 1
-                                and grid[nx_x][nx_y] == 1):
-                                queue.append((nx_x, nx_y))
-                                visited[nx_x][nx_y] = 1
+                        if (
+                            0 <= nx_x < row
+                            and 0 <= nx_y < col
+                            and visited[nx_x][nx_y] != 1
+                            and grid[nx_x][nx_y] == 1
+                        ):
+                            queue.append((nx_x, nx_y))
+                            visited[nx_x][nx_y] = 1
                 num_islands += 1
 
     return num_islands

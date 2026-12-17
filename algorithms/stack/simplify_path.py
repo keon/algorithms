@@ -13,11 +13,15 @@ Complexity:
 
 from __future__ import annotations
 
+from algorithms.data_structures.ordered_stack import new_lifo
+from algorithms.data_structures.stack import StackFactory, push, stack_values
 
-def simplify_path(path: str) -> str:
+
+def simplify_path(path: str, *, stack_factory: StackFactory[str] = list) -> str:
     """Simplify a Unix-style absolute path.
 
     Args:
+        stack_factory: Construct empty LIFO storage for this call.
         path: An absolute file path string.
 
     Returns:
@@ -30,12 +34,12 @@ def simplify_path(path: str) -> str:
         '/c'
     """
     skip = {"..", ".", ""}
-    stack: list[str] = []
+    stack = new_lifo(stack_factory)
     tokens = path.split("/")
     for token in tokens:
         if token == "..":
             if stack:
                 stack.pop()
         elif token not in skip:
-            stack.append(token)
-    return "/" + "/".join(stack)
+            push(stack, token)
+    return "/" + "/".join(stack_values(stack))

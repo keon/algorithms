@@ -188,5 +188,12 @@ class TestIsAnagram(unittest.TestCase):
         self.assertFalse(is_anagram("rat", "car"))
 
 
+def test_common_substring_prefers_first_of_equal_length():
+    from algorithms.map.longest_common_substring import max_common_sub_string
+
+    assert max_common_sub_string("cdxab", "abcd") == "cd"
+    assert max_common_sub_string("", "abcd") == ""
+
+
 if __name__ == "__main__":
     unittest.main()

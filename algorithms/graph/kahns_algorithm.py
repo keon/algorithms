@@ -8,24 +8,37 @@ Reference: https://en.wikipedia.org/wiki/Topological_sorting#Kahn's_algorithm
 
 Complexity:
     Time:  O(V + E)
-    Space: O(V)
+    Space: O(V + E)
 """
 
 from __future__ import annotations
 
-from collections import deque
+from typing import overload
+
+from algorithms.data_structures.graph.protocols import V
+
+from ._views import GraphInput
+from .topological_sort_bfs import topological_sort
 
 
 class Solution:
     """Wrapper class for Kahn's topological sort."""
 
+    @overload
+    def topological_sort(self, vertices: int, adj: list[list[int]]) -> list[int]: ...
+
+    @overload
     def topological_sort(
-        self, vertices: int, adj: list[list[int]]
-    ) -> list[int]:
+        self, vertices: GraphInput[V], adj: None = None
+    ) -> list[V]: ...
+
+    def topological_sort(
+        self, vertices: int | GraphInput[V], adj: list[list[int]] | None = None
+    ) -> list[int] | list[V]:
         """Return a topological ordering of the graph.
 
         Args:
-            vertices: Number of vertices.
+            vertices: Graph, or number of vertices for an indexed list.
             adj: Adjacency list where adj[i] lists neighbours of vertex *i*.
 
         Returns:
@@ -36,25 +49,11 @@ class Solution:
             >>> Solution().topological_sort(3, [[1], [2], []])
             [0, 1, 2]
         """
-        in_degree = [0] * vertices
-        for i in range(vertices):
-            for neighbor in adj[i]:
-                in_degree[neighbor] += 1
-
-        queue = deque(
-            [i for i in range(vertices) if in_degree[i] == 0]
-        )
-        topo_order: list[int] = []
-
-        while queue:
-            node = queue.popleft()
-            topo_order.append(node)
-            for neighbor in adj[node]:
-                in_degree[neighbor] -= 1
-                if in_degree[neighbor] == 0:
-                    queue.append(neighbor)
-
-        if len(topo_order) != vertices:
+        try:
+            if isinstance(vertices, int):
+                if adj is None:
+                    raise TypeError("Pass an adjacency list with the vertex count")
+                return topological_sort({i: adj[i] for i in range(vertices)})
+            return topological_sort(vertices)
+        except ValueError:
             return []
-
-        return topo_order

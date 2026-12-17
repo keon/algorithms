@@ -1,23 +1,27 @@
+"""Visit a binary tree in inorder order (left subtree, root, right subtree).
+
+Both traversals take O(n) time and use O(h) stack space for height h.
+
+>>> from algorithms.data_structures import ArrayTree
+>>> tree = ArrayTree([2, 1, 3])
+>>> inorder(tree)
+[1, 2, 3]
 """
-Time complexity : O(n)
-"""
+
+from algorithms.data_structures.tree import BinaryNode, TreeInput, tree_root
+from algorithms.data_structures.tree import Node as Node
+from algorithms.data_structures.tree import TreeNode as TreeNode
 
 
-class Node:
-    def __init__(self, val, left=None, right=None):
-        self.val = val
-        self.left = left
-        self.right = right
-
-
-def inorder(root):
+def inorder(root: TreeInput) -> list[int]:
     """In order function"""
+    root = tree_root(root)
     res: list[int] = []
-    if not root:
+    if root is None:
         return res
-    stack: list[Node] = []
-    while root or stack:
-        while root:
+    stack: list[BinaryNode] = []
+    while root is not None or stack:
+        while root is not None:
             stack.append(root)
             root = root.left
         root = stack.pop()
@@ -26,8 +30,9 @@ def inorder(root):
     return res
 
 
-def inorder_rec(root, res=None):
+def inorder_rec(root: TreeInput, res: list[int] | None = None) -> list[int]:
     """Recursive Implementation"""
+    root = tree_root(root)
     if root is None:
         return []
     if res is None:

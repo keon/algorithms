@@ -14,14 +14,17 @@ Complexity:
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TypeAlias
+
+_Literal: TypeAlias = tuple[str, bool]
+_Implications: TypeAlias = dict[_Literal, list[_Literal]]
 
 
 def _dfs_transposed(
-    vertex: Any,
-    graph: dict[Any, list[Any]],
-    order: list[Any],
-    visited: dict[Any, bool],
+    vertex: _Literal,
+    graph: _Implications,
+    order: list[_Literal],
+    visited: dict[_Literal, bool],
 ) -> None:
     """DFS on the transposed graph, recording finish order.
 
@@ -39,11 +42,11 @@ def _dfs_transposed(
 
 
 def _dfs(
-    vertex: Any,
+    vertex: _Literal,
     current_comp: int,
-    vertex_scc: dict[Any, int],
-    graph: dict[Any, list[Any]],
-    visited: dict[Any, bool],
+    vertex_scc: dict[_Literal, int],
+    graph: _Implications,
+    visited: dict[_Literal, bool],
 ) -> None:
     """DFS assigning SCC labels.
 
@@ -61,7 +64,7 @@ def _dfs(
             _dfs(adjacent, current_comp, vertex_scc, graph, visited)
 
 
-def _add_edge(graph: dict[Any, list[Any]], vertex_from: Any, vertex_to: Any) -> None:
+def _add_edge(graph: _Implications, vertex_from: _Literal, vertex_to: _Literal) -> None:
     """Add a directed edge.
 
     Args:
@@ -74,7 +77,7 @@ def _add_edge(graph: dict[Any, list[Any]], vertex_from: Any, vertex_to: Any) -> 
     graph[vertex_from].append(vertex_to)
 
 
-def _scc(graph: dict[Any, list[Any]]) -> dict[Any, int]:
+def _scc(graph: _Implications) -> dict[_Literal, int]:
     """Compute SCCs using Kosaraju's algorithm.
 
     Args:
@@ -83,10 +86,10 @@ def _scc(graph: dict[Any, list[Any]]) -> dict[Any, int]:
     Returns:
         Mapping from vertex to its SCC index.
     """
-    order: list[Any] = []
+    order: list[_Literal] = []
     visited = {vertex: False for vertex in graph}
 
-    graph_transposed: dict[Any, list[Any]] = {vertex: [] for vertex in graph}
+    graph_transposed: _Implications = {vertex: [] for vertex in graph}
 
     for source, neighbours in graph.items():
         for target in neighbours:
@@ -97,7 +100,7 @@ def _scc(graph: dict[Any, list[Any]]) -> dict[Any, int]:
             _dfs_transposed(vertex, graph_transposed, order, visited)
 
     visited = {vertex: False for vertex in graph}
-    vertex_scc: dict[Any, int] = {}
+    vertex_scc: dict[_Literal, int] = {}
 
     current_comp = 0
     for vertex in reversed(order):
@@ -109,8 +112,8 @@ def _scc(graph: dict[Any, list[Any]]) -> dict[Any, int]:
 
 
 def _build_graph(
-    formula: list[tuple[tuple[str, bool], tuple[str, bool]]],
-) -> dict[tuple[str, bool], list[tuple[str, bool]]]:
+    formula: list[tuple[_Literal, _Literal]],
+) -> _Implications:
     """Build the implication graph from a 2-CNF formula.
 
     Args:
@@ -120,7 +123,7 @@ def _build_graph(
     Returns:
         Implication graph as an adjacency list.
     """
-    graph: dict[tuple[str, bool], list[tuple[str, bool]]] = {}
+    graph: _Implications = {}
 
     for clause in formula:
         for lit, _ in clause:
@@ -135,7 +138,7 @@ def _build_graph(
 
 
 def solve_sat(
-    formula: list[tuple[tuple[str, bool], tuple[str, bool]]],
+    formula: list[tuple[_Literal, _Literal]],
 ) -> dict[str, bool] | None:
     """Solve a 2-SAT formula.
 
@@ -157,7 +160,7 @@ def solve_sat(
         if vertex_scc[(var, False)] == vertex_scc[(var, True)]:
             return None
 
-    comp_repr: dict[int, tuple[str, bool]] = {}
+    comp_repr: dict[int, _Literal] = {}
 
     for vertex in graph:
         if vertex_scc[vertex] not in comp_repr:

@@ -14,15 +14,40 @@ Complexity:
 from __future__ import annotations
 
 import copy
+from typing import overload
+
+from algorithms.data_structures.graph.protocols import V
+
+from ._views import WeightedInput, capacity_matrix, flow_endpoints
 
 
-def maximum_flow_dfs(adjacency_matrix: list[list[int]]) -> int:
+@overload
+def maximum_flow_dfs(
+    adjacency_matrix: list[list[int]],
+    source: int | None = None,
+    sink: int | None = None,
+) -> int: ...
+
+
+@overload
+def maximum_flow_dfs(
+    adjacency_matrix: WeightedInput[V], source: V | None = None, sink: V | None = None
+) -> int: ...
+
+
+def maximum_flow_dfs(
+    adjacency_matrix: list[list[int]] | WeightedInput[V],
+    source: V | None = None,
+    sink: V | None = None,
+) -> int:
     """Compute maximum flow using DFS augmenting paths.
 
-    The source is the first vertex and the sink is the last vertex.
+    The default source and sink are the first and last vertices.
 
     Args:
-        adjacency_matrix: n*n capacity matrix.
+        adjacency_matrix: Capacity matrix or weighted graph.
+        source: Optional source vertex.
+        sink: Optional sink vertex.
 
     Returns:
         The maximum flow value.
@@ -31,7 +56,11 @@ def maximum_flow_dfs(adjacency_matrix: list[list[int]]) -> int:
         >>> maximum_flow_dfs([[0, 10, 0], [0, 0, 10], [0, 0, 0]])
         10
     """
+    labels, adjacency_matrix = capacity_matrix(adjacency_matrix)
     if len(adjacency_matrix) < 2:
+        return 0
+    start, end = flow_endpoints(labels, source, sink)
+    if start == end:
         return 0
     new_array = copy.deepcopy(adjacency_matrix)
     total = 0
@@ -42,8 +71,8 @@ def maximum_flow_dfs(adjacency_matrix: list[list[int]]) -> int:
 
         stack: list[int] = []
 
-        visited[0] = 1
-        stack.append(0)
+        visited[start] = 1
+        stack.append(start)
 
         while len(stack) > 0:
             src = stack.pop()
@@ -53,19 +82,19 @@ def maximum_flow_dfs(adjacency_matrix: list[list[int]]) -> int:
                     stack.append(k)
                     path[k] = src
 
-        if visited[len(new_array) - 1] == 0:
+        if visited[end] == 0:
             break
 
-        tmp = len(new_array) - 1
+        tmp = end
         min_flow = new_array[path[tmp]][tmp]
-        while tmp != 0:
+        while tmp != start:
             if min_flow > new_array[path[tmp]][tmp]:
                 min_flow = new_array[path[tmp]][tmp]
             tmp = path[tmp]
 
-        tmp = len(new_array) - 1
+        tmp = end
 
-        while tmp != 0:
+        while tmp != start:
             # Reverse residual capacity lets later paths reroute this flow.
             new_array[path[tmp]][tmp] -= min_flow
             new_array[tmp][path[tmp]] += min_flow

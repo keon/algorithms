@@ -5,6 +5,9 @@ game. Alpha-beta pruning reduces the search space by eliminating branches
 that cannot influence the final decision.
 
 Inspired by PR #860 (DD2480-group16).
+
+With n leaf scores, slicing at each level costs O(n log n) time in the worst case.
+Live slices along one path occupy O(n) space.
 """
 
 from __future__ import annotations

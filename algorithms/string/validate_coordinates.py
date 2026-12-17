@@ -8,7 +8,7 @@ Reference: https://en.wikipedia.org/wiki/Geographic_coordinate_system
 
 Complexity:
     Time:  O(n) where n is the length of the coordinate string
-    Space: O(1)
+    Space: O(n) for the split fields
 """
 
 from __future__ import annotations
@@ -56,10 +56,10 @@ def is_valid_coordinates_1(coordinates: str) -> bool:
         >>> is_valid_coordinates_1("43.91343345, 143")
         True
     """
+    if "e" in coordinates.lower():
+        return False
     try:
-        latitude, longitude = [
-            abs(float(part)) for part in coordinates.split(",") if "e" not in part
-        ]
+        latitude, longitude = (abs(float(part)) for part in coordinates.split(","))
     except ValueError:
         return False
     return latitude <= 90 and longitude <= 180
@@ -78,9 +78,7 @@ def is_valid_coordinates_regular_expression(coordinates: str) -> bool:
         >>> is_valid_coordinates_regular_expression("4, -3")
         True
     """
-    return bool(
-        re.match(
-            r"-?(\d|[1-8]\d|90)\.?\d*, -?(\d|[1-9]\d|1[0-7]\d|180)\.?\d*$",
-            coordinates,
-        )
-    )
+    # At the two limits only a zero fractional part is valid.
+    latitude = r"-?(?:[0-8]?\d(?:\.\d+)?|90(?:\.0+)?)"
+    longitude = r"-?(?:(?:\d{1,2}|1[0-7]\d)(?:\.\d+)?|180(?:\.0+)?)"
+    return re.fullmatch(f"{latitude}, {longitude}", coordinates) is not None

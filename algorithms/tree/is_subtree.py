@@ -15,10 +15,12 @@ from __future__ import annotations
 
 import collections
 
-from algorithms.tree.tree import TreeNode
+from algorithms.data_structures.tree import BinaryNode, TreeInput, tree_root
+from algorithms.data_structures.tree import TreeNode as TreeNode
+from algorithms.tree.same_tree import is_same_tree
 
 
-def is_subtree(big: TreeNode, small: TreeNode) -> bool:
+def is_subtree(big: TreeInput, small: TreeInput) -> bool:
     """Check whether the small tree is a subtree of the big tree.
 
     Args:
@@ -29,35 +31,24 @@ def is_subtree(big: TreeNode, small: TreeNode) -> bool:
         True if small is a subtree of big, False otherwise.
 
     Examples:
+        >>> from algorithms import TreeNode
         >>> node = TreeNode(1)
         >>> is_subtree(node, node)
         True
     """
-    queue: collections.deque[TreeNode] = collections.deque()
+    big, small = tree_root(big), tree_root(small)
+    if small is None:
+        return True
+    if big is None:
+        return False
+    queue: collections.deque[BinaryNode] = collections.deque()
     queue.append(big)
     while queue:
         node = queue.popleft()
-        if node.val == small.val and _comp(node, small):
+        if node.val == small.val and is_same_tree(node, small):
             return True
         if node.left is not None:
             queue.append(node.left)
         if node.right is not None:
             queue.append(node.right)
-    return False
-
-
-def _comp(p: TreeNode | None, q: TreeNode | None) -> bool:
-    """Recursively compare two trees for structural and value equality.
-
-    Args:
-        p: A node from the first tree.
-        q: A node from the second tree.
-
-    Returns:
-        True if both subtrees are identical, False otherwise.
-    """
-    if p is None and q is None:
-        return True
-    if p is not None and q is not None:
-        return p.val == q.val and _comp(p.left, q.left) and _comp(p.right, q.right)
     return False

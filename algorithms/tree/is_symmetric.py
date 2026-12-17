@@ -13,10 +13,11 @@ Complexity:
 
 from __future__ import annotations
 
-from algorithms.tree.tree import TreeNode
+from algorithms.data_structures.tree import BinaryNode, TreeInput, tree_root
+from algorithms.data_structures.tree import TreeNode as TreeNode
 
 
-def is_symmetric(root: TreeNode | None) -> bool:
+def is_symmetric(root: TreeInput) -> bool:
     """Check whether a binary tree is symmetric using recursion.
 
     Args:
@@ -29,12 +30,13 @@ def is_symmetric(root: TreeNode | None) -> bool:
         >>> is_symmetric(None)
         True
     """
+    root = tree_root(root)
     if root is None:
         return True
     return _helper(root.left, root.right)
 
 
-def _helper(p: TreeNode | None, q: TreeNode | None) -> bool:
+def _helper(p: BinaryNode | None, q: BinaryNode | None) -> bool:
     """Recursively check whether two subtrees are mirrors of each other.
 
     Args:
@@ -51,7 +53,7 @@ def _helper(p: TreeNode | None, q: TreeNode | None) -> bool:
     return _helper(p.left, q.right) and _helper(p.right, q.left)
 
 
-def is_symmetric_iterative(root: TreeNode | None) -> bool:
+def is_symmetric_iterative(root: TreeInput) -> bool:
     """Check whether a binary tree is symmetric using iteration.
 
     Args:
@@ -64,9 +66,10 @@ def is_symmetric_iterative(root: TreeNode | None) -> bool:
         >>> is_symmetric_iterative(None)
         True
     """
+    root = tree_root(root)
     if root is None:
         return True
-    stack: list[list[TreeNode | None]] = [[root.left, root.right]]
+    stack: list[list[BinaryNode | None]] = [[root.left, root.right]]
     while stack:
         left, right = stack.pop()
         if left is None and right is None:

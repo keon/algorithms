@@ -26,8 +26,9 @@ def find_path(maze: list[list[int]]) -> int:
         >>> find_path([[1, 1], [1, 1]])
         2
     """
-    cnt = _dfs(maze, 0, 0, 0, -1)
-    return cnt
+    if not maze or not maze[0] or maze[0][0] != 1:
+        return -1
+    return _dfs(maze, 0, 0, 0, -1)
 
 
 def _dfs(
@@ -69,7 +70,7 @@ def _dfs(
         nx_j = j + directions[k][1]
 
         if 0 <= nx_i < row and 0 <= nx_j < col and maze[nx_i][nx_j] == 1:
-                cnt = _dfs(maze, nx_i, nx_j, depth + 1, cnt)
+            cnt = _dfs(maze, nx_i, nx_j, depth + 1, cnt)
 
     maze[i][j] = 1
 

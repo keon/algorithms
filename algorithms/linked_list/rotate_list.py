@@ -13,10 +13,16 @@ Complexity:
 
 from __future__ import annotations
 
-from algorithms.common.list_node import ListNode
+from typing import TypeVar
+
+from algorithms.data_structures.linked_list import ListNode
+
+from ._links import finish, measure
+
+T = TypeVar("T")
 
 
-def rotate_right(head: ListNode | None, k: int) -> ListNode | None:
+def rotate_right(head: ListNode[T] | None, k: int) -> ListNode[T] | None:
     """Rotate a linked list to the right by k positions.
 
     Args:
@@ -30,18 +36,22 @@ def rotate_right(head: ListNode | None, k: int) -> ListNode | None:
         >>> rotate_right(None, 5) is None
         True
     """
-    if not head or not head.next:
+    length, tail = measure(head)
+    if head is None or tail is None:
+        return None
+    circular = tail.next is head
+    shift = k % length
+    if not shift:
         return head
-    current = head
-    length = 1
-    while current.next:
-        current = current.next
-        length += 1
-    current.next = head
-    k = k % length
-    for _ in range(length - k):
-        assert current.next is not None  # The list is circular here.
-        current = current.next
-    head = current.next
-    current.next = None
-    return head
+
+    new_tail = head
+    for _ in range(length - shift - 1):
+        assert new_tail.next is not None
+        new_tail = new_tail.next
+    new_head = new_tail.next
+    if circular:
+        # Rotating a ring changes only the chosen head.
+        return new_head
+    tail.next = head
+    new_tail.next = None
+    return finish(new_head, False)

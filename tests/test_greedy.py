@@ -18,5 +18,14 @@ class TestMaxContiguousSubsequenceSum(unittest.TestCase):
         self.assertEqual(max_contiguous_subsequence_sum(arr4), 12)
 
 
+def test_stable_matching_requeues_replaced_proposers():
+    from algorithms.greedy import gale_shapley
+
+    men = {"a": ["x", "y"], "b": ["x", "y"]}
+    women = {"x": ["b", "a"], "y": ["b", "a"]}
+    assert gale_shapley(men, women) == {"a": "y", "b": "x"}
+    assert gale_shapley({}, {}) == {}
+
+
 if __name__ == "__main__":
     unittest.main()

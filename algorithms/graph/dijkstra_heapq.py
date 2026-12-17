@@ -16,24 +16,32 @@ Complexity:
 
 from __future__ import annotations
 
-import heapq
+from itertools import count
+
+from algorithms.data_structures.graph.protocols import V
+from algorithms.data_structures.heap import HeapFactory, heap_pop, heap_push, new_heap
+
+from ._views import WeightedInput, arcs, weights_of
 
 
 def dijkstra(
-    graph: dict[str, dict[str, int | float]],
-    source: str,
-    target: str = "",
-) -> tuple[int | float, list[str]]:
+    graph: WeightedInput[V],
+    source: V,
+    target: V | None = None,
+    *,
+    heap_factory: HeapFactory[tuple[float, int, V]] = list,
+) -> tuple[int | float, list[V]]:
     """Return the shortest distance and path from *source* to *target*.
 
     Args:
-        graph: Adjacency-list mapping each vertex to a dict of
+        graph: Graph or adjacency mapping from each vertex to
                {neighbour: weight}.
         source: Starting vertex.
-        target: Destination vertex.  When empty, compute shortest
+        target: Destination vertex.  When omitted, compute shortest
                 distances to all reachable vertices and return the path
                 to the last vertex relaxed (mainly useful when a target
                 is provided).
+        heap_factory: Create empty minimum-first storage for the search.
 
     Returns:
         A ``(distance, path)`` tuple where *distance* is the total
@@ -53,34 +61,33 @@ def dijkstra(
         >>> dijkstra(g, "s", "t")
         (8, ['s', 'b', 'd', 't'])
     """
-    dist: dict[str, int | float] = {v: float("inf") for v in graph}
-    dist[source] = 0
-    prev: dict[str, str | None] = {v: None for v in graph}
-    heap: list[tuple[int | float, str]] = [(0, source)]
-
+    if any(weight < 0 for _, _, weight in arcs(graph)):
+        raise ValueError("Dijkstra requires nonnegative weights")
+    neighbors = weights_of(graph)
+    dist: dict[V, float] = {source: 0}
+    prev: dict[V, V] = {}
+    order = count()
+    heap = new_heap(heap_factory)
+    heap_push(heap, (0, next(order), source))
     last = source
     while heap:
-        d, u = heapq.heappop(heap)
+        d, _, u = heap_pop(heap)
         if d > dist[u]:
             continue
-        if target and u == target:
+        if target is not None and u == target:
             break
-        for v, weight in graph.get(u, {}).items():
-            alt = dist[u] + weight
+        for v, weight in neighbors(u):
+            alt = d + weight
             if alt < dist.get(v, float("inf")):
                 dist[v] = alt
                 prev[v] = u
                 last = v
-                heapq.heappush(heap, (alt, v))
+                heap_push(heap, (alt, next(order), v))
 
-    # Reconstruct path
-    path: list[str] = []
-    destination = target or last
-    node: str | None = destination
-    if dist.get(destination, float("inf")) < float("inf"):
-        while node is not None:
-            path.append(node)
-            node = prev.get(node)
-        path.reverse()
-
-    return dist.get(destination, float("inf")), path
+    destination = last if target is None else target
+    if destination not in dist:
+        return float("inf"), []
+    path = [destination]
+    while path[-1] != source:
+        path.append(prev[path[-1]])
+    return dist[destination], path[::-1]

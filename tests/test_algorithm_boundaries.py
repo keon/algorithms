@@ -183,3 +183,27 @@ def test_set_cover_compares_elements_not_cardinality():
     for cover in (greedy_set_cover, optimal_set_cover):
         assert cover({1, 2}, {"a": {1, 3}}, {"a": 1}) is None
         assert list(cover({1, 2}, {"a": {1, 2, 3}}, {"a": 1})) == ["a"]
+
+
+def test_sequence_variants_with_repeats_and_boundaries():
+    from algorithms.array.longest_non_repeat import get_longest_non_repeat_v3
+    from algorithms.backtracking.palindrome_partitioning import (
+        palindromic_substrings_iter,
+    )
+    from algorithms.string.fizzbuzz import fizzbuzz, fizzbuzz_with_helper_func
+    from algorithms.string.validate_coordinates import (
+        is_valid_coordinates_1,
+        is_valid_coordinates_regular_expression,
+    )
+    from algorithms.string.z_algorithm import z_search
+
+    assert z_search("a$a", "a") == [0, 2]
+    assert z_search("$$$", "$$") == [0, 1]
+    assert get_longest_non_repeat_v3("abba") == (2, "ab")
+    assert sorted(palindromic_substrings_iter("aa")) == [["a", "a"], ["aa"]]
+    assert fizzbuzz_with_helper_func(30) == fizzbuzz(30)
+    for valid in is_valid_coordinates_1, is_valid_coordinates_regular_expression:
+        assert valid("90, -180")
+        assert valid("-90.0, 180.00")
+        for invalid in ("91, 0", "90.1, 0", "0, 180.01", "0, 181", "0, e, 5"):
+            assert not valid(invalid)

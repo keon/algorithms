@@ -13,14 +13,17 @@ Complexity:
 
 from __future__ import annotations
 
+from typing import TypeVar
 
-class Node:
-    def __init__(self, x: int) -> None:
-        self.val = x
-        self.next: Node | None = None
+from algorithms.data_structures.linked_list import ListNode, link
+from algorithms.data_structures.linked_list import Node as Node
+
+from ._links import detach
+
+T = TypeVar("T")
 
 
-def delete_node(node: Node | None) -> None:
+def delete_node(node: ListNode[T] | None) -> None:
     """Delete the given node from a singly linked list in-place.
 
     The node must not be the tail node. The deletion is performed by copying
@@ -30,7 +33,7 @@ def delete_node(node: Node | None) -> None:
         node: The node to delete (must not be None or the tail).
 
     Raises:
-        ValueError: If node is None or is the tail node.
+        ValueError: If there is no distinct successor to remove.
 
     Examples:
         >>> head = Node(1); head.next = Node(2); head.next.next = Node(3)
@@ -38,7 +41,11 @@ def delete_node(node: Node | None) -> None:
         >>> head.next.val
         3
     """
-    if node is None or node.next is None:
-        raise ValueError
-    node.val = node.next.val
-    node.next = node.next.next
+    if node is None or node.next is None or node.next is node:
+        raise ValueError("Deletion requires a distinct successor")
+    removed = node.next
+    if removed.next is removed:
+        raise ValueError("Cannot detach a self-linked successor")
+    node.val = removed.val
+    link(node, removed.next)
+    detach(removed)

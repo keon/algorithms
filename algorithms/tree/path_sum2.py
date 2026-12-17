@@ -15,10 +15,11 @@ from __future__ import annotations
 
 from collections import deque
 
-from algorithms.tree.tree import TreeNode
+from algorithms.data_structures.tree import BinaryNode, TreeInput, tree_root
+from algorithms.data_structures.tree import TreeNode as TreeNode
 
 
-def path_sum(root: TreeNode | None, sum: int) -> list[list[int]]:
+def path_sum(root: TreeInput, sum: int) -> list[list[int]]:
     """Find all root-to-leaf paths with the given sum (recursive DFS).
 
     Args:
@@ -32,6 +33,7 @@ def path_sum(root: TreeNode | None, sum: int) -> list[list[int]]:
         >>> path_sum(None, 0)
         []
     """
+    root = tree_root(root)
     if root is None:
         return []
     result: list[list[int]] = []
@@ -39,7 +41,7 @@ def path_sum(root: TreeNode | None, sum: int) -> list[list[int]]:
     return result
 
 
-def _dfs(root: TreeNode, sum: int, path: list[int], result: list[list[int]]) -> None:
+def _dfs(root: BinaryNode, sum: int, path: list[int], result: list[list[int]]) -> None:
     """Recursively collect paths that sum to the target value.
 
     Args:
@@ -57,7 +59,7 @@ def _dfs(root: TreeNode, sum: int, path: list[int], result: list[list[int]]) -> 
         _dfs(root.right, sum - root.val, path + [root.val], result)
 
 
-def path_sum2(root: TreeNode | None, target: int) -> list[list[int]]:
+def path_sum2(root: TreeInput, target: int) -> list[list[int]]:
     """Find all root-to-leaf paths with the given sum (DFS with stack).
 
     Args:
@@ -71,10 +73,11 @@ def path_sum2(root: TreeNode | None, target: int) -> list[list[int]]:
         >>> path_sum2(None, 0)
         []
     """
+    root = tree_root(root)
     if root is None:
         return []
     result: list[list[int]] = []
-    stack: list[tuple[TreeNode, list[int]]] = [(root, [root.val])]
+    stack: list[tuple[BinaryNode, list[int]]] = [(root, [root.val])]
     while stack:
         node, path = stack.pop()
         if node.left is None and node.right is None and sum(path) == target:
@@ -86,7 +89,7 @@ def path_sum2(root: TreeNode | None, target: int) -> list[list[int]]:
     return result
 
 
-def path_sum3(root: TreeNode | None, sum: int) -> list[list[int]]:
+def path_sum3(root: TreeInput, sum: int) -> list[list[int]]:
     """Find all root-to-leaf paths with the given sum (BFS with queue).
 
     Args:
@@ -100,11 +103,12 @@ def path_sum3(root: TreeNode | None, sum: int) -> list[list[int]]:
         >>> path_sum3(None, 0)
         []
     """
+    root = tree_root(root)
     if root is None:
         return []
     result: list[list[int]] = []
     initial = (root, root.val, [root.val])
-    queue: deque[tuple[TreeNode, int, list[int]]] = deque([initial])
+    queue: deque[tuple[BinaryNode, int, list[int]]] = deque([initial])
     while queue:
         node, val, path = queue.popleft()
         if node.left is None and node.right is None and val == sum:

@@ -13,14 +13,18 @@ Complexity:
 
 from __future__ import annotations
 
+from typing import TypeVar
 
-class Node:
-    def __init__(self, x: object) -> None:
-        self.val = x
-        self.next: Node | None = None
+from algorithms.data_structures.linked_list import LinkedListNodeLike
+from algorithms.data_structures.linked_list import ListNode as ListNode
+from algorithms.data_structures.linked_list import Node as Node
+
+from .first_cyclic_node import first_cyclic_node
+
+T = TypeVar("T")
 
 
-def is_cyclic(head: Node | None) -> bool:
+def is_cyclic(head: LinkedListNodeLike[T] | None) -> bool:
     """Determine whether a linked list contains a cycle.
 
     Args:
@@ -37,13 +41,4 @@ def is_cyclic(head: Node | None) -> bool:
         >>> is_cyclic(c)
         False
     """
-    if not head:
-        return False
-    runner = head
-    walker: Node | None = head
-    while runner.next and runner.next.next and walker:
-        runner = runner.next.next
-        walker = walker.next
-        if runner is walker:
-            return True
-    return False
+    return first_cyclic_node(head) is not None

@@ -13,14 +13,29 @@ Complexity:
 
 from __future__ import annotations
 
-from collections import defaultdict, deque
+from collections import deque
+from typing import overload
+
+from algorithms.data_structures.graph.protocols import V
+
+from ._views import GraphInput, adjacency
 
 
-def topological_sort(vertices: int, edges: list[tuple[int, int]]) -> list[int]:
+@overload
+def topological_sort(vertices: int, edges: list[tuple[int, int]]) -> list[int]: ...
+
+
+@overload
+def topological_sort(vertices: GraphInput[V], edges: None = None) -> list[V]: ...
+
+
+def topological_sort(
+    vertices: int | GraphInput[V], edges: list[tuple[int, int]] | None = None
+) -> list[int] | list[V]:
     """Return a topological ordering of the vertices.
 
     Args:
-        vertices: Number of vertices (labelled 0 .. vertices-1).
+        vertices: Graph, or number of vertices for integer edge pairs.
         edges: Directed edges as (u, v) meaning u -> v.
 
     Returns:
@@ -33,33 +48,32 @@ def topological_sort(vertices: int, edges: list[tuple[int, int]]) -> list[int]:
         >>> topological_sort(3, [(0, 1), (1, 2)])
         [0, 1, 2]
     """
-    graph: dict[int, list[int]] = defaultdict(list)
+    if isinstance(vertices, int):
+        if edges is None:
+            raise TypeError("Pass edges with the vertex count")
+        graph: dict[int, list[int]] = {i: [] for i in range(vertices)}
+        for u, v in edges:
+            graph[u].append(v)
+        return _sort(graph)
+    if edges is not None:
+        raise TypeError("Pass a graph on its own")
+    return _sort(adjacency(vertices))
 
-    in_degree = [0] * vertices
 
-    for u, v in edges:
-        graph[u].append(v)
-        in_degree[v] += 1
-
-    queue: deque[int] = deque()
-    for i in range(vertices):
-        if in_degree[i] == 0:
-            queue.append(i)
-
-    sorted_order: list[int] = []
-    processed = 0
-
+def _sort(graph: dict[V, list[V]]) -> list[V]:
+    in_degree = dict.fromkeys(graph, 0)
+    for row in graph.values():
+        for vertex in row:
+            in_degree[vertex] += 1
+    queue = deque(u for u in graph if in_degree[u] == 0)
+    order = []
     while queue:
         node = queue.popleft()
-        sorted_order.append(node)
-        processed += 1
-
+        order.append(node)
         for neighbor in graph[node]:
             in_degree[neighbor] -= 1
             if in_degree[neighbor] == 0:
                 queue.append(neighbor)
-
-    if processed != vertices:
+    if len(order) != len(graph):
         raise ValueError("Cycle detected, topological sort failed")
-
-    return sorted_order
+    return order

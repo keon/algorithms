@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68.0"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -29,13 +29,21 @@ Repository = "https://github.com/keon/algorithms"
 [project.optional-dependencies]
 dev = [
     "pytest",
-    "ruff",
-    "mypy",
+    "ruff==0.17.7",
+    "mypy==1.14.1",
+    "build",
     "black",
 ]
 
+[tool.setuptools]
+include-package-data = false
+
 [tool.setuptools.packages.find]
-exclude = ["tests", "tests.*", "tools", "tools.*", "docs", "docs.*"]
+include = ["algorithms", "algorithms.*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+algorithms = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -52,6 +60,7 @@ select = ["E", "W", "F", "I", "N", "UP", "B", "SIM"]
 known-first-party = ["algorithms"]
 
 [tool.mypy]
+disallow_any_explicit = true
 python_version = "3.10"
 warn_return_any = true
 check_untyped_defs = true

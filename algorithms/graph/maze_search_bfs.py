@@ -30,6 +30,8 @@ def maze_search(maze: list[list[int]]) -> int:
         >>> maze_search([[1, 0], [0, 1]])
         -1
     """
+    if not maze or not maze[0]:
+        return -1
     blocked, allowed = 0, 1
     unvisited, visited = 0, 1
 

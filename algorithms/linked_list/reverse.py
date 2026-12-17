@@ -13,10 +13,16 @@ Complexity:
 
 from __future__ import annotations
 
-from algorithms.common.list_node import ListNode
+from typing import TypeVar
+
+from algorithms.data_structures.linked_list import ListNode
+
+from ._links import finish, open_ring, tail_of
+
+T = TypeVar("T")
 
 
-def reverse_list(head: ListNode | None) -> ListNode | None:
+def reverse_list(head: ListNode[T] | None) -> ListNode[T] | None:
     """Reverse a singly linked list iteratively.
 
     Args:
@@ -29,18 +35,20 @@ def reverse_list(head: ListNode | None) -> ListNode | None:
         >>> reverse_list(None) is None
         True
     """
-    if not head or not head.next:
-        return head
-    prev = None
-    while head:
-        current = head
-        head = head.next
-        current.next = prev
-        prev = current
-    return prev
+    circular = open_ring(tail_of(head))
+    return finish(_reverse(head), circular)
 
 
-def reverse_list_recursive(head: ListNode | None) -> ListNode | None:
+def _reverse(head: ListNode[T] | None) -> ListNode[T] | None:
+    previous = None
+    while head is not None:
+        following = head.next
+        head.next = previous
+        previous, head = head, following
+    return previous
+
+
+def reverse_list_recursive(head: ListNode[T] | None) -> ListNode[T] | None:
     """Reverse a singly linked list recursively.
 
     Args:
@@ -53,10 +61,19 @@ def reverse_list_recursive(head: ListNode | None) -> ListNode | None:
         >>> reverse_list_recursive(None) is None
         True
     """
-    if head is None or head.next is None:
-        return head
-    rest = head.next
+    tail = tail_of(head)
+    if head is None or tail is None:
+        return None
+    circular = tail.next is head
+
+    def visit(node: ListNode[T]) -> None:
+        if node is tail:
+            return
+        following = node.next
+        assert following is not None
+        visit(following)
+        following.next = node
+
+    visit(head)
     head.next = None
-    reversed_rest = reverse_list_recursive(rest)
-    rest.next = head
-    return reversed_rest
+    return finish(tail, circular)

@@ -1,59 +1,50 @@
-"""
-K Closest Points to Origin
+"""K Closest Points to Origin
 
-Given a list of points, find the k closest to the origin using a max
-heap of size k. For each subsequent point, replace the heap root if
-the new point is closer.
-
-Reference: https://leetcode.com/problems/k-closest-points-to-origin/
-
-Complexity:
-    Time:  O(k + (n - k) log k)
-    Space: O(k)
+Keep at most k entries. Negated squared distances put the farthest
+candidate at the root. Binary heaps use O(n log(k + 1)) time and O(k) space.
 """
 
 from __future__ import annotations
 
-from heapq import heapify, heappushpop
+from collections.abc import Iterable, Iterator, Sequence
+from itertools import islice
+from sys import maxsize
+from typing import TypeVar
+
+from algorithms.data_structures.heap import HeapFactory, heap_pushpop, new_heap
+
+P = TypeVar("P", bound=Sequence[int])
 
 
 def k_closest(
-    points: list[tuple[int, int]],
+    points: Iterable[P],
     k: int,
     origin: tuple[int, int] = (0, 0),
-) -> list[tuple[int, int]]:
-    """Find the k closest points to the origin.
+    *,
+    heap_factory: HeapFactory[tuple[int, int, int, int, P]] = list,
+) -> list[P]:
+    """Select up to k original points in the heap's iteration order.
 
-    Args:
-        points: List of (x, y) coordinate tuples.
-        k: Number of closest points to return.
-        origin: The reference point, defaults to (0, 0).
+    Larger coordinates win a distance tie, as in the original tuple heap.
+    The earliest of identical coordinates wins. A negative k is invalid.
 
-    Returns:
-        List of the k closest points.
-
-    Examples:
-        >>> k_closest([(1, 0), (-1, 0), (2, 3)], 2)
-        [(-1, 0), (1, 0)]
+    >>> k_closest([(1, 0), (-1, 0), (2, 3)], 2)
+    [(-1, 0), (1, 0)]
     """
-    heap = [(-_distance(p, origin), p) for p in points[:k]]
-    heapify(heap)
+    if not isinstance(k, int) or k < 0:
+        raise ValueError("k must be a nonnegative integer")
+    if k == 0:
+        return []
 
-    for point in points[k:]:
-        dist = _distance(point, origin)
-        heappushpop(heap, (-dist, point))
+    def entries() -> Iterator[tuple[int, int, int, int, P]]:
+        for index, point in enumerate(points):
+            x, y = point
+            distance = (x - origin[0]) ** 2 + (y - origin[1]) ** 2
+            # Break ties before comparing the original point objects.
+            yield -distance, x, y, -index, point
 
-    return [point for _, point in heap]
-
-
-def _distance(point: tuple[int, int], origin: tuple[int, int] = (0, 0)) -> int:
-    """Compute squared Euclidean distance from point to origin.
-
-    Args:
-        point: The (x, y) coordinate.
-        origin: The reference point.
-
-    Returns:
-        Squared Euclidean distance.
-    """
-    return (point[0] - origin[0]) ** 2 + (point[1] - origin[1]) ** 2
+    stream = entries()
+    heap = new_heap(heap_factory, islice(stream, min(k, maxsize)))
+    for entry in stream:
+        heap_pushpop(heap, entry)
+    return [entry[-1] for entry in heap]

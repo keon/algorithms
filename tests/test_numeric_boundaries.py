@@ -87,3 +87,82 @@ def test_polynomial_fractional_coefficients():
     assert cycle_product(term, term).substitute(2) == 0.5
     polynomial = Polynomial([term, 1])
     assert (polynomial * polynomial).subs(2) == 4
+
+
+def test_geometry_degenerate_and_negative_radii():
+    from math import pi
+
+    from algorithms.math.distance_between_two_points import distance_between_two_points
+    from algorithms.math.surface_area_of_torus import surface_area_of_torus
+
+    assert distance_between_two_points(-2, 1, 1, -3) == 5
+    assert surface_area_of_torus(2, 1) == 8 * pi**2
+    with pytest.raises(ValueError):
+        surface_area_of_torus(-1, 1)
+
+
+def test_decimal_transitions():
+    from algorithms.math.next_bigger import next_bigger
+    from algorithms.math.nth_digit import find_nth_digit
+    from algorithms.math.summing_digits import sum_dig_pow
+
+    assert next_bigger(1221) == 2112
+    assert next_bigger(321) == -1
+    assert [find_nth_digit(i) for i in range(189, 193)] == [9, 1, 0, 0]
+    assert sum_dig_pow(88, 89) == [89]
+
+
+def test_recursive_binomial_matches_integer_reference():
+    from math import comb
+
+    from algorithms.math.recursive_binomial_coefficient import (
+        recursive_binomial_coefficient,
+    )
+
+    for n in (0, 13, 60):
+        for k in range(n + 1):
+            assert recursive_binomial_coefficient(n, k) == comb(n, k)
+    with pytest.raises(ValueError):
+        recursive_binomial_coefficient(3, -1)
+
+
+def test_polynomial_division_handles_leading_zeros_and_short_dividends():
+    from algorithms.math.polynomial_division import polynomial_division
+
+    assert polynomial_division([2, 3], [1, 0, 1, 2]) == ([], [2, 3])
+    assert polynomial_division([1, -1], [0, 1, -1]) == ([1], [0])
+
+
+def test_textbook_key_round_trip():
+    from algorithms.math.rsa import decrypt, encrypt, generate_key
+
+    n, e, d = generate_key(16)
+    assert n.bit_length() == 16
+    assert decrypt(encrypt(42, e, n), d, n) == 42
+
+
+def test_textbook_key_retries_equal_primes(monkeypatch):
+    from algorithms.math.rsa import decrypt, encrypt, generate_key
+
+    # The first pair is 13 and 13. The next pair is 11 and 13.
+    draws = iter([3, 5, 5, 3, 5])
+    monkeypatch.setattr("secrets.randbelow", lambda bound: next(draws))
+    n, e, d = generate_key(8)
+    assert n == 143
+    assert all(decrypt(encrypt(i, e, n), d, n) == i for i in range(n))
+    with pytest.raises(ValueError):
+        generate_key(4)
+
+
+def test_geometry_invalid_inputs_and_missing_legs():
+    from algorithms.math.chebyshev_distance import chebyshev_distance
+    from algorithms.math.pythagoras import pythagoras
+
+    with pytest.raises(ValueError):
+        chebyshev_distance((1, 2), (1,))
+    assert pythagoras("?", 4, 5) == "Opposite = 3.0"
+    assert pythagoras(3, "?", 5) == "Adjacent = 4.0"
+    assert pythagoras(3, 4, 5) == "You already know the answer!"
+    for sides in [("?", 5, 3), (5, "?", 3), ("?", "?", 5), (-1, 2, "?")]:
+        with pytest.raises(ValueError):
+            pythagoras(*sides)

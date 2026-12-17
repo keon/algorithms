@@ -12,6 +12,12 @@ Time complexity:
 
 Space complexity:
     O(u)
+
+>>> tree = VEBTree(8)
+>>> tree.insert(3)
+>>> tree.insert(6)
+>>> tree.min, tree.max
+(3, 6)
 """
 
 from __future__ import annotations

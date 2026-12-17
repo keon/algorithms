@@ -7,8 +7,8 @@ find the longest common substring using index mapping.
 Reference: https://en.wikipedia.org/wiki/Longest_common_substring_problem
 
 Complexity:
-    Time:  O(n log n) expected, O(n * m) worst case
-    Space: O(n)
+    Time:  O(n + m) expected for input lengths n and m
+    Space: O(m) for the index of the second string
 """
 
 from __future__ import annotations

@@ -311,5 +311,40 @@ class TestRegexMatching(unittest.TestCase):
         self.assertTrue(regex_matching.is_match(s, p))
 
 
+def test_subsequence_and_segmentation_boundaries():
+    from algorithms.dynamic_programming import longest_common_subsequence, word_break
+
+    assert longest_common_subsequence("abba", "baa") == 2
+    assert longest_common_subsequence("", "baa") == 0
+    assert word_break("abca", {"a", "ab", "bc"})
+    assert not word_break("abcb", {"a", "ab", "bc"})
+
+
+def test_matrix_chain_and_travel_costs():
+    from algorithms.dynamic_programming import matrix_chain_order, min_cost
+
+    costs, splits = matrix_chain_order([10, 5, 20, 2])
+    assert costs[1][3] == 300 and splits[1][3] == 1
+    assert min_cost([[0, 3, 8], [-1, 0, 2], [-1, -1, 0]]) == 5
+    assert min_cost([[0]]) == 0
+
+
+def test_negative_optima():
+    from algorithms.dynamic_programming import cut_rod, max_product, max_subarray
+
+    assert max_product([-3, 0, -3, -2, -4]) == 8
+    assert max_subarray([-4, -2, -3]) == -2
+    assert cut_rod([]) == 0
+    assert cut_rod([-50_000, -110_000]) == -100_000
+
+
+def test_decoding_zero_and_pair_boundaries():
+    from algorithms.dynamic_programming import num_decodings, num_decodings2
+
+    cases = [("", 0), ("10", 1), ("26", 2), ("27", 1), ("100", 0), ("11106", 2)]
+    for text, expected in cases:
+        assert num_decodings(text) == num_decodings2(text) == expected
+
+
 if __name__ == "__main__":
     unittest.main()

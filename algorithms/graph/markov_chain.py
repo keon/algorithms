@@ -2,7 +2,7 @@
 Markov Chain
 
 Provides utilities for stepping through and iterating a discrete Markov chain
-described as a dictionary of transition probabilities.
+described by a weighted graph or a dictionary of transition probabilities.
 
 Reference: https://en.wikipedia.org/wiki/Markov_chain
 
@@ -14,51 +14,54 @@ Complexity:
 from __future__ import annotations
 
 import random
-from collections.abc import Iterator
-from typing import Any
+from collections.abc import Iterable, Iterator
+
+from algorithms.data_structures.graph import WeightedGraphLike
+from algorithms.data_structures.graph.protocols import V
+
+from ._views import WeightedInput, weights_of
 
 
-def _choose_state(state_map: dict[Any, float]) -> Any | None:
+def _choose_state(state_map: Iterable[tuple[V, float]]) -> V | None:
     """Choose the next state randomly according to *state_map*.
 
     Args:
-        state_map: Mapping of state to its transition probability.
+        state_map: Pairs of state and transition probability.
 
     Returns:
         The selected state, or None if probabilities don't sum to 1.
     """
     choice = random.random()
     probability_reached = 0.0
-    for state, probability in state_map.items():
+    for state, probability in state_map:
         probability_reached += probability
         if probability_reached > choice:
             return state
     return None
 
 
-def next_state(chain: dict[Any, dict[Any, float]], current_state: Any) -> Any:
+def next_state(chain: WeightedInput[V], current_state: V) -> V | None:
     """Return the next state given a Markov chain and current state.
 
     Args:
-        chain: Markov chain as ``{state: {next_state: probability}}``.
+        chain: Weighted graph or mapping of transition probabilities.
         current_state: The current state.
 
     Returns:
-        The randomly chosen next state.
+        The chosen state, or None when no transition was selected.
 
     Examples:
         >>> c = {'A': {'A': 1.0}}
         >>> next_state(c, 'A')
         'A'
     """
-    next_state_map = chain[current_state]
-    return _choose_state(next_state_map)
+    return _choose_state(weights_of(chain)(current_state))
 
 
 def iterating_markov_chain(
-    chain: dict[Any, dict[Any, float]],
-    state: Any,
-) -> Iterator[Any]:
+    chain: WeightedInput[V],
+    state: V,
+) -> Iterator[V | None]:
     """Yield an infinite sequence of states from a Markov chain.
 
     Args:
@@ -66,8 +69,17 @@ def iterating_markov_chain(
         state: Initial state.
 
     Yields:
-        Successive states of the chain.
+        Successive states, including None when a transition is missing.
     """
+    current: V | None = state
     while True:
-        state = next_state(chain, state)
-        yield state
+        if current is None:
+            # A missing transition leads to None, itself a possible state.
+            labels = chain.vertices() if isinstance(chain, WeightedGraphLike) else chain
+            for label in labels:
+                if label is None:
+                    current = next_state(chain, label)
+                    break
+        else:
+            current = next_state(chain, current)
+        yield current

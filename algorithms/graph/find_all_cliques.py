@@ -13,8 +13,12 @@ Complexity:
 
 from __future__ import annotations
 
+from algorithms.data_structures.graph.protocols import V
 
-def find_all_cliques(edges: dict[str, set[str]]) -> list[list[str]]:
+from ._views import GraphInput, sorted_labels, undirected_rows
+
+
+def find_all_cliques(edges: GraphInput[V]) -> list[list[V]]:
     """Return all maximal cliques in the graph.
 
     Args:
@@ -27,10 +31,11 @@ def find_all_cliques(edges: dict[str, set[str]]) -> list[list[str]]:
         >>> find_all_cliques({'0': {'1'}, '1': {'0'}})
         [['0', '1']]
     """
-    compsub: list[str] = []
-    solutions: list[list[str]] = []
+    rows = undirected_rows(edges)
+    compsub: list[V] = []
+    solutions: list[list[V]] = []
 
-    def _expand_clique(candidates: set[str], nays: set[str]) -> None:
+    def _expand_clique(candidates: set[V], nays: set[V]) -> None:
         if not candidates and not nays:
             solutions.append(compsub.copy())
         else:
@@ -42,13 +47,20 @@ def find_all_cliques(edges: dict[str, set[str]]) -> list[list[str]]:
                 _expand_clique(candidates_temp, nays_temp)
                 nays.add(compsub.pop())
 
-    def _get_connected(vertex: str, old_set: set[str]) -> set[str]:
-        new_set: set[str] = set()
-        for neighbor in edges[str(vertex)]:
+    def _get_connected(vertex: V, old_set: set[V]) -> set[V]:
+        new_set: set[V] = set()
+        for neighbor in rows[vertex]:
             if neighbor in old_set:
                 new_set.add(neighbor)
         return new_set
 
-    possibles = set(edges.keys())
+    possibles = set(rows)
     _expand_clique(possibles, set())
-    return sorted(sorted(clique) for clique in solutions)
+    try:
+        labels = sorted_labels(rows)
+    except TypeError:
+        labels = list(rows)
+    rank = {label: i for i, label in enumerate(labels)}
+    for clique in solutions:
+        clique.sort(key=rank.__getitem__)
+    return sorted(solutions, key=lambda row: [rank[v] for v in row])

@@ -7,6 +7,11 @@ is near the beginning of a large or unbounded list.
 Time: O(log i) where i is the index of the target.
 
 Inspired by PR #867 (yuviii99).
+
+>>> exponential_search([2, 5, 9, 12], 9)
+2
+>>> exponential_search([], 3)
+-1
 """
 
 from __future__ import annotations

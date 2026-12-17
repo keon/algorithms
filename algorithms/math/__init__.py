@@ -9,7 +9,7 @@ from algorithms.math import (
     chinese_remainder_theorem,  # noqa: E402
     fft,  # noqa: E402
     hailstone,  # noqa: E402
-    modular_inverse,  # type: ignore[no-redef]  # noqa: E402
+    modular_inverse,  # noqa: E402
 )
 from algorithms.math.base_conversion import base_to_int, int_to_base
 from algorithms.math.chebyshev_distance import chebyshev_distance

@@ -2,7 +2,7 @@
 Kth to Last Element
 
 Find the kth to last element of a singly linked list. Three approaches are
-provided: eval-based, dictionary-based, and two-pointer iterative.
+provided: length-based, dictionary-based, and two-pointer iterative.
 
 Reference: https://en.wikipedia.org/wiki/Linked_list
 
@@ -13,14 +13,33 @@ Complexity (two-pointer):
 
 from __future__ import annotations
 
+from typing import TypeVar, overload
 
-class Node:
-    def __init__(self, val: object = None) -> None:
-        self.val = val
-        self.next: Node | None = None
+from algorithms.data_structures.linked_list import (
+    LinkedListNodeLike,
+    ListNode,
+    iter_nodes,
+)
+from algorithms.data_structures.linked_list import OptionalNode as Node
+
+__all__ = ["Node", "kth_to_last_eval", "kth_to_last_dict", "kth_to_last"]
+
+T = TypeVar("T")
 
 
-def kth_to_last_eval(head: Node | None, k: int) -> Node | bool:
+@overload
+def kth_to_last_eval(head: ListNode[T] | None, k: int) -> ListNode[T] | bool: ...
+
+
+@overload
+def kth_to_last_eval(
+    head: LinkedListNodeLike[T] | None, k: int
+) -> LinkedListNodeLike[T] | bool: ...
+
+
+def kth_to_last_eval(
+    head: LinkedListNodeLike[T] | None, k: int
+) -> LinkedListNodeLike[T] | bool:
     """Find the kth to last element using a safe iterative loop.
 
     Args:
@@ -38,20 +57,28 @@ def kth_to_last_eval(head: Node | None, k: int) -> Node | bool:
     if not isinstance(k, int) or k < 1 or head is None:
         return False
 
-    while head:
-        seeker: Node | None = head
-        for _ in range(k):
-            if seeker is None:
-                return False
-            seeker = seeker.next
-        if seeker is None:
-            return head
+    size = sum(1 for _ in iter_nodes(head))
+    if k > size:
+        return False
+    for _ in range(size - k):
+        assert head.next is not None
         head = head.next
+    return head
 
-    return False
+
+@overload
+def kth_to_last_dict(head: ListNode[T] | None, k: int) -> ListNode[T] | bool: ...
 
 
-def kth_to_last_dict(head: Node | None, k: int) -> Node | bool:
+@overload
+def kth_to_last_dict(
+    head: LinkedListNodeLike[T] | None, k: int
+) -> LinkedListNodeLike[T] | bool: ...
+
+
+def kth_to_last_dict(
+    head: LinkedListNodeLike[T] | None, k: int
+) -> LinkedListNodeLike[T] | bool:
     """Find the kth to last element using a dictionary.
 
     Args:
@@ -68,16 +95,23 @@ def kth_to_last_dict(head: Node | None, k: int) -> Node | bool:
     """
     if not isinstance(k, int) or k < 1 or head is None:
         return False
-    index_map: dict[int, Node] = {}
-    count = 0
-    while head:
-        index_map[count] = head
-        head = head.next
-        count += 1
-    return len(index_map) - k in index_map and index_map[len(index_map) - k]
+    index_map = dict(enumerate(iter_nodes(head)))
+    return index_map.get(len(index_map) - k, False)
 
 
-def kth_to_last(head: Node | None, k: int) -> Node | bool:
+@overload
+def kth_to_last(head: ListNode[T] | None, k: int) -> ListNode[T] | bool: ...
+
+
+@overload
+def kth_to_last(
+    head: LinkedListNodeLike[T] | None, k: int
+) -> LinkedListNodeLike[T] | bool: ...
+
+
+def kth_to_last(
+    head: LinkedListNodeLike[T] | None, k: int
+) -> LinkedListNodeLike[T] | bool:
     """Find the kth to last element using two pointers.
 
     Advances the first pointer k steps ahead, then moves both pointers
@@ -100,15 +134,13 @@ def kth_to_last(head: Node | None, k: int) -> Node | bool:
     """
     if not isinstance(k, int) or k < 1 or head is None:
         return False
-    ahead: Node | None = head
-    behind: Node | None = head
-    for _ in range(1, k + 1):
-        if ahead is None:
-            raise IndexError
-        ahead = ahead.next
-    while ahead:
-        ahead = ahead.next
-        assert behind is not None
-        behind = behind.next
-    assert behind is not None
+    behind = head
+    count = 0
+    for _ in iter_nodes(head):
+        count += 1
+        if count > k:
+            assert behind.next is not None
+            behind = behind.next
+    if count < k:
+        raise IndexError("Position exceeds list length")
     return behind

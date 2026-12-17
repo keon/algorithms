@@ -1,9 +1,9 @@
 """Binary Tree Node (re-export).
 
 This module re-exports TreeNode from the canonical location in
-``algorithms.common.tree_node`` for backward compatibility.
+``algorithms.data_structures.tree`` for backward compatibility.
 """
 
-from algorithms.common.tree_node import TreeNode
+from algorithms.data_structures.tree import TreeNode
 
 __all__ = ["TreeNode"]

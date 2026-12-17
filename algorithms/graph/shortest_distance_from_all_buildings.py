@@ -44,7 +44,7 @@ def shortest_distance(grid: list[list[int]]) -> int:
     res: int | None = None
     for i in range(len(matrix)):
         for j in range(len(matrix[0])):
-            if matrix[i][j][1] == count:
+            if grid[i][j] == 0 and matrix[i][j][1] == count:
                 distance = matrix[i][j][0]
                 res = distance if res is None else min(res, distance)
 

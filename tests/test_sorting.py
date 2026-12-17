@@ -94,5 +94,24 @@ class TestSuite(unittest.TestCase):
         self.assertTrue(is_sorted(cocktail_shaker_sort([1, 3, 2, 5, 65, 23, 57, 1232])))
 
 
+def test_duplicate_sort_keys_and_wiggle_order():
+    from itertools import product
+
+    from algorithms.sorting import bead_sort, sort_colors, stooge_sort, wiggle_sort
+
+    for n in range(5):
+        for values in product(range(3), repeat=n):
+            for sort in (bead_sort, sort_colors, stooge_sort):
+                assert sort(list(values)) == sorted(values)
+            data = list(values)
+            assert wiggle_sort(data) is data
+            assert sorted(data) == sorted(values)
+            for i in range(1, n):
+                if i % 2:
+                    assert data[i - 1] <= data[i]
+                else:
+                    assert data[i - 1] >= data[i]
+
+
 if __name__ == "__main__":
     unittest.main()

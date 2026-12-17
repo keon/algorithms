@@ -6,7 +6,10 @@ from algorithms.data_structures.stack import (
     AbstractStack,
     ArrayStack,
     LinkedListStack,
+    StackInput,
+    StackLike,
     StackNode,
+    stack_values,
 )
 
 from .is_consecutive import first_is_consecutive, second_is_consecutive
@@ -20,6 +23,9 @@ from .switch_pairs import first_switch_pairs, second_switch_pairs
 from .valid_parenthesis import is_valid
 
 __all__ = [
+    "StackLike",
+    "StackInput",
+    "stack_values",
     "AbstractStack",
     "ArrayStack",
     "LinkedListStack",

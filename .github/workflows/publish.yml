@@ -21,6 +21,9 @@ jobs:
       - name: Build package
         run: python -m build
 
+      - name: Verify distribution contents
+        run: python tools/check_distribution.py
+
       - name: Upload build artifacts
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4  # v5
         with:

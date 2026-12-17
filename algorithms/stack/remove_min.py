@@ -1,8 +1,7 @@
 """
 Remove Min from Stack
 
-Remove the smallest value from a stack, preserving the relative order
-of the remaining elements.
+Remove all occurrences of the minimum, keeping the other values in order.
 
 Reference: https://en.wikipedia.org/wiki/Stack_(abstract_data_type)
 
@@ -13,12 +12,18 @@ Complexity:
 
 from __future__ import annotations
 
+from typing import TypeVar
 
-def remove_min(stack: list[int]) -> list[int]:
+from algorithms.data_structures.stack import MutableStack, push, stack_values
+
+S = TypeVar("S", bound=MutableStack[int])
+
+
+def remove_min(stack: S) -> S:
     """Remove the minimum value from the stack.
 
     Args:
-        stack: A list representing a stack (bottom to top).
+        stack: A mutable stack, list or deque.
 
     Returns:
         The stack with the minimum value removed.
@@ -27,18 +32,13 @@ def remove_min(stack: list[int]) -> list[int]:
         >>> remove_min([2, 8, 3, -6, 7, 3])
         [2, 8, 3, 7, 3]
     """
-    storage_stack: list[int] = []
-    if len(stack) == 0:
+    values = stack_values(stack)
+    if not values:
         return stack
-    minimum = stack.pop()
-    stack.append(minimum)
-    for _ in range(len(stack)):
-        val = stack.pop()
-        if val <= minimum:
-            minimum = val
-        storage_stack.append(val)
-    for _ in range(len(storage_stack)):
-        val = storage_stack.pop()
-        if val != minimum:
-            stack.append(val)
+    minimum = min(values)
+    for _ in values:
+        stack.pop()
+    for value in values:
+        if value != minimum:
+            push(stack, value)
     return stack

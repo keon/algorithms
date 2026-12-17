@@ -340,7 +340,7 @@ class BTree:
             )
             return largest_key_in_subtree
 
-    def traverse_tree(self) -> list:
+    def traverse_tree(self) -> list[int]:
         """Traverse the B-tree in order and return all keys.
 
         Returns:
@@ -352,11 +352,11 @@ class BTree:
             >>> bt.traverse_tree()
             [1, 2, 3]
         """
-        result: list = []
+        result: list[int] = []
         self._traverse_tree(self.root, result)
         return result
 
-    def _traverse_tree(self, node: Node, result: list) -> None:
+    def _traverse_tree(self, node: Node, result: list[int]) -> None:
         """Recursively traverse the subtree and collect keys.
 
         Args:

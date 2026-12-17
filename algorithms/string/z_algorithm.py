@@ -6,6 +6,9 @@ pattern + '$' + text, occurrences of the pattern correspond to positions
 where Z[i] == len(pattern).
 
 Inspired by PR #930 (Simranstha045).
+
+>>> z_search("aaaa", "aa")
+[0, 1, 2]
 """
 
 from __future__ import annotations
@@ -36,4 +39,5 @@ def z_search(text: str, pattern: str) -> list[int]:
     concat = pattern + "$" + text
     z = compute_z_array(concat)
     m = len(pattern)
-    return [i - m - 1 for i in range(m + 1, len(concat)) if z[i] == m]
+    # A literal '$' can extend a match beyond the pattern boundary.
+    return [i - m - 1 for i in range(m + 1, len(concat)) if z[i] >= m]

@@ -5,6 +5,8 @@ The geometric mean is useful for data that grows exponentially
 finding the central tendency when dealing with ratios or rates.
 
 Formula: GM = (x₁ × x₂ × ... × xₙ)^(1/n)
+
+Both methods take O(n) time and O(1) extra space for n positive values.
 """
 
 from __future__ import annotations

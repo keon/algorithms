@@ -6,6 +6,12 @@ remove the bounds check from the inner loop, roughly halving comparisons.
 Time: O(n) — same asymptotic complexity but fewer comparisons in practice.
 
 Inspired by PR #907 (Abhishek-Pashte).
+
+>>> data = [1, 4, 2]
+>>> sentinel_search(data, 7)
+-1
+>>> data
+[1, 4, 2]
 """
 
 from __future__ import annotations

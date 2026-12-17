@@ -155,5 +155,14 @@ class TestSuite(unittest.TestCase):
         self.assertEqual(10, interpolation_search(array, 20))
 
 
+def test_first_true_inclusive_boundaries():
+    from algorithms.searching.generalized_binary_search import binary_search_first_true
+
+    for boundary in (2, 4, 8, 9):
+        assert binary_search_first_true(2, 8, lambda x, b=boundary: x >= b) == (
+            boundary if boundary <= 8 else -1
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

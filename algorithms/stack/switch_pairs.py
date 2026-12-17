@@ -14,65 +14,120 @@ Complexity:
 
 from __future__ import annotations
 
-import collections
+from collections import deque
+from typing import TypeVar, overload
+
+from algorithms.data_structures.ordered_stack import OrderedStack
+from algorithms.data_structures.stack import (
+    ArrayStack,
+    LinkedListStack,
+    MutableStack,
+    StackLike,
+    check_stack_order,
+    push,
+    stack_values,
+)
+
+T = TypeVar("T")
 
 
-def first_switch_pairs(stack: list[int]) -> list[int]:
+@overload
+def first_switch_pairs(stack: OrderedStack) -> ArrayStack[int]: ...
+
+
+@overload
+def first_switch_pairs(stack: list[T]) -> list[T]: ...
+
+
+@overload
+def first_switch_pairs(stack: deque[T]) -> deque[T]: ...
+
+
+@overload
+def first_switch_pairs(stack: ArrayStack[T]) -> ArrayStack[T]: ...
+
+
+@overload
+def first_switch_pairs(stack: LinkedListStack[T]) -> LinkedListStack[T]: ...
+
+
+@overload
+def first_switch_pairs(stack: StackLike[T]) -> StackLike[T]: ...
+
+
+def first_switch_pairs(stack: MutableStack[T]) -> MutableStack[T]:
     """Switch successive pairs using an auxiliary stack.
 
     Args:
-        stack: A list representing a stack (bottom to top).
+        stack: A mutable stack, list or deque.
 
     Returns:
-        The stack with successive pairs swapped.
+        The same stack with pairs swapped. An OrderedStack yields a separate
+        ArrayStack so the source keeps its sorted invariant.
 
     Examples:
         >>> first_switch_pairs([3, 8, 17, 9, 1, 10])
         [8, 3, 9, 17, 10, 1]
     """
-    storage_stack: list[int] = []
-    for _ in range(len(stack)):
-        storage_stack.append(stack.pop())
-    for _ in range((len(storage_stack)+1)//2):
+    check_stack_order(stack)
+    if isinstance(stack, OrderedStack):
+        stack = ArrayStack.from_stack(stack)
+    storage_stack = [stack.pop() for _ in range(len(stack))]
+    while storage_stack:
         first = storage_stack.pop()
-        if len(storage_stack) == 0:
-            stack.append(first)
-            break
-        second = storage_stack.pop()
-        stack.append(second)
-        stack.append(first)
+        if storage_stack:
+            push(stack, storage_stack.pop())
+        push(stack, first)
     return stack
 
 
-def second_switch_pairs(stack: list[int]) -> list[int]:
+@overload
+def second_switch_pairs(stack: OrderedStack) -> ArrayStack[int]: ...
+
+
+@overload
+def second_switch_pairs(stack: list[T]) -> list[T]: ...
+
+
+@overload
+def second_switch_pairs(stack: deque[T]) -> deque[T]: ...
+
+
+@overload
+def second_switch_pairs(stack: ArrayStack[T]) -> ArrayStack[T]: ...
+
+
+@overload
+def second_switch_pairs(stack: LinkedListStack[T]) -> LinkedListStack[T]: ...
+
+
+@overload
+def second_switch_pairs(stack: StackLike[T]) -> StackLike[T]: ...
+
+
+def second_switch_pairs(stack: MutableStack[T]) -> MutableStack[T]:
     """Switch successive pairs using an auxiliary queue.
 
     Args:
-        stack: A list representing a stack (bottom to top).
+        stack: A mutable stack, list or deque.
 
     Returns:
-        The stack with successive pairs swapped.
+        The same stack with pairs swapped. An OrderedStack yields a separate
+        ArrayStack so the source keeps its sorted invariant.
 
     Examples:
         >>> second_switch_pairs([3, 8, 17, 9, 1, 10])
         [8, 3, 9, 17, 10, 1]
     """
-    queue: collections.deque[int] = collections.deque()
-    for _ in range(len(stack)):
-        queue.append(stack.pop())
-    for _ in range(len(queue)):
-        stack.append(queue.pop())
-    for _ in range(len(stack)):
-        queue.append(stack.pop())
-    for _ in range(len(queue)):
-        if len(queue) == 0:
-            break
-        first = queue.pop()
-        if len(queue) == 0:
-            stack.append(first)
-            break
-        second = queue.pop()
-        stack.append(second)
-        stack.append(first)
-
+    queue = deque(stack_values(stack))
+    if isinstance(stack, OrderedStack):
+        stack = ArrayStack()
+    else:
+        for _ in range(len(stack)):
+            stack.pop()
+    while queue:
+        first = queue.popleft()
+        if queue:
+            push(stack, queue.popleft())
+        push(stack, first)
     return stack
