@@ -14,14 +14,14 @@ Complexity:
 
 from __future__ import annotations
 
-from typing import Any
+from algorithms.data_structures.graph.protocols import V
 
 from ._views import GraphInput, adjacency
 
 _GRAY, _BLACK = 0, 1
 
 
-def top_sort_recursive(graph: GraphInput[Any]) -> list[Any]:
+def top_sort_recursive(graph: GraphInput[V]) -> list[V]:
     """Return a topological ordering of *graph* using recursive DFS.
 
     Args:
@@ -37,11 +37,11 @@ def top_sort_recursive(graph: GraphInput[Any]) -> list[Any]:
         >>> top_sort_recursive({'a': ['b'], 'b': []})
         ['b', 'a']
     """
-    order: list[Any] = []
+    order: list[V] = []
     rows = adjacency(graph)
-    state: dict[Any, int] = {}
+    state: dict[V, int] = {}
 
-    def _dfs(node: Any) -> None:
+    def _dfs(node: V) -> None:
         state[node] = _GRAY
         for neighbour in rows[node]:
             neighbour_state = state.get(neighbour)
@@ -59,7 +59,7 @@ def top_sort_recursive(graph: GraphInput[Any]) -> list[Any]:
     return order
 
 
-def top_sort(graph: GraphInput[Any]) -> list[Any]:
+def top_sort(graph: GraphInput[V]) -> list[V]:
     """Return a topological ordering of *graph* using an iterative approach.
 
     Args:
@@ -75,9 +75,9 @@ def top_sort(graph: GraphInput[Any]) -> list[Any]:
         >>> top_sort({'a': ['b'], 'b': []})
         ['b', 'a']
     """
-    order: list[Any] = []
+    order: list[V] = []
     rows = adjacency(graph)
-    state: dict[Any, int] = {}
+    state: dict[V, int] = {}
 
     for root in rows:
         if root in state:

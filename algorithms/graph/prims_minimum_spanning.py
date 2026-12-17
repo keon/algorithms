@@ -13,20 +13,34 @@ Complexity:
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Hashable, Iterable, Iterator, Mapping, Sequence
 from itertools import count
-from typing import Any
+from typing import cast
 
 from algorithms.data_structures.graph import WeightedGraphLike
+from algorithms.data_structures.graph.protocols import V
 from algorithms.data_structures.heap import HeapFactory, heap_pop, heap_push, new_heap
 
 from ._views import WeightedInput, arcs
 
 
+def _neighbors(
+    row: Mapping[V, float] | Iterable[Sequence[Hashable]],
+) -> Iterator[tuple[V, float]]:
+    if isinstance(row, Mapping):
+        yield from row.items()
+    else:
+        # Legacy [weight, vertex] lists cannot express positional types.
+        for weight, vertex in row:
+            if not isinstance(weight, (int, float)):
+                raise TypeError("Edge weights must be numeric")
+            yield cast(V, vertex), weight
+
+
 def prims_minimum_spanning(
-    graph_used: dict[Any, list[list[int | Any]]] | WeightedInput[Any],
+    graph_used: Mapping[V, Iterable[Sequence[Hashable]]] | WeightedInput[V],
     *,
-    heap_factory: HeapFactory[tuple[float, int, Any]] = list,
+    heap_factory: HeapFactory[tuple[float, int, V]] = list,
 ) -> float:
     """Return the total weight of the MST using Prim's algorithm.
 
@@ -45,7 +59,7 @@ def prims_minimum_spanning(
         1
     """
     # Like Kruskal, treat each input edge as an undirected connection.
-    rows: dict[Any, list[tuple[Any, float]]]
+    rows: dict[V, list[tuple[V, float]]]
     if isinstance(graph_used, WeightedGraphLike):
         rows = {v: [] for v in graph_used.vertices()}
         for u, v, weight in arcs(graph_used):
@@ -55,12 +69,7 @@ def prims_minimum_spanning(
     else:
         rows = {v: [] for v in graph_used}
         for u, row in graph_used.items():
-            neighbors = (
-                row.items()
-                if isinstance(row, Mapping)
-                else ((v, weight) for weight, v in row)
-            )
-            for v, weight in neighbors:
+            for v, weight in _neighbors(row):
                 rows[u].append((v, weight))
                 rows.setdefault(v, []).append((u, weight))
     if not rows:

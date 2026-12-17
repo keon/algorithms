@@ -27,6 +27,8 @@ On Windows, activate the environment with `.venv\Scripts\Activate.ps1` in PowerS
   `algorithms.common` exists only for older imports.
 - Document inputs, edge cases and complexity in a [docstring][docstr].
   Include type hints, a short runnable example and tests under [tests](tests).
+  The package mypy check rejects explicit `Any`. Use type variables for
+  values that pass through an algorithm and protocols for required operations.
   Add a consumer case in [test_public_api.py](tests/test_public_api.py)
   when changing how public types work together.
 - Run `python tools/catalog.py` after adding, renaming or removing modules.

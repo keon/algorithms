@@ -60,6 +60,7 @@ select = ["E", "W", "F", "I", "N", "UP", "B", "SIM"]
 known-first-party = ["algorithms"]
 
 [tool.mypy]
+disallow_any_explicit = true
 python_version = "3.10"
 warn_return_any = true
 check_untyped_defs = true

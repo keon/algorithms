@@ -19,12 +19,20 @@ True
 from __future__ import annotations
 
 import collections
+from collections.abc import Hashable, Iterable
 from copy import deepcopy
-from typing import Any, TypeVar, overload
+from typing import Protocol, TypeVar, overload
 
-from ._views import GraphInput
 
-G = TypeVar("G", bound=GraphInput[Any])
+class _GraphView(Protocol):
+    def vertices(self) -> Iterable[Hashable]: ...
+
+
+class _AdjacencyView(Protocol):
+    def items(self) -> Iterable[tuple[Hashable, Iterable[Hashable]]]: ...
+
+
+G = TypeVar("G", bound=_GraphView | _AdjacencyView)
 
 
 class UndirectedGraphNode:
@@ -65,7 +73,7 @@ def clone_graph1(
     """Clone a graph using BFS.
 
     Args:
-        node: Any node in the original graph.
+        node: A node or a complete graph to copy.
 
     Returns:
         The corresponding node in the cloned graph, or None.
@@ -105,7 +113,7 @@ def clone_graph2(
     """Clone a graph using iterative DFS.
 
     Args:
-        node: Any node in the original graph.
+        node: A node or a complete graph to copy.
 
     Returns:
         The corresponding node in the cloned graph, or None.
@@ -143,7 +151,7 @@ def clone_graph(node: UndirectedGraphNode | G | None) -> UndirectedGraphNode | G
     """Clone a graph using recursive DFS.
 
     Args:
-        node: Any node in the original graph.
+        node: A node or a complete graph to copy.
 
     Returns:
         The corresponding node in the cloned graph, or None.

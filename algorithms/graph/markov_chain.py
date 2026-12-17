@@ -15,12 +15,14 @@ from __future__ import annotations
 
 import random
 from collections.abc import Iterable, Iterator
-from typing import Any
+
+from algorithms.data_structures.graph import WeightedGraphLike
+from algorithms.data_structures.graph.protocols import V
 
 from ._views import WeightedInput, weights_of
 
 
-def _choose_state(state_map: Iterable[tuple[Any, float]]) -> Any | None:
+def _choose_state(state_map: Iterable[tuple[V, float]]) -> V | None:
     """Choose the next state randomly according to *state_map*.
 
     Args:
@@ -38,7 +40,7 @@ def _choose_state(state_map: Iterable[tuple[Any, float]]) -> Any | None:
     return None
 
 
-def next_state(chain: WeightedInput[Any], current_state: Any) -> Any:
+def next_state(chain: WeightedInput[V], current_state: V) -> V | None:
     """Return the next state given a Markov chain and current state.
 
     Args:
@@ -46,7 +48,7 @@ def next_state(chain: WeightedInput[Any], current_state: Any) -> Any:
         current_state: The current state.
 
     Returns:
-        The randomly chosen next state.
+        The chosen state, or None when no transition was selected.
 
     Examples:
         >>> c = {'A': {'A': 1.0}}
@@ -57,9 +59,9 @@ def next_state(chain: WeightedInput[Any], current_state: Any) -> Any:
 
 
 def iterating_markov_chain(
-    chain: WeightedInput[Any],
-    state: Any,
-) -> Iterator[Any]:
+    chain: WeightedInput[V],
+    state: V,
+) -> Iterator[V | None]:
     """Yield an infinite sequence of states from a Markov chain.
 
     Args:
@@ -67,8 +69,17 @@ def iterating_markov_chain(
         state: Initial state.
 
     Yields:
-        Successive states of the chain.
+        Successive states, including None when a transition is missing.
     """
+    current: V | None = state
     while True:
-        state = next_state(chain, state)
-        yield state
+        if current is None:
+            # A missing transition leads to None, itself a possible state.
+            labels = chain.vertices() if isinstance(chain, WeightedGraphLike) else chain
+            for label in labels:
+                if label is None:
+                    current = next_state(chain, label)
+                    break
+        else:
+            current = next_state(chain, current)
+        yield current

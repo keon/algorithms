@@ -13,24 +13,32 @@ Complexity:
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Generic, cast, overload
+
+from algorithms.data_structures.graph.protocols import V
 
 from ._views import WeightedInput, distance_matrix
 
 
-class Dijkstra:
+class Dijkstra(Generic[V]):
     """Dense Dijkstra. Output follows the order of the vertices attribute.
 
     Dijkstra(n) retains the legacy zero-as-absent matrix convention.
     Dijkstra(graph) accepts zero-weight edges and arbitrary labels.
     """
 
-    def __init__(self, vertex_count: int | WeightedInput[Any]) -> None:
-        self.vertices: list[Any]
+    @overload
+    def __init__(self: Dijkstra[int], vertex_count: int) -> None: ...
+
+    @overload
+    def __init__(self, vertex_count: WeightedInput[V]) -> None: ...
+
+    def __init__(self, vertex_count: int | WeightedInput[V]) -> None:
+        self.vertices: list[V]
         self.graph: list[list[float]]
         self._legacy = isinstance(vertex_count, int)
         if isinstance(vertex_count, int):
-            self.vertices = list(range(vertex_count))
+            self.vertices = cast(list[V], list(range(vertex_count)))
             self.graph = [[0] * vertex_count for _ in self.vertices]
         else:
             self.vertices, self.graph = distance_matrix(vertex_count)
@@ -56,7 +64,7 @@ class Dijkstra:
                 min_index = target
         return min_index
 
-    def dijkstra(self, src: Any) -> list[float]:
+    def dijkstra(self, src: V) -> list[float]:
         """Compute shortest distances from *src* to all other vertices.
 
         Args:

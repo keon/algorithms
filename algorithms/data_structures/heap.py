@@ -13,15 +13,12 @@ from collections import deque
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from itertools import islice
-from typing import Any, Generic, Protocol, TypeAlias, TypeVar, cast, runtime_checkable
+from typing import Generic, Protocol, TypeAlias, TypeVar, cast, runtime_checkable
 
-
-class _Comparable(Protocol):
-    def __lt__(self, other: Any, /) -> bool: ...
-
+from ._ordering import Comparable
 
 T = TypeVar("T")
-K = TypeVar("K", bound=_Comparable)
+K = TypeVar("K", bound=Comparable)
 
 
 @runtime_checkable

@@ -14,7 +14,8 @@ Complexity:
 from __future__ import annotations
 
 from enum import Enum
-from typing import Any
+
+from algorithms.data_structures.graph.protocols import V
 
 from ._views import GraphInput, adjacency, neighbors_of
 
@@ -28,9 +29,9 @@ class TraversalState(Enum):
 
 
 def is_in_cycle(
-    graph: GraphInput[Any],
-    traversal_states: dict[Any, TraversalState],
-    vertex: Any,
+    graph: GraphInput[V],
+    traversal_states: dict[V, TraversalState],
+    vertex: V,
 ) -> bool:
     """Return True if *vertex* is part of a cycle.
 
@@ -54,7 +55,7 @@ def is_in_cycle(
     return False
 
 
-def contains_cycle(graph: GraphInput[Any]) -> bool:
+def contains_cycle(graph: GraphInput[V]) -> bool:
     """Return True if *graph* contains at least one cycle.
 
     Args:
@@ -72,19 +73,19 @@ def contains_cycle(graph: GraphInput[Any]) -> bool:
     rows = adjacency(graph)
     if not getattr(graph, "directed", True):
         # Skip one reverse edge per tree edge. A second is a parallel cycle.
-        visited: set[Any] = set()
+        visited: set[V] = set()
 
-        def visit(u: Any, parent: Any) -> bool:
+        def visit(u: V, parent: V | None = None, *, root: bool = False) -> bool:
             visited.add(u)
             skipped = False
             for v in rows[u]:
-                if v == parent and not skipped:
+                if not root and v == parent and not skipped:
                     skipped = True
                 elif v in visited or visit(v, u):
                     return True
             return False
 
-        return any(visit(v, object()) for v in rows if v not in visited)
+        return any(visit(v, root=True) for v in rows if v not in visited)
     traversal_states = {vertex: TraversalState.WHITE for vertex in rows}
     for vertex, state in traversal_states.items():
         if state == TraversalState.WHITE and is_in_cycle(

@@ -14,14 +14,24 @@ Complexity:
 from __future__ import annotations
 
 from collections import deque
-from typing import Any
+from typing import overload
+
+from algorithms.data_structures.graph.protocols import V
 
 from ._views import GraphInput, adjacency
 
 
+@overload
+def topological_sort(vertices: int, edges: list[tuple[int, int]]) -> list[int]: ...
+
+
+@overload
+def topological_sort(vertices: GraphInput[V], edges: None = None) -> list[V]: ...
+
+
 def topological_sort(
-    vertices: int | GraphInput[Any], edges: list[tuple[int, int]] | None = None
-) -> list[Any]:
+    vertices: int | GraphInput[V], edges: list[tuple[int, int]] | None = None
+) -> list[int] | list[V]:
     """Return a topological ordering of the vertices.
 
     Args:
@@ -41,14 +51,16 @@ def topological_sort(
     if isinstance(vertices, int):
         if edges is None:
             raise TypeError("Pass edges with the vertex count")
-        graph: dict[Any, list[Any]] = {i: [] for i in range(vertices)}
+        graph: dict[int, list[int]] = {i: [] for i in range(vertices)}
         for u, v in edges:
             graph[u].append(v)
-    else:
-        if edges is not None:
-            raise TypeError("Pass a graph on its own")
-        graph = adjacency(vertices)
+        return _sort(graph)
+    if edges is not None:
+        raise TypeError("Pass a graph on its own")
+    return _sort(adjacency(vertices))
 
+
+def _sort(graph: dict[V, list[V]]) -> list[V]:
     in_degree = dict.fromkeys(graph, 0)
     for row in graph.values():
         for vertex in row:

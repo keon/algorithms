@@ -1,9 +1,19 @@
 """Consumer examples. CI also runs this file against the installed wheel."""
 
 from collections import deque
+from typing import TYPE_CHECKING
 
 from algorithms import Graph, ListNode, TreeNode, common, data_structures
-from algorithms.array import Interval, merge_intervals, n_sum
+from algorithms.array import (
+    Interval,
+    flatten,
+    flatten_iter,
+    josephus,
+    merge_intervals,
+    move_zeros,
+    n_sum,
+    top_1,
+)
 from algorithms.backtracking import find_words, permute, permute_iter
 from algorithms.common.graph import Graph as OldGraph
 from algorithms.common.list_node import ListNode as OldListNode
@@ -60,12 +70,30 @@ from algorithms.data_structures.graph import Graph as AdjacencyGraph
 from algorithms.data_structures.linked_list import ListNode as LinkedListNode
 from algorithms.data_structures.tree import TreeNode as BinaryTreeNode
 from algorithms.graph import (
+    Dijkstra,
+    KahnsSolution,
+    Node,
+    Tarjan,
+    a_star,
     bellman_ford,
     bfs_traverse,
+    clone_graph,
+    contains_cycle,
     dfs_traverse,
     dfs_traverse_recursive,
     dijkstra,
+    dinic,
+    find_all_path,
+    find_shortest_path,
+    iterating_markov_chain,
+    max_matching,
+    maximum_flow_bfs,
+    next_state,
+    prims_minimum_spanning,
+    top_sort,
+    topological_sort,
 )
+from algorithms.graph.transitive_closure_dfs import Graph as ClosureGraph
 from algorithms.heap import ListNode as HeapListNode
 from algorithms.heap import get_skyline, k_closest, merge_k_lists
 from algorithms.heap import max_sliding_window as heap_window
@@ -94,8 +122,10 @@ from algorithms.sorting import can_attend_meetings, max_heap_sort, min_heap_sort
 from algorithms.stack import (
     first_is_consecutive,
     first_stutter,
+    first_switch_pairs,
     is_valid,
     remove_min,
+    second_stutter,
     second_switch_pairs,
     simplify_path,
 )
@@ -110,6 +140,9 @@ from algorithms.tree.traversal_inorder import TreeNode as TraversalTreeNode
 from algorithms.tree.traversal_postorder import Node as PostorderNode
 from algorithms.tree.traversal_preorder import Node as PreorderNode
 from algorithms.tree.tree import TreeNode as OldTreeExport
+
+if TYPE_CHECKING:
+    from typing_extensions import assert_type
 
 
 def test_shared_type_exports() -> None:
@@ -369,7 +402,117 @@ def test_sequence_and_callback_types() -> None:
     assert invert_matrix(((1, 0), (0, 1))) == [[1, 0], [0, 1]]
 
 
+def test_array_item_types() -> None:
+    values: list[str] = ["first"]
+    result = flatten([["abc"], ("def",)], values)
+    assert result is values and result == ["first", "abc", "def"]
+    leaves: list[int] = list(flatten_iter([1, [2, [3]]]))
+    assert leaves == [1, 2, 3]
+    order = list(josephus(["a", "b", "c"], 2))
+    modes = top_1([("a", 1), ("b", 2), ("a", 1)])
+    assert order == ["b", "a", "c"] and modes == [("a", 1)]
+    moved: list[int] = move_zeros([0, 1, 2])
+    assert moved == [1, 2, 0]
+    assert n_sum(2, ["a", "b"], "ab") == [["a", "b"]]
+    pairs = n_sum(2, [[1], [2]], 3, sum_closure=lambda a, b: a[0] + b[0])
+    assert pairs == [[[1], [2]]]
+    assert (
+        n_sum(
+            2,
+            [[1], [2]],
+            3,
+            sum_closure=lambda a, b: [a[0] + b[0]],
+            compare_closure=lambda total, target: total[0] - target,
+        )
+        == pairs
+    )
+    if TYPE_CHECKING:
+        assert_type(result, list[str])
+        assert_type(order, list[str])
+        assert_type(modes, list[tuple[str, int]])
+        assert_type(pairs, list[list[list[int]]])
+
+
+def test_labelled_graph_results() -> None:
+    rows = {"s": ["t"]}
+    graph = Graph.unweighted(rows)
+    clone = clone_graph(graph)
+    assert clone is not graph and clone["s"] == graph["s"]
+    paths = find_all_path(graph, "s", "t")
+    shortest = find_shortest_path(rows, "s", "t")
+    assert paths == [shortest] == [["s", "t"]]
+    matching = max_matching(graph)
+    assert matching == [("s", "t")]
+    assert max_matching(2, [(0, 1)]) == [(0, 1)]
+    order = topological_sort(graph)
+    assert order == KahnsSolution().topological_sort(rows) == ["s", "t"]
+    assert top_sort(graph) == ["t", "s"] and not contains_cycle(graph)
+    assert topological_sort(2, [(0, 1)]) == [0, 1]
+    named = Tarjan(rows).sccs
+    labels = Tarjan(graph).sccs
+    assert named[0][0].name == "t" and labels == [["t"], ["s"]]
+    if TYPE_CHECKING:
+        assert_type(clone, Graph[str])
+        assert_type(paths, list[list[str]])
+        assert_type(shortest, list[str] | None)
+        assert_type(matching, list[tuple[str, str]])
+        assert_type(order, list[str])
+        assert_type(max_matching(2, [(0, 1)]), list[tuple[int, int]])
+        assert_type(topological_sort(2, [(0, 1)]), list[int])
+        assert_type(named, list[list[Node]])
+        assert_type(labels, list[list[str]])
+        assert_type(Dijkstra(2).vertices, list[int])
+        assert_type(Dijkstra(graph).vertices, list[str])
+        assert_type(ClosureGraph(2).graph, dict[int, list[int]])
+        assert_type(ClosureGraph(graph).graph, dict[str, list[str]])
+
+
+def test_weighted_graph_types() -> None:
+    edges = EdgeList([("s", "t", 2)])
+    costs = {"s": [("t", 2)]}
+    path, cost = a_star(costs, "s", "t", lambda label: len(label) - 1)
+    assert (path, cost) == a_star(edges, "s", "t", lambda _: 0) == (["s", "t"], 2)
+    assert prims_minimum_spanning({"s": [[2, "t"]]}) == 2
+    assert dinic(edges, "s", "t") == maximum_flow_bfs(edges, "s", "t") == 2
+    assert dinic([[0, 2], [0, 0]], 0, 1) == 2
+    chain: Graph[str | None] = Graph({"s": {None: 1}, None: {"s": 1}})
+    states = iterating_markov_chain(chain, "s")
+    assert [next(states), next(states)] == [None, "s"]
+    empty: Graph[str] = Graph({"s": {}})
+    assert next_state(empty, "s") is None
+    missing = iterating_markov_chain(empty, "s")
+    assert next(missing) is next(missing) is None
+    if TYPE_CHECKING:
+        assert_type(path, list[str] | None)
+        assert_type(next_state(empty, "s"), str | None)
+
+
+def test_collection_payload_types() -> None:
+    items = [{"key": 1}, {"key": 2}]
+    for queue in (PriorityQueue(items, [1, 1]), HeapPriorityQueue(items, [1, 1])):
+        first = queue.pop()
+        assert first is items[0] and queue.peek() is items[1]
+        queue.push(first, 0)
+        assert queue.pop() is first
+        if TYPE_CHECKING:
+            assert_type(first, dict[str, int])
+    linked = LinkedListStack.from_stack(["a", "b"])
+    swapped = first_switch_pairs(linked)
+    assert swapped is linked and stack_values(swapped) == ["b", "a"]
+    doubled = second_stutter(deque(["a"]))
+    assert doubled == deque(["a", "a"])
+    if TYPE_CHECKING:
+        assert_type(PriorityQueue(["b", "a"]).pop(), str)
+        assert_type(HeapPriorityQueue([2, 1]).peek(), int)
+        assert_type(swapped, LinkedListStack[str])
+        assert_type(doubled, deque[str])
+
+
 if __name__ == "__main__":
+    test_array_item_types()
+    test_labelled_graph_results()
+    test_weighted_graph_types()
+    test_collection_payload_types()
     test_shared_type_exports()
     test_graph_consumers()
     test_graph_representations()

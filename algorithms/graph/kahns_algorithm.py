@@ -13,7 +13,9 @@ Complexity:
 
 from __future__ import annotations
 
-from typing import Any
+from typing import overload
+
+from algorithms.data_structures.graph.protocols import V
 
 from ._views import GraphInput
 from .topological_sort_bfs import topological_sort
@@ -22,9 +24,17 @@ from .topological_sort_bfs import topological_sort
 class Solution:
     """Wrapper class for Kahn's topological sort."""
 
+    @overload
+    def topological_sort(self, vertices: int, adj: list[list[int]]) -> list[int]: ...
+
+    @overload
     def topological_sort(
-        self, vertices: int | GraphInput[Any], adj: list[list[int]] | None = None
-    ) -> list[Any]:
+        self, vertices: GraphInput[V], adj: None = None
+    ) -> list[V]: ...
+
+    def topological_sort(
+        self, vertices: int | GraphInput[V], adj: list[list[int]] | None = None
+    ) -> list[int] | list[V]:
         """Return a topological ordering of the graph.
 
         Args:
@@ -39,11 +49,11 @@ class Solution:
             >>> Solution().topological_sort(3, [[1], [2], []])
             [0, 1, 2]
         """
-        if isinstance(vertices, int):
-            if adj is None:
-                raise TypeError("Pass an adjacency list with the vertex count")
-            vertices = {i: adj[i] for i in range(vertices)}
         try:
+            if isinstance(vertices, int):
+                if adj is None:
+                    raise TypeError("Pass an adjacency list with the vertex count")
+                return topological_sort({i: adj[i] for i in range(vertices)})
             return topological_sort(vertices)
         except ValueError:
             return []

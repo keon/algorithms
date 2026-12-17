@@ -15,25 +15,101 @@ Complexity:
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any
+from typing import Literal, Protocol, TypeVar, cast, overload
+
+from algorithms.data_structures._ordering import Comparable
+
+T = TypeVar("T", bound=Comparable)
+T2 = TypeVar("T2", bound=Comparable)
+A = TypeVar("A", bound="_Addable")
+N = TypeVar("N", bound="_Number")
+S = TypeVar("S")
+U = TypeVar("U")
+
+
+class _Addable(Comparable, Protocol):
+    def __add__(self: A, other: A, /) -> A: ...
+
+
+class _Number(_Addable, Protocol):
+    def __sub__(self: N, other: N, /) -> N: ...
+
+
+def _add(a: A, b: A) -> A:
+    return a + b
+
+
+def _subtract(a: N, b: N) -> N:
+    return a - b
+
+
+def _compare(a: T, b: T) -> int:
+    return -1 if a < b else 1 if a > b else 0
+
+
+@overload
+def n_sum(
+    n: int,
+    nums: list[T],
+    target: T2,
+    *,
+    sum_closure: Callable[[T, T], T2],
+    same_closure: Callable[[T, T], bool] = ...,
+) -> list[list[T]]: ...
+
+
+@overload
+def n_sum(
+    n: int,
+    nums: list[T],
+    target: U,
+    *,
+    sum_closure: Callable[[T, T], S],
+    compare_closure: Callable[[S, U], int],
+    same_closure: Callable[[T, T], bool] = ...,
+) -> list[list[T]]: ...
+
+
+@overload
+def n_sum(
+    n: int,
+    nums: list[N],
+    target: N,
+    *,
+    compare_closure: Callable[[N, N], int] = ...,
+    same_closure: Callable[[N, N], bool] = ...,
+) -> list[list[N]]: ...
+
+
+@overload
+def n_sum(
+    n: Literal[2],
+    nums: list[A],
+    target: A,
+    *,
+    compare_closure: Callable[[A, A], int] = ...,
+    same_closure: Callable[[A, A], bool] = ...,
+) -> list[list[A]]: ...
 
 
 def n_sum(
     n: int,
-    nums: list[Any],
-    target: Any,
-    **kv: Callable[[Any, Any], Any],
-) -> list[list[Any]]:
+    nums: list[T],
+    target: U,
+    *,
+    sum_closure: Callable[[T, T], S] | None = None,
+    compare_closure: Callable[[S, U], int] | None = None,
+    same_closure: Callable[[T, T], bool] = lambda a, b: bool(a == b),
+) -> list[list[T]]:
     """Find all unique n-tuples in nums that sum to target.
 
     Args:
         n: Size of each tuple to find.
         nums: List of elements to search.
-        target: Desired sum for each n-tuple.
-        **kv: Optional closures:
-            sum_closure(a, b) - returns sum of two elements.
-            compare_closure(num, target) - returns -1, 0, or 1.
-            same_closure(a, b) - returns True if elements are equal.
+        target: Desired sum. For n > 2, it must support subtracting an element.
+        sum_closure: Combine two elements, optionally producing a distinct type.
+        compare_closure: Compare the sum to the target, returning -1, 0, or 1.
+        same_closure: Test whether two elements are equal.
 
     Returns:
         Sorted list of unique n-tuples (as lists) that sum to target.
@@ -43,21 +119,17 @@ def n_sum(
         [[-1, -1, 2], [-1, 0, 1]]
     """
 
-    def _sum_closure_default(a: Any, b: Any) -> Any:
-        return a + b
+    # The defaults use arithmetic on like types. Custom two-sum callbacks
+    # can instead have distinct element, sum and target types.
+    add = sum_closure if sum_closure is not None else cast(Callable[[T, T], S], _add)
+    subtract = cast(Callable[[U, T], U], _subtract)
+    compare = (
+        compare_closure
+        if compare_closure is not None
+        else cast(Callable[[S, U], int], _compare)
+    )
 
-    def _compare_closure_default(num: Any, target: Any) -> int:
-        if num < target:
-            return -1
-        elif num > target:
-            return 1
-        else:
-            return 0
-
-    def _same_closure_default(a: Any, b: Any) -> bool:
-        return bool(a == b)
-
-    def _n_sum_inner(n: int, nums: list[Any], target: Any) -> list[list[Any]]:
+    def _n_sum_inner(n: int, nums: list[T], target: U) -> list[list[T]]:
         if n == 2:
             results = _two_sum(nums, target)
         else:
@@ -71,20 +143,20 @@ def n_sum(
                 n_minus1_results = _n_sum_inner(
                     n - 1,
                     nums[index + 1 :],
-                    target - num,
+                    subtract(target, num),
                 )
                 n_minus1_results = _append_elem_to_each_list(num, n_minus1_results)
                 results += n_minus1_results
         return _union(results)
 
-    def _two_sum(nums: list[Any], target: Any) -> list[list[Any]]:
+    def _two_sum(nums: list[T], target: U) -> list[list[T]]:
         nums.sort()
         left = 0
         right = len(nums) - 1
         results = []
         while left < right:
-            current_sum = sum_closure(nums[left], nums[right])
-            flag = compare_closure(current_sum, target)
+            current_sum = add(nums[left], nums[right])
+            flag = compare(current_sum, target)
             if flag == -1:
                 left += 1
             elif flag == 1:
@@ -99,9 +171,7 @@ def n_sum(
                     right -= 1
         return results
 
-    def _append_elem_to_each_list(
-        elem: Any, container: list[list[Any]]
-    ) -> list[list[Any]]:
+    def _append_elem_to_each_list(elem: T, container: list[list[T]]) -> list[list[T]]:
         results = []
         for elems in container:
             elems.append(elem)
@@ -109,8 +179,8 @@ def n_sum(
         return results
 
     def _union(
-        duplicate_results: list[list[Any]],
-    ) -> list[list[Any]]:
+        duplicate_results: list[list[T]],
+    ) -> list[list[T]]:
         results = []
         if len(duplicate_results) != 0:
             duplicate_results.sort()
@@ -120,12 +190,5 @@ def n_sum(
                     results.append(result)
         return results
 
-    sum_closure: Callable[[Any, Any], Any] = kv.get("sum_closure", _sum_closure_default)
-    same_closure: Callable[[Any, Any], bool] = kv.get(
-        "same_closure", _same_closure_default
-    )
-    compare_closure: Callable[[Any, Any], int] = kv.get(
-        "compare_closure", _compare_closure_default
-    )
     nums.sort()
     return _n_sum_inner(n, nums, target)

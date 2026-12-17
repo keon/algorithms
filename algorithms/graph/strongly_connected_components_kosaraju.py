@@ -13,7 +13,7 @@ Complexity:
 
 from __future__ import annotations
 
-from typing import Any
+from algorithms.data_structures.graph.protocols import V
 
 from ._views import GraphInput, indexed
 
@@ -47,7 +47,7 @@ class Kosaraju:
         stk.append(i)
 
     def kosaraju(
-        self, vertices: int | GraphInput[Any], adj: list[list[int]] | None = None
+        self, vertices: int | GraphInput[V], adj: list[list[int]] | None = None
     ) -> int:
         """Return the number of strongly connected components.
 

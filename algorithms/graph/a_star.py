@@ -12,24 +12,24 @@ Complexity:
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from itertools import count
-from typing import Any
 
 from algorithms.data_structures.graph import WeightedGraphLike
+from algorithms.data_structures.graph.protocols import V
 from algorithms.data_structures.heap import HeapFactory, heap_pop, heap_push, new_heap
 
 from ._views import WeightedInput
 
 
 def a_star(
-    graph: dict[Any, list[tuple[Any, float]]] | WeightedInput[Any],
-    start: Any,
-    goal: Any,
-    h: Callable[[Any], float],
+    graph: Mapping[V, Sequence[tuple[V, float]]] | WeightedInput[V],
+    start: V,
+    goal: V,
+    h: Callable[[V], float],
     *,
-    heap_factory: HeapFactory[tuple[float, int, float, Any]] = list,
-) -> tuple[list[Any] | None, float]:
+    heap_factory: HeapFactory[tuple[float, int, float, V]] = list,
+) -> tuple[list[V] | None, float]:
     """Find the shortest path using A* search.
 
     Args:
@@ -48,7 +48,7 @@ def a_star(
         (['A', 'B', 'C'], 3)
     """
 
-    def neighbors(vertex: Any) -> Iterable[tuple[Any, float]]:
+    def neighbors(vertex: V) -> Iterable[tuple[V, float]]:
         if isinstance(graph, WeightedGraphLike):
             return graph.weighted_neighbors(vertex)
         row = graph.get(vertex, [])
@@ -66,7 +66,7 @@ def a_star(
     queue = new_heap(heap_factory)
     heap_push(queue, (h(start), next(order), 0, start))
     best = {start: 0.0}
-    parent: dict[Any, Any] = {}
+    parent: dict[V, V] = {}
     while queue:
         _, _, cost, current = heap_pop(queue)
         if cost > best[current]:

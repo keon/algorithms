@@ -13,7 +13,7 @@ Complexity:
 
 from __future__ import annotations
 
-from typing import Any
+from algorithms.data_structures.graph.protocols import V
 
 from ._views import WeightedInput, arcs, vertices_of
 
@@ -71,7 +71,7 @@ class DisjointSet:
 
 
 def kruskal(
-    vertex_count: int | WeightedInput[Any],
+    vertex_count: int | WeightedInput[V],
     edges: list[Edge] | None = None,
     forest: DisjointSet | None = None,
 ) -> float:

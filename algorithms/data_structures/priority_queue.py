@@ -8,17 +8,25 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
 from itertools import count
-from typing import Any, Generic, TypeVar
+from typing import Generic, TypeVar, cast, overload
 
-from .heap import HeapFactory, heap_peek, heap_pop, heap_push, new_heap
+from ._ordering import Comparable
+from .heap import HeapFactory, HeapStorage, heap_peek, heap_pop, heap_push, new_heap
 
 T = TypeVar("T")
+P = TypeVar("P")
+K = TypeVar("K", bound=Comparable)
+
+
+def _priority(item: T, priority: Comparable | None) -> Comparable:
+    # Only the implicit-priority form requires an orderable payload.
+    return cast(Comparable, item) if priority is None else priority
 
 
 class PriorityQueueNode(Generic[T]):
     """A node holding a payload and its priority."""
 
-    def __init__(self, data: T, priority: Any) -> None:
+    def __init__(self, data: T, priority: Comparable) -> None:
         self.data = data
         self.priority = priority
 
@@ -27,8 +35,8 @@ class PriorityQueueNode(Generic[T]):
 
 
 def _entries(
-    items: Iterable[T] | None, priorities: Iterable[Any] | None
-) -> Iterator[tuple[T, Any]]:
+    items: Iterable[T] | None, priorities: Iterable[Comparable | None] | None
+) -> Iterator[tuple[T, Comparable | None]]:
     if items is None:
         items = ()
     if priorities is None:
@@ -48,12 +56,31 @@ class PriorityQueue(Generic[T]):
     2
     """
 
+    priority_queue_list: list[PriorityQueueNode[T]]
+
+    @overload
+    def __init__(self, items: None = None, priorities: None = None) -> None: ...
+
+    @overload
     def __init__(
-        self, items: Iterable[T] | None = None, priorities: Iterable[Any] | None = None
+        self: PriorityQueue[K],
+        items: Iterable[K],
+        priorities: Iterable[Comparable | None] | None = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(
+        self, items: Iterable[T], priorities: Iterable[Comparable]
+    ) -> None: ...
+
+    def __init__(
+        self: PriorityQueue[P],
+        items: Iterable[P] | None = None,
+        priorities: Iterable[Comparable | None] | None = None,
     ) -> None:
-        self.priority_queue_list: list[PriorityQueueNode[T]] = []
+        self.priority_queue_list = []
         for item, priority in _entries(items, priorities):
-            self.push(item, priority)
+            self.push(item, _priority(item, priority))
 
     def __repr__(self) -> str:
         return f"PriorityQueue({self.priority_queue_list!r})"
@@ -72,8 +99,18 @@ class PriorityQueue(Generic[T]):
     def is_empty(self) -> bool:
         return not len(self)
 
-    def push(self, item: T, priority: Any = None) -> None:
-        node = PriorityQueueNode(item, item if priority is None else priority)
+    @overload
+    def push(
+        self: PriorityQueue[K], item: K, priority: Comparable | None = None
+    ) -> None: ...
+
+    @overload
+    def push(self, item: T, priority: Comparable) -> None: ...
+
+    def push(
+        self: PriorityQueue[P], item: P, priority: Comparable | None = None
+    ) -> None:
+        node = PriorityQueueNode(item, _priority(item, priority))
         for index, current in enumerate(self.priority_queue_list):
             # Insert before older ties, which are popped from the right.
             if not node.priority < current.priority:
@@ -100,17 +137,46 @@ class HeapPriorityQueue(Generic[T]):
     ['first', 'second']
     """
 
+    _heap: HeapStorage[tuple[Comparable, int, T]]
+
+    @overload
     def __init__(
         self,
-        items: Iterable[T] | None = None,
-        priorities: Iterable[Any] | None = None,
+        items: None = None,
+        priorities: None = None,
         *,
-        heap_factory: HeapFactory[tuple[Any, int, T]] = list,
+        heap_factory: HeapFactory[tuple[Comparable, int, T]] = ...,
+    ) -> None: ...
+
+    @overload
+    def __init__(
+        self: HeapPriorityQueue[K],
+        items: Iterable[K],
+        priorities: Iterable[Comparable | None] | None = None,
+        *,
+        heap_factory: HeapFactory[tuple[Comparable, int, K]] = ...,
+    ) -> None: ...
+
+    @overload
+    def __init__(
+        self,
+        items: Iterable[T],
+        priorities: Iterable[Comparable],
+        *,
+        heap_factory: HeapFactory[tuple[Comparable, int, T]] = ...,
+    ) -> None: ...
+
+    def __init__(
+        self: HeapPriorityQueue[P],
+        items: Iterable[P] | None = None,
+        priorities: Iterable[Comparable | None] | None = None,
+        *,
+        heap_factory: HeapFactory[tuple[Comparable, int, P]] = list,
     ) -> None:
         self._heap = new_heap(heap_factory)
         self._order = count()
         for item, priority in _entries(items, priorities):
-            self.push(item, priority)
+            self.push(item, _priority(item, priority))
 
     def __len__(self) -> int:
         return len(self._heap)
@@ -126,8 +192,18 @@ class HeapPriorityQueue(Generic[T]):
     def is_empty(self) -> bool:
         return not len(self)
 
-    def push(self, item: T, priority: Any = None) -> None:
-        key = item if priority is None else priority
+    @overload
+    def push(
+        self: HeapPriorityQueue[K], item: K, priority: Comparable | None = None
+    ) -> None: ...
+
+    @overload
+    def push(self, item: T, priority: Comparable) -> None: ...
+
+    def push(
+        self: HeapPriorityQueue[P], item: P, priority: Comparable | None = None
+    ) -> None:
+        key = _priority(item, priority)
         heap_push(self._heap, (key, next(self._order), item))
 
     def peek(self) -> T:

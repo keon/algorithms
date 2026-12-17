@@ -15,15 +15,31 @@ from __future__ import annotations
 
 import copy
 import queue
-from typing import Any
+from typing import overload
 
-from ._views import WeightedInput, capacity_matrix
+from algorithms.data_structures.graph.protocols import V
+
+from ._views import WeightedInput, capacity_matrix, flow_endpoints
+
+
+@overload
+def maximum_flow_bfs(
+    adjacency_matrix: list[list[int]],
+    source: int | None = None,
+    sink: int | None = None,
+) -> int: ...
+
+
+@overload
+def maximum_flow_bfs(
+    adjacency_matrix: WeightedInput[V], source: V | None = None, sink: V | None = None
+) -> int: ...
 
 
 def maximum_flow_bfs(
-    adjacency_matrix: list[list[int]] | WeightedInput[Any],
-    source: Any = None,
-    sink: Any = None,
+    adjacency_matrix: list[list[int]] | WeightedInput[V],
+    source: V | None = None,
+    sink: V | None = None,
 ) -> int:
     """Compute maximum flow using BFS augmenting paths.
 
@@ -44,8 +60,7 @@ def maximum_flow_bfs(
     labels, adjacency_matrix = capacity_matrix(adjacency_matrix)
     if len(adjacency_matrix) < 2:
         return 0
-    start = 0 if source is None else labels.index(source)
-    end = len(labels) - 1 if sink is None else labels.index(sink)
+    start, end = flow_endpoints(labels, source, sink)
     if start == end:
         return 0
     new_array = copy.deepcopy(adjacency_matrix)

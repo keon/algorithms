@@ -16,41 +16,63 @@ Complexity:
 
 from __future__ import annotations
 
-from typing import Any
+from collections.abc import Hashable, Iterable
+from typing import Generic, TypeGuard, TypeVar, cast, overload
 
-from algorithms.data_structures.graph import DirectedGraph
+from algorithms.data_structures.graph import DirectedGraph, Node
+from algorithms.data_structures.graph.protocols import V
 
-from ._views import GraphInput, adjacency
+from ._views import GraphInput, adjacency, sorted_labels
+
+_W = TypeVar("_W", bound=Hashable)
+_Row = TypeVar("_Row", bound=Iterable[str])
 
 
-class Tarjan:
-    """Find SCCs via Tarjan's algorithm."""
+def _string_rows(rows: dict[V, list[V]]) -> TypeGuard[dict[str, list[str]]]:
+    # adjacency() includes sink-only vertices, so every neighbor is also a key.
+    return all(isinstance(vertex, str) for vertex in rows)
 
-    def __init__(self, dict_graph: GraphInput[Any]) -> None:
+
+class Tarjan(Generic[V]):
+    """Find SCCs via Tarjan's algorithm.
+
+    Plain dictionaries of strings retain the original Node-based result.
+    Graph representations and other mappings preserve their vertex labels.
+    """
+
+    @overload
+    def __init__(self: Tarjan[Node], dict_graph: dict[str, _Row]) -> None: ...
+
+    @overload
+    def __init__(self, dict_graph: GraphInput[V]) -> None: ...
+
+    def __init__(self, dict_graph: GraphInput[_W]) -> None:
         """Build the graph and compute all SCCs.
 
         Args:
             dict_graph: Graph or adjacency dictionary.
         """
         rows = adjacency(dict_graph)
-        # Preserve the original Node-based result for string dictionaries.
-        if type(dict_graph) is dict and all(isinstance(v, str) for v in rows):
-            self.graph: GraphInput[Any] = DirectedGraph(rows)
-            self._rows: dict[Any, list[Any]] = self.graph.adjacency_list
+        self.graph: GraphInput[V] | DirectedGraph
+        self._rows: dict[V, list[V]]
+        # Each branch selects the label type in the corresponding overload.
+        if type(dict_graph) is dict and _string_rows(rows):
+            self.graph = DirectedGraph(rows)
+            self._rows = cast(dict[V, list[V]], self.graph.adjacency_list)
         else:
-            self.graph = dict_graph
-            self._rows = rows
-        self.stack: list[Any] = []
-        self._on_stack: set[Any] = set()
-        self._indices: dict[Any, int] = {}
-        self._lowlinks: dict[Any, int] = {}
-        self.sccs: list[list[Any]] = []
+            self.graph = cast(GraphInput[V], dict_graph)
+            self._rows = cast(dict[V, list[V]], rows)
+        self.stack: list[V] = []
+        self._on_stack: set[V] = set()
+        self._indices: dict[V, int] = {}
+        self._lowlinks: dict[V, int] = {}
+        self.sccs: list[list[V]] = []
 
         for vertex in self._rows:
             if vertex not in self._indices:
                 self._strongconnect(vertex)
 
-    def _strongconnect(self, vertex: Any) -> None:
+    def _strongconnect(self, vertex: V) -> None:
         """Visit a vertex and emit its component if it is the root."""
         index = len(self._indices)
         self._indices[vertex] = self._lowlinks[vertex] = index
@@ -76,7 +98,7 @@ class Tarjan:
                 if member == vertex:
                     break
             try:
-                component = sorted(component)
+                component = sorted_labels(component)
             except TypeError:
                 component.reverse()  # Mixed labels retain DFS discovery order.
             self.sccs.append(component)

@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
-from typing import Any, Generic, Protocol, TypeVar, cast, overload, runtime_checkable
+from typing import Generic, Protocol, TypeVar, cast, overload, runtime_checkable
 
 T = TypeVar("T")
 T_co = TypeVar("T_co", covariant=True)
@@ -143,15 +143,21 @@ class RandomListNode(LegacyListNode[T]):
         self.val = value
 
 
-def link(previous: ListNode[T] | None, following: ListNode[T] | None) -> None:
+N = TypeVar("N", bound=LinkedListNodeLike[object])
+
+
+class _MutableLink(Protocol[N]):
+    next: N | None
+
+
+def link(previous: N | None, following: N | None) -> None:
     """Join consecutive nodes, including a backward link when present."""
     if previous is not None:
-        previous.next = following
+        # Factory nodes must accept links to their own kind. The read-only
+        # traversal protocol also allows subclasses with a wider next type.
+        cast(_MutableLink[N], previous).next = following
     if following is not None and hasattr(following, "prev"):
         following.prev = previous
-
-
-N = TypeVar("N", bound=ListNode[Any])
 
 
 @overload
@@ -168,10 +174,10 @@ def from_values(
 
 def from_values(
     values: Iterable[T],
-    node_type: Callable[[T], ListNode[T]] = ListNode,
+    node_type: Callable[[T], LinkedListNodeLike[object]] = ListNode,
     *,
     circular: bool = False,
-) -> ListNode[T] | None:
+) -> LinkedListNodeLike[object] | None:
     """Build a chain, optionally linking its tail back to its head.
 
     >>> ring = from_values([1, 2], DoublyLinkedListNode, circular=True)

@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from math import inf
-from typing import Any, TypeAlias
+from typing import TypeAlias, cast, overload
 
+from algorithms.data_structures._ordering import Comparable
 from algorithms.data_structures.graph import EdgeList, GraphLike, WeightedGraphLike
 from algorithms.data_structures.graph.protocols import V
 
@@ -78,9 +79,17 @@ def distance_matrix(graph: WeightedInput[V]) -> tuple[list[V], list[list[float]]
     return labels, matrix
 
 
+@overload
+def capacity_matrix(graph: list[list[int]]) -> tuple[list[int], list[list[int]]]: ...
+
+
+@overload
+def capacity_matrix(graph: WeightedInput[V]) -> tuple[list[V], list[list[int]]]: ...
+
+
 def capacity_matrix(
-    graph: WeightedInput[Any] | list[list[int]],
-) -> tuple[list[Any], list[list[int]]]:
+    graph: WeightedInput[V] | list[list[int]],
+) -> tuple[list[V] | list[int], list[list[int]]]:
     """Flow uses integral capacities. Parallel arcs contribute independently."""
     if isinstance(graph, list):
         return list(range(len(graph))), graph
@@ -94,11 +103,34 @@ def capacity_matrix(
     return labels, matrix
 
 
-def graph_rows(graph: int | GraphInput[Any]) -> dict[Any, list[Any]]:
-    """Legacy mutable graph constructors also accept an initial graph."""
+def flow_endpoints(
+    labels: Sequence[V], source: V | None, sink: V | None
+) -> tuple[int, int]:
+    """The legacy BFS and DFS entry points default to the first and last labels."""
+    start = 0 if source is None else labels.index(source)
+    end = len(labels) - 1 if sink is None else labels.index(sink)
+    return start, end
+
+
+@overload
+def graph_rows(graph: int) -> dict[int, list[int]]: ...
+
+
+@overload
+def graph_rows(graph: GraphInput[V]) -> dict[V, list[V]]: ...
+
+
+def graph_rows(graph: int | GraphInput[V]) -> dict[int, list[int]] | dict[V, list[V]]:
+    """The mutable graph constructors fix V to int for vertex counts."""
     if isinstance(graph, int):
-        return {i: [] for i in range(graph)}
+        rows: dict[int, list[int]] = {i: [] for i in range(graph)}
+        return rows
     return adjacency(graph)
+
+
+def sorted_labels(labels: Iterable[V]) -> list[V]:
+    """Try natural order. Callers handle TypeError for unordered or mixed labels."""
+    return sorted(labels, key=lambda label: cast(Comparable, label))
 
 
 def undirected_rows(graph: GraphInput[V]) -> dict[V, set[V]]:

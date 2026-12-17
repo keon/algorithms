@@ -13,12 +13,13 @@ Complexity:
 from __future__ import annotations
 
 from collections import deque
-from typing import Any
+
+from algorithms.data_structures.graph.protocols import V
 
 from ._views import GraphInput, undirected_rows
 
 
-def check_bipartite(adj_list: list[list[int]] | GraphInput[Any]) -> bool:
+def check_bipartite(adj_list: list[list[int]] | GraphInput[V]) -> bool:
     """Return True if the graph represented by *adj_list* is bipartite.
 
     Args:
@@ -34,15 +35,18 @@ def check_bipartite(adj_list: list[list[int]] | GraphInput[Any]) -> bool:
     """
     if isinstance(adj_list, list):
         # Legacy binary matrices use zero for absence.
-        rows = undirected_rows(
+        return _is_bipartite(
             {
                 i: [j for j, present in enumerate(row) if present]
                 for i, row in enumerate(adj_list)
             }
         )
-    else:
-        rows = undirected_rows(adj_list)
-    colors: dict[Any, int] = {}
+    return _is_bipartite(adj_list)
+
+
+def _is_bipartite(graph: GraphInput[V]) -> bool:
+    rows = undirected_rows(graph)
+    colors: dict[V, int] = {}
     for start in rows:
         if start in colors:
             continue

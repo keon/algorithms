@@ -11,17 +11,17 @@ Complexity:
 
 from __future__ import annotations
 
-from typing import Any
+from algorithms.data_structures.graph.protocols import V
 
 from ._views import GraphInput, neighbors_of
 
 
 def find_path(
-    graph: GraphInput[Any],
-    start: Any,
-    end: Any,
-    path: list[Any] | None = None,
-) -> list[Any] | None:
+    graph: GraphInput[V],
+    start: V,
+    end: V,
+    path: list[V] | None = None,
+) -> list[V] | None:
     """Find a path between *start* and *end* using backtracking.
 
     Args:
@@ -51,11 +51,11 @@ def find_path(
 
 
 def find_all_path(
-    graph: GraphInput[Any],
-    start: Any,
-    end: Any,
-    path: list[Any] | None = None,
-) -> list[list[Any]]:
+    graph: GraphInput[V],
+    start: V,
+    end: V,
+    path: list[V] | None = None,
+) -> list[list[V]]:
     """Find all paths between *start* and *end*.
 
     Args:
@@ -76,7 +76,7 @@ def find_all_path(
     path = path + [start]
     if start == end:
         return [path]
-    paths: list[list[Any]] = []
+    paths: list[list[V]] = []
     for node in neighbors_of(graph)(start):
         if node not in path:
             newpaths = find_all_path(graph, node, end, path)
@@ -86,11 +86,11 @@ def find_all_path(
 
 
 def find_shortest_path(
-    graph: GraphInput[Any],
-    start: Any,
-    end: Any,
-    path: list[Any] | None = None,
-) -> list[Any] | None:
+    graph: GraphInput[V],
+    start: V,
+    end: V,
+    path: list[V] | None = None,
+) -> list[V] | None:
     """Find the shortest path between *start* and *end*.
 
     Args:
@@ -111,7 +111,7 @@ def find_shortest_path(
     path = path + [start]
     if start == end:
         return path
-    shortest: list[Any] | None = None
+    shortest: list[V] | None = None
     for node in neighbors_of(graph)(start):
         if node not in path:
             newpath = find_shortest_path(graph, node, end, path)

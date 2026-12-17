@@ -14,13 +14,14 @@ Complexity:
 from __future__ import annotations
 
 import copy
-from typing import Any
+
+from algorithms.data_structures.graph.protocols import V
 
 from ._views import WeightedInput, distance_matrix
 
 
 def all_pairs_shortest_path(
-    adjacency_matrix: list[list[float]] | WeightedInput[Any],
+    adjacency_matrix: list[list[float]] | WeightedInput[V],
 ) -> list[list[float]]:
     """Compute shortest distances between all pairs of vertices.
 

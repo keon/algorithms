@@ -14,10 +14,12 @@ Complexity:
 from __future__ import annotations
 
 from collections.abc import Generator
-from typing import Any
+from typing import TypeVar
+
+T = TypeVar("T")
 
 
-def josephus(items: list[Any], skip: int) -> Generator[Any, None, None]:
+def josephus(items: list[T], skip: int) -> Generator[T, None, None]:
     """Yield elements eliminated in Josephus-problem order.
 
     Args:

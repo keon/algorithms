@@ -15,18 +15,20 @@ Complexity:
 from __future__ import annotations
 
 from collections import deque
-from typing import Any, TypeVar, overload
+from typing import TypeVar, overload
 
 from algorithms.data_structures.ordered_stack import OrderedStack
 from algorithms.data_structures.stack import (
     ArrayStack,
+    LinkedListStack,
     MutableStack,
+    StackLike,
     check_stack_order,
     push,
     stack_values,
 )
 
-S = TypeVar("S", bound=MutableStack[Any])
+T = TypeVar("T")
 
 
 @overload
@@ -34,10 +36,26 @@ def first_switch_pairs(stack: OrderedStack) -> ArrayStack[int]: ...
 
 
 @overload
-def first_switch_pairs(stack: S) -> S: ...
+def first_switch_pairs(stack: list[T]) -> list[T]: ...
 
 
-def first_switch_pairs(stack: MutableStack[Any]) -> MutableStack[Any]:
+@overload
+def first_switch_pairs(stack: deque[T]) -> deque[T]: ...
+
+
+@overload
+def first_switch_pairs(stack: ArrayStack[T]) -> ArrayStack[T]: ...
+
+
+@overload
+def first_switch_pairs(stack: LinkedListStack[T]) -> LinkedListStack[T]: ...
+
+
+@overload
+def first_switch_pairs(stack: StackLike[T]) -> StackLike[T]: ...
+
+
+def first_switch_pairs(stack: MutableStack[T]) -> MutableStack[T]:
     """Switch successive pairs using an auxiliary stack.
 
     Args:
@@ -68,10 +86,26 @@ def second_switch_pairs(stack: OrderedStack) -> ArrayStack[int]: ...
 
 
 @overload
-def second_switch_pairs(stack: S) -> S: ...
+def second_switch_pairs(stack: list[T]) -> list[T]: ...
 
 
-def second_switch_pairs(stack: MutableStack[Any]) -> MutableStack[Any]:
+@overload
+def second_switch_pairs(stack: deque[T]) -> deque[T]: ...
+
+
+@overload
+def second_switch_pairs(stack: ArrayStack[T]) -> ArrayStack[T]: ...
+
+
+@overload
+def second_switch_pairs(stack: LinkedListStack[T]) -> LinkedListStack[T]: ...
+
+
+@overload
+def second_switch_pairs(stack: StackLike[T]) -> StackLike[T]: ...
+
+
+def second_switch_pairs(stack: MutableStack[T]) -> MutableStack[T]:
     """Switch successive pairs using an auxiliary queue.
 
     Args:

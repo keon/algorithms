@@ -15,7 +15,9 @@ Complexity:
 from __future__ import annotations
 
 from queue import Queue
-from typing import Any
+from typing import overload
+
+from algorithms.data_structures.graph.protocols import V
 
 from ._views import WeightedInput, capacity_matrix
 
@@ -57,8 +59,27 @@ def _dfs(
     return 0
 
 
+def _network(
+    capacity: list[list[int]] | WeightedInput[V], source: V, sink: V
+) -> tuple[list[list[int]], int, int]:
+    if isinstance(capacity, list):
+        if not isinstance(source, int) or not isinstance(sink, int):
+            raise TypeError("Matrix endpoints must be integer indices")
+        return capacity, source, sink
+    labels, matrix = capacity_matrix(capacity)
+    return matrix, labels.index(source), labels.index(sink)
+
+
+@overload
+def ford_fulkerson(capacity: list[list[int]], source: int, sink: int) -> int: ...
+
+
+@overload
+def ford_fulkerson(capacity: WeightedInput[V], source: V, sink: V) -> int: ...
+
+
 def ford_fulkerson(
-    capacity: list[list[int]] | WeightedInput[Any], source: Any, sink: Any
+    capacity: list[list[int]] | WeightedInput[V], source: V, sink: V
 ) -> int:
     """Compute maximum flow using Ford-Fulkerson (DFS).
 
@@ -74,17 +95,15 @@ def ford_fulkerson(
         >>> ford_fulkerson([[0, 10, 0], [0, 0, 10], [0, 0, 0]], 0, 2)
         10
     """
-    if not isinstance(capacity, list):
-        labels, capacity = capacity_matrix(capacity)
-        source, sink = labels.index(source), labels.index(sink)
-    if source == sink:
+    capacity, start, end = _network(capacity, source, sink)
+    if start == end:
         return 0
     vertices = len(capacity)
     ret = 0
     flow = [[0] * vertices for _ in range(vertices)]
     while True:
         visit = [False for _ in range(vertices)]
-        tmp = _dfs(capacity, flow, visit, vertices, source, sink, sum(capacity[source]))
+        tmp = _dfs(capacity, flow, visit, vertices, start, end, sum(capacity[start]))
         if tmp:
             ret += tmp
         else:
@@ -92,8 +111,16 @@ def ford_fulkerson(
     return ret
 
 
+@overload
+def edmonds_karp(capacity: list[list[int]], source: int, sink: int) -> int: ...
+
+
+@overload
+def edmonds_karp(capacity: WeightedInput[V], source: V, sink: V) -> int: ...
+
+
 def edmonds_karp(
-    capacity: list[list[int]] | WeightedInput[Any], source: Any, sink: Any
+    capacity: list[list[int]] | WeightedInput[V], source: V, sink: V
 ) -> int:
     """Compute maximum flow using Edmonds-Karp (BFS).
 
@@ -109,10 +136,8 @@ def edmonds_karp(
         >>> edmonds_karp([[0, 10, 0], [0, 0, 10], [0, 0, 0]], 0, 2)
         10
     """
-    if not isinstance(capacity, list):
-        labels, capacity = capacity_matrix(capacity)
-        source, sink = labels.index(source), labels.index(sink)
-    if source == sink:
+    capacity, start, end = _network(capacity, source, sink)
+    if start == end:
         return 0
     vertices = len(capacity)
     ret = 0
@@ -122,12 +147,12 @@ def edmonds_karp(
         queue: Queue[tuple[int, int]] = Queue()
         visit = [False for _ in range(vertices)]
         par = [-1 for _ in range(vertices)]
-        visit[source] = True
-        queue.put((source, sum(capacity[source])))
+        visit[start] = True
+        queue.put((start, sum(capacity[start])))
         while queue.qsize():
             front = queue.get()
             idx, current_flow = front
-            if idx == sink:
+            if idx == end:
                 tmp = current_flow
                 break
             for nxt in range(vertices):
@@ -137,11 +162,11 @@ def edmonds_karp(
                     queue.put(
                         (nxt, min(current_flow, capacity[idx][nxt] - flow[idx][nxt]))
                     )
-        if par[sink] == -1:
+        if par[end] == -1:
             break
         ret += tmp
-        parent = par[sink]
-        idx = sink
+        parent = par[end]
+        idx = end
         while parent != -1:
             flow[parent][idx] += tmp
             flow[idx][parent] -= tmp
@@ -221,9 +246,15 @@ def _dinic_dfs(
     return 0
 
 
-def dinic(
-    capacity: list[list[int]] | WeightedInput[Any], source: Any, sink: Any
-) -> int:
+@overload
+def dinic(capacity: list[list[int]], source: int, sink: int) -> int: ...
+
+
+@overload
+def dinic(capacity: WeightedInput[V], source: V, sink: V) -> int: ...
+
+
+def dinic(capacity: list[list[int]] | WeightedInput[V], source: V, sink: V) -> int:
     """Compute maximum flow using Dinic's algorithm.
 
     Args:
@@ -238,10 +269,8 @@ def dinic(
         >>> dinic([[0, 10, 0], [0, 0, 10], [0, 0, 0]], 0, 2)
         10
     """
-    if not isinstance(capacity, list):
-        labels, capacity = capacity_matrix(capacity)
-        source, sink = labels.index(source), labels.index(sink)
-    if source == sink:
+    capacity, start, end = _network(capacity, source, sink)
+    if start == end:
         return 0
     vertices = len(capacity)
     flow = [[0] * vertices for _ in range(vertices)]
@@ -249,11 +278,11 @@ def dinic(
     while True:
         level = [-1 for _ in range(vertices)]
         work = [0 for _ in range(vertices)]
-        if not _dinic_bfs(capacity, flow, level, source, sink):
+        if not _dinic_bfs(capacity, flow, level, start, end):
             break
         while True:
             tmp = _dinic_dfs(
-                capacity, flow, level, source, sink, work, sum(capacity[source])
+                capacity, flow, level, start, end, work, sum(capacity[start])
             )
             if tmp > 0:
                 ret += tmp

@@ -13,14 +13,17 @@ Complexity:
 
 from __future__ import annotations
 
-from typing import Any
+from collections.abc import Hashable
+from typing import TypeVar
+
+T = TypeVar("T", bound=Hashable)
 
 
-def top_1(array: list[Any]) -> list[Any]:
+def top_1(array: list[T]) -> list[T]:
     """Find the statistical mode(s) of an array.
 
     Args:
-        array: Input list of comparable elements.
+        array: Input list of hashable elements.
 
     Returns:
         List of element(s) with the highest frequency.
@@ -29,7 +32,7 @@ def top_1(array: list[Any]) -> list[Any]:
         >>> top_1([1, 1, 2, 2, 3])
         [1, 2]
     """
-    frequency: dict[Any, int] = {}
+    frequency: dict[T, int] = {}
     for element in array:
         if element in frequency:
             frequency[element] += 1
