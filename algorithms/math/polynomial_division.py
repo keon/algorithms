@@ -26,7 +26,8 @@ def polynomial_division(
         msg = "Cannot divide by zero polynomial"
         raise ZeroDivisionError(msg)
     dividend = [float(c) for c in dividend]
-    divisor = [float(c) for c in divisor]
+    lead = next(i for i, value in enumerate(divisor) if value != 0)
+    divisor = [float(c) for c in divisor[lead:]]
     remainder = list(dividend)
     quotient: list[float] = []
     divisor_lead = divisor[0]
@@ -36,8 +37,8 @@ def polynomial_division(
         quotient.append(coeff)
         for j in range(len(divisor)):
             remainder[i + j] -= coeff * divisor[j]
-    # The remainder is the tail of the array
-    remainder = remainder[len_diff + 1 :]
+    # A shorter dividend remains intact when no division step was possible.
+    remainder = remainder[len(quotient) :]
     if not remainder:
         remainder = [0.0]
     return quotient, remainder

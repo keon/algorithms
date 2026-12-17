@@ -436,5 +436,31 @@ class TestSortMatrixDiagonally(unittest.TestCase):
         )
 
 
+def test_paths_and_rectangular_search():
+    from algorithms.matrix.count_paths import count_paths
+    from algorithms.matrix.search_in_sorted_matrix import search_in_a_sorted_matrix
+
+    assert count_paths(2, 5) == 5
+    assert count_paths(0, 3) == -1
+    matrix = [[0, 3, 6], [1, 4, 7]]
+    assert search_in_a_sorted_matrix(matrix, 2, 3, 6)
+    assert not search_in_a_sorted_matrix(matrix, 2, 3, 2)
+
+
+def test_sparse_product_dimensions():
+    import pytest
+
+    from algorithms.matrix.sparse_mul import sparse_multiply
+
+    assert sparse_multiply([[2, 0], [0, -1]], [[3], [4]]) == [[6], [-4]]
+    assert sparse_multiply(None, [[1]]) is None
+    assert sparse_multiply([[], []], []) == [[], []]
+    assert sparse_multiply([], []) == []
+    with pytest.raises(ValueError):
+        sparse_multiply([[1], []], [[2]])
+    with pytest.raises(ValueError):
+        sparse_multiply([[1]], [])
+
+
 if __name__ == "__main__":
     unittest.main()

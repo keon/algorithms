@@ -9,10 +9,12 @@ Reference: https://en.wikipedia.org/wiki/Gale%E2%80%93Shapley_algorithm
 
 Complexity:
     Time:  O(n^2)
-    Space: O(n)
+    Space: O(n^2) to index preference ranks
 """
 
 from __future__ import annotations
+
+from collections import deque
 
 
 def gale_shapley(
@@ -36,12 +38,16 @@ def gale_shapley(
         >>> sorted(gale_shapley(men, women).items())
         [('M1', 'W2'), ('M2', 'W1')]
     """
-    men_available: list[str] = list(men.keys())
+    ranks = {
+        woman: {man: i for i, man in enumerate(preferences)}
+        for woman, preferences in women.items()
+    }
+    men_available = deque(men)
     married: dict[str, str] = {}
     proposal_counts: dict[str, int] = {man: 0 for man in men}
 
     while men_available:
-        man = men_available.pop(0)
+        man = men_available.popleft()
         woman = men[man][proposal_counts[man]]
         proposal_counts[man] += 1
 
@@ -49,7 +55,7 @@ def gale_shapley(
             married[woman] = man
         else:
             current_partner = married[woman]
-            if women[woman].index(man) < women[woman].index(current_partner):
+            if ranks[woman][man] < ranks[woman][current_partner]:
                 married[woman] = man
                 men_available.append(current_partner)
             else:

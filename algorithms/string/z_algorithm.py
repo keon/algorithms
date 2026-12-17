@@ -36,4 +36,5 @@ def z_search(text: str, pattern: str) -> list[int]:
     concat = pattern + "$" + text
     z = compute_z_array(concat)
     m = len(pattern)
-    return [i - m - 1 for i in range(m + 1, len(concat)) if z[i] == m]
+    # A literal '$' can extend a match beyond the pattern boundary.
+    return [i - m - 1 for i in range(m + 1, len(concat)) if z[i] >= m]
