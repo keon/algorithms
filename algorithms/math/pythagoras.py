@@ -13,6 +13,8 @@ Complexity:
 
 from __future__ import annotations
 
+from math import hypot, sqrt
+
 
 def pythagoras(
     opposite: float | str, adjacent: float | str, hypotenuse: float | str
@@ -36,24 +38,30 @@ def pythagoras(
         >>> pythagoras(3, 4, "?")
         'Hypotenuse = 5.0'
     """
+    if any(
+        side < 0
+        for side in (opposite, adjacent, hypotenuse)
+        if not isinstance(side, str)
+    ):
+        raise ValueError("Side lengths must be nonnegative")
     if (
         opposite == "?"
         and not isinstance(adjacent, str)
         and not isinstance(hypotenuse, str)
     ):
-        return "Opposite = " + str((hypotenuse**2 - adjacent**2) ** 0.5)
+        return "Opposite = " + str(sqrt(hypotenuse**2 - adjacent**2))
     if (
         adjacent == "?"
         and not isinstance(opposite, str)
         and not isinstance(hypotenuse, str)
     ):
-        return "Adjacent = " + str((hypotenuse**2 - opposite**2) ** 0.5)
+        return "Adjacent = " + str(sqrt(hypotenuse**2 - opposite**2))
     if (
         hypotenuse == "?"
         and not isinstance(opposite, str)
         and not isinstance(adjacent, str)
     ):
-        return "Hypotenuse = " + str((opposite**2 + adjacent**2) ** 0.5)
+        return "Hypotenuse = " + str(hypot(opposite, adjacent))
     if "?" in (opposite, adjacent, hypotenuse):
         raise ValueError("invalid argument(s) were given.")
     return "You already know the answer!"

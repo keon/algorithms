@@ -291,6 +291,12 @@ class TestPlusOne(unittest.TestCase):
 
 
 class TestRemoveDuplicate(unittest.TestCase):
+    def test_nested_unhashable_duplicates(self):
+        first = ([1],)
+        result = remove_duplicates([first, ([1],), {2}, frozenset({2}), [3], [3]])
+        self.assertEqual(result, [first, {2}, [3]])
+        self.assertIs(result[0], first)
+
     def test_remove_duplicates(self):
         self.assertListEqual(
             remove_duplicates(

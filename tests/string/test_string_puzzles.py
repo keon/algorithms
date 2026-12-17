@@ -86,6 +86,9 @@ class TestCountBinarySubstring(unittest.TestCase):
 
 class TestFirstUniqueChar(unittest.TestCase):
     def test_first_unique_char(self):
+        self.assertEqual(-1, first_unique_char(""))
+        self.assertEqual(-1, first_unique_char("abba"))
+        self.assertEqual(0, first_unique_char("a"))
         self.assertEqual(0, first_unique_char("leetcode"))
         self.assertEqual(2, first_unique_char("loveleetcode"))
 

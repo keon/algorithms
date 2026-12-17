@@ -1,11 +1,20 @@
 import unittest
+from io import BytesIO
 from pathlib import Path
 from random import Random
 
 from algorithms.compression.elias import elias_delta, elias_gamma
-from algorithms.compression.huffman_coding import HuffmanCoding
+from algorithms.compression.huffman_coding import HuffmanCoding, HuffmanWriter
 from algorithms.compression.lzw_compression import lzw_decode, lzw_encode
 from algorithms.compression.rle_compression import decode_rle, encode_rle
+
+
+def test_huffman_writer_emits_eight_bits_per_character() -> None:
+    output = BytesIO()
+    writer = HuffmanWriter(output)
+    for code in (0, 65, 255):
+        writer.write_char(chr(code))
+    assert output.getvalue() == bytes([0, 65, 255])
 
 
 def test_huffman_coding(tmp_path: Path) -> None:

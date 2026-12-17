@@ -137,4 +137,32 @@ def test_textbook_key_round_trip():
     from algorithms.math.rsa import decrypt, encrypt, generate_key
 
     n, e, d = generate_key(16)
+    assert n.bit_length() == 16
     assert decrypt(encrypt(42, e, n), d, n) == 42
+
+
+def test_textbook_key_retries_equal_primes(monkeypatch):
+    from algorithms.math.rsa import decrypt, encrypt, generate_key
+
+    # The first pair is 13 and 13. The next pair is 11 and 13.
+    draws = iter([3, 5, 5, 3, 5])
+    monkeypatch.setattr("secrets.randbelow", lambda bound: next(draws))
+    n, e, d = generate_key(8)
+    assert n == 143
+    assert all(decrypt(encrypt(i, e, n), d, n) == i for i in range(n))
+    with pytest.raises(ValueError):
+        generate_key(4)
+
+
+def test_geometry_invalid_inputs_and_missing_legs():
+    from algorithms.math.chebyshev_distance import chebyshev_distance
+    from algorithms.math.pythagoras import pythagoras
+
+    with pytest.raises(ValueError):
+        chebyshev_distance((1, 2), (1,))
+    assert pythagoras("?", 4, 5) == "Opposite = 3.0"
+    assert pythagoras(3, "?", 5) == "Adjacent = 4.0"
+    assert pythagoras(3, 4, 5) == "You already know the answer!"
+    for sides in [("?", 5, 3), (5, "?", 3), ("?", "?", 5), (-1, 2, "?")]:
+        with pytest.raises(ValueError):
+            pythagoras(*sides)

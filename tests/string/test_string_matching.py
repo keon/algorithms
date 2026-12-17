@@ -135,6 +135,13 @@ class TestOneEditDistance(unittest.TestCase):
         unittest {[type]} -- [description]
     """
 
+    def test_insertions_and_deletions_are_symmetric(self):
+        for check in (is_one_edit, is_one_edit2):
+            for a, b in [("", "a"), ("ac", "abc"), ("a", "ab")]:
+                self.assertTrue(check(a, b))
+                self.assertTrue(check(b, a))
+            self.assertFalse(check("a", "abc"))
+
     def test_is_one_edit(self):
         self.assertTrue(is_one_edit("abc", "abd"))
         self.assertFalse(is_one_edit("abc", "aed"))

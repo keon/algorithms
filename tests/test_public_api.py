@@ -357,6 +357,7 @@ def test_sequence_and_callback_types() -> None:
     assert find_words([["#"], ["a", "b"]], ["#a", "ab#"]) == ["#a"]
     intervals = [Interval(2, 5), Interval(5, 7)]
     assert list(intervals[0]) == [2, 3, 4]
+    assert Interval.print_intervals(intervals) == "Interval (2, 5)Interval (5, 7)"
     assert can_attend_meetings(intervals)
     assert not can_attend_meetings([(2, 5), (4, 7)])
     assert merge_intervals(None) is None
