@@ -1,4 +1,8 @@
-"""Interleave two iterables using a FIFO of active iterators."""
+"""Interleave two iterables using a FIFO of active iterators.
+
+The iterator keeps O(1) pending entries and uses O(1) queue operations per item,
+in addition to advancing the source.
+"""
 
 from __future__ import annotations
 

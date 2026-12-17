@@ -1,5 +1,7 @@
 """Count nodes that are left children.
 
+Visiting n nodes takes O(n) time and O(h) call stack space for height h.
+
 >>> from algorithms import TreeNode
 >>> count_left_node(TreeNode(2, TreeNode(1), TreeNode(3)))
 1

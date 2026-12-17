@@ -12,6 +12,16 @@ search(“pad”) -> false
 search(“bad”) -> true
 search(“.ad”) -> true
 search(“b..”) -> true
+
+For a word of length k, insertion and exact lookup in the trie cost O(k). A
+wildcard query can visit every node in its matching prefixes. Slicing the
+remaining pattern costs up to O(k) per visited node. The length-indexed version
+can compare all m words of length k in O(mk) time.
+
+>>> words = WordDictionary()
+>>> words.add_word("cat")
+>>> words.search("c.t"), words.search("c.")
+(True, False)
 """
 
 from __future__ import annotations

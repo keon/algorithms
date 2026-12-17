@@ -12,6 +12,11 @@ Return the sequence of moves (U/D/L/R/!) to spell a target word
 starting from 'a'.
 
 Inspired by PR #897 (chnttx).
+
+Each character needs a bounded number of moves. Time and output space are O(n).
+
+>>> alphabet_board_path("az")
+'!DDDDD!'
 """
 
 from __future__ import annotations

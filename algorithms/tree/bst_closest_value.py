@@ -1,4 +1,12 @@
-"""Find the closest value on a binary search path."""
+"""Find the closest value on a binary search path.
+
+Walking one path takes O(h) time for height h and O(1) extra space.
+
+>>> from algorithms.data_structures import ArrayTree
+>>> tree = ArrayTree([2, 1, 3])
+>>> closest_value(tree, 2.8)
+3
+"""
 
 from algorithms.data_structures.tree import TreeInput, tree_root
 

@@ -17,6 +17,14 @@ return its zigzag level order traversal as:
   [20,9],
   [15,7]
 ]
+
+Visiting n nodes takes O(n) time and O(n) result space. The pending level uses
+O(w) space for maximum width w.
+
+>>> from algorithms.data_structures import ArrayTree
+>>> tree = ArrayTree([2, 1, 3])
+>>> zigzag_level(tree)
+[[2], [3, 1]]
 """
 
 from algorithms.data_structures.tree import TreeInput, tree_root

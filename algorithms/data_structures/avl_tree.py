@@ -1,4 +1,13 @@
-"""AVL tree with a height and balance factor stored per subtree."""
+"""AVL tree with a height and balance factor stored per subtree.
+
+Insertion and deletion take O(log n) time. Traversing all n keys takes O(n) time.
+
+>>> tree = AvlTree()
+>>> for value in (3, 1, 2):
+...     tree.insert(value)
+>>> tree.in_order_traverse()
+[1, 2, 3]
+"""
 
 from __future__ import annotations
 

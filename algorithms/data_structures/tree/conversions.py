@@ -1,4 +1,7 @@
-"""Copy binary trees into linked nodes or compact level-order arrays."""
+"""Copy binary trees into linked nodes or compact level-order arrays.
+
+Both conversions take O(n) time and O(n) space including the result.
+"""
 
 from collections import deque
 

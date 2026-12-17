@@ -1,42 +1,14 @@
-"""
-Given a root node reference of a BST and a key, delete the node
-with the given key in the BST. Return the root node reference
-(possibly updated) of the BST.
+"""Delete a key from a binary search tree and return the resulting root.
 
-Basically, the deletion can be divided into two stages:
+Deletion in a linked tree or search tree container follows O(h) nodes for
+height h. Other representations require an O(n) copy to preserve the source.
 
-Search for a node to remove.
-If the node is found, delete the node.
-Note: Time complexity should be O(height of tree).
-
-Example:
-
-root = [5,3,6,2,4,null,7]
-key = 3
-
-    5
-   / \
-  3   6
- / \\   \
-2   4   7
-
-Given key to delete is 3. So we find the node with value 3 and delete it.
-
-One valid answer is [5,4,6,2,null,null,7], shown in the following BST.
-
-    5
-   / \
-  4   6
- /     \
-2       7
-
-Another valid answer is [5,2,6,null,4,null,7].
-
-    5
-   / \
-  2   6
-   \\   \
-    4   7
+>>> from algorithms.data_structures import ArrayTree, to_level_order
+>>> tree = ArrayTree([2, 1, 3])
+>>> to_level_order(Solution().delete_node(tree, 3))
+[2, 1]
+>>> to_level_order(tree)
+[2, 1, 3]
 """
 
 from algorithms.data_structures import BST, AvlTree, RBTree

@@ -1,4 +1,12 @@
-"""Read-only binary tree interfaces shared by linked and indexed trees."""
+"""Read-only binary tree interfaces shared by linked and indexed trees.
+
+Reading the root of a built-in representation takes O(1) time and space.
+
+>>> from algorithms.data_structures import ArrayTree
+>>> tree = ArrayTree([3, 1])
+>>> tree_root(tree) is tree.node(0)
+True
+"""
 
 from __future__ import annotations
 

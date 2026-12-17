@@ -1,4 +1,8 @@
-"""Dense adjacency matrix with explicit labels and infinity for missing edges."""
+"""Dense adjacency matrix with explicit labels and infinity for missing edges.
+
+The matrix takes O(V^2) space. For existing vertices, accessing one cell takes
+O(1) expected time and scanning a row takes O(V) time.
+"""
 
 from __future__ import annotations
 

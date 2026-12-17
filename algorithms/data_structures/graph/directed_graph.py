@@ -1,4 +1,12 @@
-"""Explicit vertices and directed edges for object-based algorithms."""
+"""Explicit vertices and directed edges for object-based algorithms.
+
+The graph stores O(V + E) objects. Appending an edge takes amortized O(1) time
+with expected constant-time name lookup.
+
+>>> graph = DirectedGraph({"s": ["t"]})
+>>> list(graph.neighbors("s"))
+['t']
+"""
 
 from __future__ import annotations
 

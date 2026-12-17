@@ -9,6 +9,13 @@ tree (BST), we need to ensure that:
        keys greater than the node's key.
     3. Both the left and right subtrees must also be binary
        search trees.
+
+Visiting n nodes takes O(n) time and O(h) call stack space for height h.
+
+>>> from algorithms.data_structures import ArrayTree
+>>> tree = ArrayTree([2, 1, 3])
+>>> validate_bst(tree)
+(True, 1, 3)
 """
 # ===============================================================================
 

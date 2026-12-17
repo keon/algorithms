@@ -1,5 +1,11 @@
-"""
-Time complexity : O(n)
+"""Visit a binary tree in preorder order (root, left subtree, right subtree).
+
+Both traversals take O(n) time and use O(h) stack space for height h.
+
+>>> from algorithms.data_structures import ArrayTree
+>>> tree = ArrayTree([2, 1, 3])
+>>> preorder(tree)
+[2, 1, 3]
 """
 
 from algorithms.data_structures.tree import Node as Node

@@ -10,6 +10,11 @@ Reference: https://en.wikipedia.org/wiki/Strongly_connected_component
 Complexity:
     Time:  O(V + E)
     Space: O(V + E)
+
+>>> is_strongly_connected({0: [1], 1: [0]})
+True
+>>> is_strongly_connected({0: [1], 1: []})
+False
 """
 
 from __future__ import annotations

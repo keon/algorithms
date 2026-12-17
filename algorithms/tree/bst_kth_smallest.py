@@ -1,3 +1,15 @@
+"""Return the value at one-based rank k in a search tree.
+Out-of-range ranks raise IndexError.
+
+The iterative search takes O(h + k) time and O(h) space for height h. The
+recursive solution collects all n values in O(n) time and space.
+
+>>> from algorithms.data_structures import ArrayTree
+>>> tree = ArrayTree([2, 1, 3])
+>>> kth_smallest(tree, 2)
+2
+"""
+
 from algorithms.data_structures.tree import BinaryNode, TreeInput, tree_root
 from algorithms.data_structures.tree import Node as Node
 from algorithms.data_structures.tree import TreeNode as TreeNode

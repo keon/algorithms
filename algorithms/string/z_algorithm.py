@@ -6,6 +6,9 @@ pattern + '$' + text, occurrences of the pattern correspond to positions
 where Z[i] == len(pattern).
 
 Inspired by PR #930 (Simranstha045).
+
+>>> z_search("aaaa", "aa")
+[0, 1, 2]
 """
 
 from __future__ import annotations

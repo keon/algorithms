@@ -1,4 +1,8 @@
-"""Invert a binary tree by swapping the children of every node."""
+"""Invert a binary tree by swapping the children of every node.
+
+Mirroring takes O(n) time. Editing linked nodes needs O(h) stack space for height
+h. Copying a container needs O(n) additional space.
+"""
 
 from typing import overload
 

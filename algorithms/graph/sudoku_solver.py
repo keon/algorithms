@@ -9,6 +9,13 @@ Reference: https://leetcode.com/problems/sudoku-solver/
 Complexity:
     Time:  O(9^(empty cells)) worst case
     Space: O(N^2)
+
+>>> board = [list(".........") for _ in range(9)]
+>>> board[0] = list("12345678.")
+>>> Sudoku(board, 9, 9).solve()
+True
+>>> board[0][-1]
+'9'
 """
 
 from __future__ import annotations

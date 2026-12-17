@@ -1,5 +1,7 @@
 """Weight each value by its depth, starting at one for the root.
 
+Visiting n nodes takes O(n) time and O(h) call stack space for height h.
+
 >>> from algorithms import TreeNode
 >>> depth_sum(TreeNode(2, TreeNode(1), TreeNode(3)), 2)
 10

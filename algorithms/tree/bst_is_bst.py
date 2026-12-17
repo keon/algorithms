@@ -18,6 +18,13 @@ Example 2:
    / \
   2   3
 Binary tree [1,2,3], return false.
+
+An in-order scan takes O(n) time and O(h) stack space for height h.
+
+>>> from algorithms.data_structures import ArrayTree
+>>> tree = ArrayTree([2, 1, 3])
+>>> is_bst(tree), is_bst(ArrayTree([2, 2]))
+(True, False)
 """
 
 from algorithms.data_structures.tree import BinaryNode, TreeInput, tree_root

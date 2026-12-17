@@ -1,5 +1,7 @@
 """Count missing child references, counting the empty tree once.
 
+Visiting n nodes takes O(n) time and O(h) call stack space for height h.
+
 >>> from algorithms import TreeNode
 >>> num_empty(TreeNode(2, TreeNode(1)))
 3

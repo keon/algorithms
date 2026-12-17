@@ -1,4 +1,8 @@
-"""Dictionary-backed adjacency lists for sparse graphs."""
+"""Dictionary-backed adjacency lists for sparse graphs.
+
+Storage takes O(V + E) space. Adding an edge takes O(1) expected time. Scanning a
+row costs O(1 + d) for d outgoing neighbors.
+"""
 
 from __future__ import annotations
 

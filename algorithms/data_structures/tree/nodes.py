@@ -1,4 +1,7 @@
-"""Linked binary tree nodes."""
+"""Linked binary tree nodes.
+
+Each node uses O(1) space and provides O(1) access to either child.
+"""
 
 from __future__ import annotations
 

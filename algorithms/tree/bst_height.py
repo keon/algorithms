@@ -1,5 +1,7 @@
 """Return the number of nodes in the longest root-to-leaf path.
 
+Visiting n nodes takes O(n) time and O(h) call stack space for height h.
+
 >>> from algorithms import TreeNode
 >>> height(TreeNode(2, TreeNode(1)))
 2

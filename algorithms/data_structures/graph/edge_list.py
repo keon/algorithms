@@ -1,4 +1,8 @@
-"""Edge lists preserve parallel edges and isolated vertices."""
+"""Edge lists preserve parallel edges and isolated vertices.
+
+Appending an edge takes amortized O(1) time. The first neighbor query after a
+change rebuilds an O(V + E) index.
+"""
 
 from __future__ import annotations
 

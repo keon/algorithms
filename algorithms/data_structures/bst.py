@@ -11,6 +11,12 @@ Operations and complexities (n = number of nodes):
     - preorder:  O(n)
     - inorder:   O(n)
     - postorder: O(n)
+
+>>> tree = BST()
+>>> tree.insert(4)
+True
+>>> tree.search(4), tree.search(3)
+(True, False)
 """
 
 from __future__ import annotations

@@ -1,4 +1,12 @@
-"""Preorder encoding with an explicit # for each missing child."""
+"""Preorder encoding with an explicit # for each missing child.
+
+Both operations use O(n) time and space for n bounded-size values.
+
+>>> from algorithms.data_structures import ArrayTree
+>>> tree = ArrayTree([2, 1, 3])
+>>> serialize(deserialize(serialize(tree)))
+'2 1 # # 3 # #'
+"""
 
 from algorithms.data_structures.tree import TreeInput, TreeNode, tree_root
 

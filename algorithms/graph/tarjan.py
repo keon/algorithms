@@ -8,6 +8,10 @@ Reference: https://en.wikipedia.org/wiki/Tarjan%27s_strongly_connected_component
 Complexity:
     Time:  O(V + E)
     Space: O(V + E)
+
+>>> graph = {0: [1], 1: [0, 2], 2: []}
+>>> sorted(sorted(group) for group in Tarjan(graph).sccs)
+[[0, 1], [2]]
 """
 
 from __future__ import annotations

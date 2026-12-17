@@ -1,4 +1,8 @@
-"""Binary trees with children addressed by array position or integer ID."""
+"""Binary trees with children addressed by array position or integer ID.
+
+Construction uses O(n) time and space for n supplied positions or vertices. Each
+child lookup takes O(1) time on average.
+"""
 
 from __future__ import annotations
 

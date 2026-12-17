@@ -1,5 +1,12 @@
-"""
-Time complexity : O(n)
+"""Visit a binary tree in postorder order (left subtree, right subtree, root).
+
+Both traversals take O(n) time and use O(h) stack space for height h.
+The iterative traversal also buffers O(n) values in reverse order.
+
+>>> from algorithms.data_structures import ArrayTree
+>>> tree = ArrayTree([2, 1, 3])
+>>> postorder(tree)
+[1, 3, 2]
 """
 
 from algorithms.data_structures.tree import Node as Node

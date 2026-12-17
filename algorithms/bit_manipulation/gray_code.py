@@ -4,6 +4,9 @@ A Gray code is an ordering of binary numbers such that successive values
 differ in exactly one bit. Used in error correction and rotary encoders.
 
 Inspired by PR #932 (Simranstha045).
+
+Generating the sequence takes O(2^n) integer operations and output slots. Decoding
+one n-bit value takes O(n) shifts and O(1) extra integers.
 """
 
 from __future__ import annotations

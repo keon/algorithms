@@ -1,4 +1,8 @@
-"""A stack that keeps the largest integer on top using a second stack."""
+"""A stack that keeps the largest integer on top using a second stack.
+
+One push can move all n existing entries, taking O(n) time and auxiliary space.
+Reading or removing the largest entry takes O(1) time.
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,14 @@
-"""Iterate over a search tree in sorted order with a stack of ancestors."""
+"""Iterate over a search tree in sorted order with a stack of ancestors.
+
+Initialization and storage cost O(h) for height h. Each step takes amortized O(1)
+time over the traversal.
+
+>>> from algorithms.data_structures import ArrayTree
+>>> tree = ArrayTree([2, 1, 3])
+>>> it = BSTIterator(tree)
+>>> it.next(), it.next(), it.next(), it.has_next()
+(1, 2, 3, False)
+"""
 
 from algorithms.data_structures.tree import BinaryNode, TreeInput, tree_root
 

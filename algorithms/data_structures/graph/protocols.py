@@ -1,4 +1,13 @@
-"""Read-only graph interfaces. Vertex labels must be hashable."""
+"""Read-only graph interfaces. Vertex labels must be hashable.
+
+Traversal cost depends on storage. Scanning all vertices and outgoing edges costs
+O(V + E) for adjacency lists and O(V^2) for dense matrices.
+
+>>> from algorithms.data_structures import EdgeList
+>>> graph = EdgeList([(0, 1, 2)])
+>>> isinstance(graph, GraphLike) and isinstance(graph, WeightedGraphLike)
+True
+"""
 
 from collections.abc import Hashable, Iterable
 from typing import Protocol, TypeVar, runtime_checkable

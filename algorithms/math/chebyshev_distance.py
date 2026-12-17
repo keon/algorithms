@@ -3,6 +3,8 @@
 Also known as chessboard distance, it is the maximum absolute difference
 across coordinates. In chess, it is the minimum number of moves a king
 needs to travel between two squares.
+
+Comparing two points in d dimensions takes O(d) time and O(1) extra space.
 """
 
 from __future__ import annotations

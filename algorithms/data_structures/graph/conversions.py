@@ -1,4 +1,13 @@
-"""Explicit conversions preserve vertex order and reject implicit edge loss."""
+"""Explicit conversions preserve vertex order and reject implicit edge loss.
+
+Reading a list or edge representation takes O(V + E) expected time. Reading or
+building a dense matrix also requires O(V^2) cell visits.
+
+>>> from algorithms.data_structures import EdgeList
+>>> graph = EdgeList([("a", "b", 2), ("a", "b", 3)])
+>>> graph.to_adjacency_list(parallel="sum")["a"]
+{'b': 5}
+"""
 
 from __future__ import annotations
 

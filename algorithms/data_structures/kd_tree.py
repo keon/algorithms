@@ -3,6 +3,9 @@
 Supports efficient nearest-neighbour and range queries.
 
 Inspired by PR #915 (gjones1077).
+
+For a fixed dimension, sorting each level builds the tree in O(n log^2 n) time and
+O(n) space. A nearest-neighbor search can visit all n points.
 """
 
 from __future__ import annotations

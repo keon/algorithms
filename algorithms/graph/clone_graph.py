@@ -9,6 +9,11 @@ Reference: https://leetcode.com/problems/clone-graph/
 Complexity:
     Time:  O(V + E)
     Space: O(V)
+
+>>> graph = {0: [1], 1: [0]}
+>>> copy = clone_graph(graph)
+>>> copy == graph and copy[0] is not graph[0]
+True
 """
 
 from __future__ import annotations

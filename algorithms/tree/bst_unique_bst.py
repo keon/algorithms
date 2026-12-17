@@ -10,6 +10,11 @@ Given n = 3, there are a total of 5 unique BST's.
      3     2     1      1   3      2
     /     /       \\                 \
    2     1         2                 3
+
+The dynamic program uses O(n^2) arithmetic operations and O(n) entries.
+
+>>> num_trees(0), num_trees(3)
+(1, 5)
 """
 
 """

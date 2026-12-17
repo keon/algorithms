@@ -10,6 +10,16 @@ Reference: https://en.wikipedia.org/wiki/Huffman_coding
 Complexity:
     Time:  O(n log n) for encoding (heap operations)
     Space: O(n) for the code table
+
+>>> from pathlib import Path
+>>> from tempfile import TemporaryDirectory
+>>> with TemporaryDirectory() as folder:
+...     source, packed, restored = (Path(folder) / name for name in ("s", "p", "r"))
+...     _ = source.write_bytes(b"banana")
+...     HuffmanCoding.encode_file(str(source), str(packed))
+...     HuffmanCoding.decode_file(str(packed), str(restored))
+...     restored.read_bytes()
+b'banana'
 """
 
 from __future__ import annotations

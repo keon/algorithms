@@ -5,6 +5,9 @@ Polynomials are represented as lists of coefficients from highest to lowest
 degree.  E.g. [1, -3, 2] represents x^2 - 3x + 2.
 
 Inspired by PR #840 (KTH-Software-Engineering-DD2480).
+
+For n dividend and m divisor coefficients, division takes O(n + m + n*m) time and
+O(n + m) storage.
 """
 
 from __future__ import annotations
