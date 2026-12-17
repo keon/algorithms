@@ -9,10 +9,12 @@ Reference: https://leetcode.com/problems/word-search-ii/
 
 Complexity:
     Time:  O(M * N * 4^L) where M*N is board size, L is max word length
-    Space: O(W * L) for the trie, where W is number of words
+    Space: O(W * L + M * N) for W words and the visited grid
 """
 
 from __future__ import annotations
+
+from algorithms.data_structures.trie import Trie, TrieNode
 
 
 def find_words(board: list[list[str]], words: list[str]) -> list[str]:
@@ -33,22 +35,15 @@ def find_words(board: list[list[str]], words: list[str]) -> list[str]:
         >>> sorted(find_words(board, ['eat', 'oath']))
         ['eat']
     """
-    trie: dict = {}
+    trie = Trie()
     for word in words:
-        current_node = trie
-        for char in word:
-            if char not in current_node:
-                current_node[char] = {}
-            current_node = current_node[char]
-        current_node["#"] = "#"
+        trie.insert(word)
 
     found: set[str] = set()
-    used = [[False] * len(board[0]) for _ in range(len(board))] if board else []
-
+    used = [[False] * len(row) for row in board]
     for row in range(len(board)):
-        for col in range(len(board[0])):
-            _backtrack(board, row, col, trie, "", used, found)
-
+        for col in range(len(board[row])):
+            _backtrack(board, row, col, trie.root, "", used, found)
     return list(found)
 
 
@@ -56,31 +51,21 @@ def _backtrack(
     board: list[list[str]],
     row: int,
     col: int,
-    trie: dict,
+    trie: TrieNode,
     prefix: str,
     used: list[list[bool]],
     found: set[str],
 ) -> None:
     """Recursively search the board for words matching the trie."""
-    if "#" in trie:
+    if trie.is_word:
         found.add(prefix)
-
-    if row < 0 or row >= len(board) or col < 0 or col >= len(board[0]):
+    if not (0 <= row < len(board) and 0 <= col < len(board[row])) or used[row][col]:
         return
-
-    if not used[row][col] and board[row][col] in trie:
-        used[row][col] = True
-        next_char = board[row][col]
-        _backtrack(
-            board, row + 1, col, trie[next_char], prefix + next_char, used, found
-        )
-        _backtrack(
-            board, row, col + 1, trie[next_char], prefix + next_char, used, found
-        )
-        _backtrack(
-            board, row - 1, col, trie[next_char], prefix + next_char, used, found
-        )
-        _backtrack(
-            board, row, col - 1, trie[next_char], prefix + next_char, used, found
-        )
-        used[row][col] = False
+    char = board[row][col]
+    child = trie.children.get(char)
+    if child is None:
+        return
+    used[row][col] = True
+    for dr, dc in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+        _backtrack(board, row + dr, col + dc, child, prefix + char, used, found)
+    used[row][col] = False

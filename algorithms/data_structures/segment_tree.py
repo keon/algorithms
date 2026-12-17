@@ -1,55 +1,58 @@
-"""
-Segment_tree creates a segment tree with a given array and function,
-allowing queries to be done later in log(N) time
-function takes 2 values and returns a same type value
+"""Recursive segment tree for inclusive range queries.
+
+The combining function must be associative. Empty ranges return None.
+Construction takes O(n) time and space. Each query takes O(log n) time.
+
+>>> tree = SegmentTree([2, 4, 5, 3, 4], max)
+>>> tree.query(2, 4)
+5
+>>> tree.query(5, 6) is None
+True
 """
 
+from __future__ import annotations
 
-class SegmentTree:
-    def __init__(self, arr, function):
-        self.segment = [0 for x in range(3 * len(arr) + 3)]
+from collections.abc import Callable, Sequence
+from typing import Generic, TypeVar
+
+T = TypeVar("T")
+
+
+class SegmentTree(Generic[T]):
+    def __init__(self, arr: Sequence[T], function: Callable[[T, T], T]) -> None:
         self.arr = arr
         self.fn = function
+        # A partial final level still needs slots up to its rightmost child.
+        leaves = 1 << (len(arr) - 1).bit_length() if arr else 0
+        self.segment: list[T] = [arr[0]] * (2 * leaves - 1) if arr else []
         self.make_tree(0, 0, len(arr) - 1)
 
-    def make_tree(self, i, left, r):
+    def make_tree(self, i: int, left: int, r: int) -> None:
         if left == r:
             self.segment[i] = self.arr[left]
         elif left < r:
-            self.make_tree(2 * i + 1, left, int((left + r) / 2))
-            self.make_tree(2 * i + 2, int((left + r) / 2) + 1, r)
-            self.segment[i] = self.fn(
-                self.segment[2 * i + 1], self.segment[2 * i + 2]
-            )
+            mid = (left + r) // 2
+            self.make_tree(2 * i + 1, left, mid)
+            self.make_tree(2 * i + 2, mid + 1, r)
+            self.segment[i] = self.fn(self.segment[2 * i + 1], self.segment[2 * i + 2])
 
-    def __query(self, i, low, high, left, r):
-        if left > high or r < low or low > high or left > r:
-            return None
-        if left <= low and r >= high:
+    def __query(self, i: int, low: int, high: int, left: int, r: int) -> T:
+        """Query a nonempty subrange contained in [low, high]."""
+        if left == low and r == high:
             return self.segment[i]
-        val1 = self.__query(2 * i + 1, low, int((low + high) / 2), left, r)
-        val2 = self.__query(
-            2 * i + 2, int((low + high + 2) / 2), high, left, r
+        mid = (low + high) // 2
+        if r <= mid:
+            return self.__query(2 * i + 1, low, mid, left, r)
+        if left > mid:
+            return self.__query(2 * i + 2, mid + 1, high, left, r)
+        return self.fn(
+            self.__query(2 * i + 1, low, mid, left, mid),
+            self.__query(2 * i + 2, mid + 1, high, mid + 1, r),
         )
-        print(low, high, " returned ", val1, val2)
-        if val1 is not None:
-            if val2 is not None:
-                return self.fn(val1, val2)
-            return val1
-        return val2
 
-    def query(self, low, high):
+    def query(self, low: int, high: int) -> T | None:
+        """Combine the part of [low, high] that lies in the tree, in input order."""
+        low, high = max(0, low), min(len(self.arr) - 1, high)
+        if low > high:
+            return None
         return self.__query(0, 0, len(self.arr) - 1, low, high)
-
-
-"""
-Example -
-mytree = SegmentTree([2,4,5,3,4],max)
-mytree.query(2,4)
-mytree.query(0,3) ...
-
-mytree = SegmentTree([4,5,2,3,4,43,3],sum)
-mytree.query(1,8)
-...
-
-"""

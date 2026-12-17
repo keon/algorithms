@@ -26,20 +26,34 @@ Compared with Segment Tree, Binary Indexed Tree requires less
 space and is easier to implement.
 """
 
+from collections.abc import MutableSequence, Sequence
+from typing import Generic, TypeVar
 
-class Fenwick_Tree:  # noqa: N801
-    def __init__(self, freq):
-        self.arr = freq
+T = TypeVar("T", int, float)
+
+
+class Fenwick_Tree(Generic[T]):  # noqa: N801
+    """Inclusive prefix sums with zero-based updates.
+
+    >>> tree = Fenwick_Tree([2, 1, 3])
+    >>> sums = tree.construct()
+    >>> tree.update_bit(sums, 1, -1)
+    >>> tree.get_sum(sums, 2)
+    5
+    """
+
+    def __init__(self, freq: Sequence[T]) -> None:
+        self.arr: Sequence[T] = freq
         self.n = len(freq)
 
-    def get_sum(self, bit_tree, i):
+    def get_sum(self, bit_tree: Sequence[T], i: int) -> T:
         """
         Returns sum of arr[0..index]. This function assumes
         that the array is preprocessed and partial sums of
         array elements are stored in bit_tree[].
         """
 
-        s = 0
+        s: T = 0
 
         # index in bit_tree[] is 1 more than the index in arr[]
         i = i + 1
@@ -53,7 +67,7 @@ class Fenwick_Tree:  # noqa: N801
             i -= i & (-i)
         return s
 
-    def update_bit(self, bit_tree, i, v):
+    def update_bit(self, bit_tree: MutableSequence[T], i: int, v: T) -> None:
         """
         Updates a node in Binary Index Tree (bit_tree) at
         given index in bit_tree. The given value 'val' is
@@ -63,7 +77,7 @@ class Fenwick_Tree:  # noqa: N801
         if not 0 <= i < self.n:
             raise IndexError("Fenwick tree index out of range")
 
-        # index in bit_ree[] is 1 more than the index in arr[]
+        # index in bit_tree[] is 1 more than the index in arr[]
         i += 1
 
         # Traverse all ancestors and add 'val'
@@ -74,16 +88,16 @@ class Fenwick_Tree:  # noqa: N801
             # Update index to that of parent in update View
             i += i & (-i)
 
-    def construct(self):
+    def construct(self) -> list[T]:
         """
         Constructs and returns a Binary Indexed Tree for given
         array of size n.
         """
 
-        # Create and initialize bit_ree[] as 0
-        bit_tree = [0] * (self.n + 1)
+        # Create and initialize bit_tree[] as 0
+        bit_tree: list[T] = [0] * (self.n + 1)
 
-        # Store the actual values in bit_ree[] using update()
+        # Store the actual values in bit_tree[] using update()
         for i in range(self.n):
             self.update_bit(bit_tree, i, self.arr[i])
 

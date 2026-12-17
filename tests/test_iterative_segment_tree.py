@@ -150,3 +150,27 @@ class TestSegmentTree(unittest.TestCase):
             for j in range(i, len(arr)):
                 range_value = reduce(fnc, arr[i : j + 1])
                 self.assertEqual(seg_tree.query(i, j), range_value)
+
+
+def test_segment_trees_preserve_order_and_clip_ranges(capsys):
+    from algorithms.data_structures import SegmentTreeRecursive
+
+    for n in (0, 1, 3, 7, 12, 36, 65):
+        values = [str(i) for i in range(n)]
+        for kind in (SegmentTree, SegmentTreeRecursive):
+            tree = kind(values, str.__add__)
+            for left in range(-1, n + 2):
+                for right in range(-1, n + 2):
+                    expected = "".join(values[max(left, 0) : right + 1]) or None
+                    assert tree.query(left, right) == expected
+    assert capsys.readouterr().out == ""
+
+
+def test_invalid_update_preserves_tree():
+    import pytest
+
+    tree = SegmentTree([2, 3, 5], max)
+    for index in (-1, 3):
+        with pytest.raises(IndexError):
+            tree.update(index, 7)
+    assert tree.query(0, 2) == 5

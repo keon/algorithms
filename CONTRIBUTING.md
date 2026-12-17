@@ -45,7 +45,7 @@ Run the same checks as the test workflow before opening a pull request.
 
 ```bash
 ruff check algorithms tests tools
-python -m mypy algorithms
+python -m mypy --strict algorithms tests/test_public_api.py
 python -m pytest
 python -m pytest --doctest-modules algorithms
 python tools/catalog.py --check

@@ -22,7 +22,7 @@ def n_sum(
     n: int,
     nums: list[Any],
     target: Any,
-    **kv: Callable[..., Any],
+    **kv: Callable[[Any, Any], Any],
 ) -> list[list[Any]]:
     """Find all unique n-tuples in nums that sum to target.
 
@@ -120,8 +120,12 @@ def n_sum(
                     results.append(result)
         return results
 
-    sum_closure = kv.get("sum_closure", _sum_closure_default)
-    same_closure = kv.get("same_closure", _same_closure_default)
-    compare_closure = kv.get("compare_closure", _compare_closure_default)
+    sum_closure: Callable[[Any, Any], Any] = kv.get("sum_closure", _sum_closure_default)
+    same_closure: Callable[[Any, Any], bool] = kv.get(
+        "same_closure", _same_closure_default
+    )
+    compare_closure: Callable[[Any, Any], int] = kv.get(
+        "compare_closure", _compare_closure_default
+    )
     nums.sort()
     return _n_sum_inner(n, nums, target)

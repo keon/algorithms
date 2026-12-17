@@ -494,3 +494,15 @@ class TestSubsets(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_word_search_uses_literal_markers_and_ragged_rows():
+    board = [["a", "#"], ["#"], [], ["b", "c"]]
+    assert sorted(find_words(board, ["a", "a#", "#a", "#", "##", "bc", "b#"])) == [
+        "#",
+        "#a",
+        "a",
+        "a#",
+        "bc",
+    ]
+    assert board == [["a", "#"], ["#"], [], ["b", "c"]]

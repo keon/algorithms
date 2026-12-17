@@ -3,6 +3,8 @@
 from collections import deque
 
 from algorithms import Graph, ListNode, TreeNode, common, data_structures
+from algorithms.array import Interval, merge_intervals, n_sum
+from algorithms.backtracking import find_words, permute, permute_iter
 from algorithms.common.graph import Graph as OldGraph
 from algorithms.common.list_node import ListNode as OldListNode
 from algorithms.common.tree_node import TreeNode as OldTreeNode
@@ -18,9 +20,11 @@ from algorithms.data_structures import (
     BinaryHeap,
     BinaryNode,
     BinaryTreeLike,
+    BTree,
     DequeLike,
     DoublyLinkedListNode,
     EdgeList,
+    Fenwick_Tree,
     HeapFactory,
     HeapLike,
     HeapPriorityQueue,
@@ -34,9 +38,12 @@ from algorithms.data_structures import (
     RandomListNode,
     RBNode,
     RBTree,
+    SegmentTree,
+    SegmentTreeRecursive,
     SinglyLinkedListNode,
     StackLike,
     TreeInput,
+    Trie,
     WeightedGraphLike,
     from_values,
     queue_values,
@@ -76,13 +83,14 @@ from algorithms.linked_list.intersection import Node as IntersectionNode
 from algorithms.linked_list.merge_two_list import Node as MergeNode
 from algorithms.linked_list.partition import Node as PartitionNode
 from algorithms.linked_list.partition import partition
+from algorithms.matrix.matrix_inversion import invert_matrix
 from algorithms.queue import (
     MovingAverage,
     ZigZagIterator,
     max_sliding_window,
     reconstruct_queue,
 )
-from algorithms.sorting import max_heap_sort, min_heap_sort
+from algorithms.sorting import can_attend_meetings, max_heap_sort, min_heap_sort
 from algorithms.stack import (
     first_is_consecutive,
     first_stutter,
@@ -92,8 +100,9 @@ from algorithms.stack import (
     simplify_path,
 )
 from algorithms.stack.ordered_stack import OrderedStack as OldOrderedStack
+from algorithms.string import knuth_morris_pratt
 from algorithms.tree import TreeNode as TreeExport
-from algorithms.tree import inorder, lca, min_depth, preorder, reverse
+from algorithms.tree import inorder, lca, min_depth, preorder, reverse, tree_print
 from algorithms.tree.bst_depth_sum import depth_sum
 from algorithms.tree.bst_kth_smallest import Node as RankNode
 from algorithms.tree.traversal_inorder import Node as InorderNode
@@ -315,6 +324,50 @@ def test_heap_representations() -> None:
     assert dijkstra(graph, "a", "b", heap_factory=LinkedHeap) == (1, ["a", "b"])
 
 
+def test_range_and_search_tree_types() -> None:
+    bit = Fenwick_Tree([0.5, 1.5])
+    sums: list[float] = bit.construct()
+    bit.update_bit(sums, 0, 0.25)
+    assert bit.get_sum(sums, 1) == 2.25
+    tree = SegmentTree(["a", "b", "c"], lambda a, b: a + b)
+    recursive = SegmentTreeRecursive(["a", "b", "c"], lambda a, b: a + b)
+    result: str | None = tree.query(0, 2)
+    assert result == recursive.query(0, 2) == "abc"
+    tree.update(1, "d")
+    assert tree.query(0, 2) == "adc"
+    btree = BTree()
+    btree.insert_key(4)
+    keys: list[int] = btree.traverse_tree()
+    assert keys == [4]
+    tree_rb = RBTree()
+    leaf = RBNode(7, 1)
+    tree_rb.insert(leaf)
+    assert tree_rb.minimum(leaf) is tree_rb.maximum(leaf) is leaf
+    entries: list[dict[str, int]] = tree_rb.inorder()
+    assert entries == [{"val": 7, "color": 0}]
+    tree_rb.delete(leaf)
+    assert tree_rb.root is None
+    assert tree_print({1: ["a", 2]}) == ["1 -> a -> 2"]
+
+
+def test_sequence_and_callback_types() -> None:
+    trie = Trie()
+    trie.insert("#a")
+    assert trie.search("#a") and trie.starts_with("#")
+    assert find_words([["#"], ["a", "b"]], ["#a", "ab#"]) == ["#a"]
+    intervals = [Interval(2, 5), Interval(5, 7)]
+    assert list(intervals[0]) == [2, 3, 4]
+    assert can_attend_meetings(intervals)
+    assert not can_attend_meetings([(2, 5), (4, 7)])
+    assert merge_intervals(None) is None
+    words: list[str] = permute("ab")
+    pairs: list[list[int]] = list(permute_iter([1, 2]))
+    assert words == ["ab", "ba"] and pairs == [[1, 2], [2, 1]]
+    assert n_sum(2, [1, 3], 4, sum_closure=lambda a, b: a + b) == [[1, 3]]
+    assert knuth_morris_pratt([1, 2, 1], (1,)) == [0, 2]
+    assert invert_matrix(((1, 0), (0, 1))) == [[1, 0], [0, 1]]
+
+
 if __name__ == "__main__":
     test_shared_type_exports()
     test_graph_consumers()
@@ -327,3 +380,5 @@ if __name__ == "__main__":
     test_stack_representations()
     test_queue_representations()
     test_heap_representations()
+    test_range_and_search_tree_types()
+    test_sequence_and_callback_types()

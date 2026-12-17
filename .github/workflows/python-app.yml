@@ -50,7 +50,7 @@ jobs:
       - name: Check package types
         run: |
           python -m pip install -e ".[dev]"
-          python -m mypy algorithms
+          python -m mypy --strict algorithms tests/test_public_api.py
           python tools/catalog.py --check
 
       - name: Build and inspect the source distribution and wheel

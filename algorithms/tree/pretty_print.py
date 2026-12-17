@@ -14,11 +14,15 @@ Complexity:
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Iterable, Mapping
+from typing import TypeVar
 
 from algorithms.data_structures.tree import TreeInput, tree_root
 
+K = TypeVar("K")
 
-def tree_print(tree: dict | TreeInput) -> list[str]:
+
+def tree_print(tree: Mapping[K, Iterable[object]] | TreeInput) -> list[str]:
     """Format dictionary entries or binary nodes in level order.
 
     Each top-level key maps to a list of sub-elements. The output
@@ -34,7 +38,7 @@ def tree_print(tree: dict | TreeInput) -> list[str]:
         >>> tree_print({"a": ["Adam", "Book", 4]})
         ['a -> Adam -> Book -> 4']
     """
-    if isinstance(tree, dict):
+    if isinstance(tree, Mapping):
         return [
             " -> ".join(map(str, (key, *children))) for key, children in tree.items()
         ]
