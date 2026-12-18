@@ -3,6 +3,7 @@ import unittest
 from algorithms.data_structures.b_tree import BTree
 from algorithms.data_structures.fenwick_tree import Fenwick_Tree
 from algorithms.tree import construct_tree_postorder_preorder as ctpp
+from algorithms.tree.is_symmetric import is_symmetric, is_symmetric_iterative
 from algorithms.tree.traversal_inorder import inorder, inorder_rec
 from algorithms.tree.traversal_postorder import postorder, postorder_rec
 from algorithms.tree.traversal_preorder import preorder, preorder_rec
@@ -44,6 +45,23 @@ def create_tree():
     n2.left, n2.right = n4, n5
     n3.left, n3.right = n6, n7
     return n1
+
+
+class TestIsSymmetric(unittest.TestCase):
+    def test_symmetric_tree(self):
+        tree = Node(1, Node(2, Node(3), Node(4)), Node(2, Node(4), Node(3)))
+        self.assertTrue(is_symmetric(tree))
+        self.assertTrue(is_symmetric_iterative(tree))
+
+    def test_asymmetric_tree(self):
+        tree = Node(1, Node(2, None, Node(3)), Node(2, None, Node(3)))
+        self.assertFalse(is_symmetric(tree))
+        self.assertFalse(is_symmetric_iterative(tree))
+
+    def test_different_values(self):
+        tree = Node(1, Node(2), Node(3))
+        self.assertFalse(is_symmetric(tree))
+        self.assertFalse(is_symmetric_iterative(tree))
 
 
 class TestBTree(unittest.TestCase):
