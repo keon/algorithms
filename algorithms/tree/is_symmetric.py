@@ -46,7 +46,7 @@ def _helper(p: TreeNode | None, q: TreeNode | None) -> bool:
     """
     if p is None and q is None:
         return True
-    if p is not None or q is not None or q.val != p.val:
+    if p is None or q is None or p.val != q.val:
         return False
     return _helper(p.left, q.right) and _helper(p.right, q.left)
 
