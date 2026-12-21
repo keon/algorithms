@@ -7,8 +7,8 @@ of all k x k sub-squares and return the results as a matrix.
 Reference: https://www.geeksforgeeks.org/given-n-x-n-square-matrix-find-sum-sub-squares-size-k-x-k/
 
 Complexity:
-    Time:  O(n^2 * k^2)
-    Space: O((n - k + 1)^2)
+    Time:  O(n^2)
+    Space: O(n) auxiliary, plus O((n - k + 1)^2) for the result
 """
 
 from __future__ import annotations
@@ -33,11 +33,22 @@ def sum_sub_squares(matrix: list[list[int]], k: int) -> list[list[int]] | None:
         return None
     result_size = size - k + 1
     result = [[0] * result_size for _ in range(result_size)]
-    for i in range(result_size):
-        for j in range(result_size):
-            total = 0
-            for p in range(i, k + i):
-                for q in range(j, k + j):
-                    total += matrix[p][q]
-            result[i][j] = total
+    if k <= 0:
+        return result
+
+    # Keep the sum of the last k rows in each column.
+    columns = [0] * size
+    for i, row in enumerate(matrix):
+        for j in range(size):
+            columns[j] += row[j]
+            if i >= k:
+                columns[j] -= matrix[i - k][j]
+        if i < k - 1:
+            continue
+
+        # Slide a width-k window across the column sums.
+        sums = result[i - k + 1]
+        sums[0] = sum(columns[:k])
+        for j in range(1, result_size):
+            sums[j] = sums[j - 1] - columns[j - 1] + columns[j + k - 1]
     return result

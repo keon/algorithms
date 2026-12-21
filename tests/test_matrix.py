@@ -425,6 +425,16 @@ class TestSumSubSquares(unittest.TestCase):
             [[18, 18, 18], [27, 27, 27], [36, 36, 36]],
         )
 
+    def test_sliding_in_both_directions(self):
+        matrix = [[1, -2, 3], [4, 5, -6], [-7, 8, 9]]
+        self.assertEqual(sum_sub_squares.sum_sub_squares(matrix, 2), [[8, 0], [10, 16]])
+
+    def test_window_sizes(self):
+        matrix = [[1, 2], [3, 4]]
+        self.assertEqual(sum_sub_squares.sum_sub_squares(matrix, 1), matrix)
+        self.assertEqual(sum_sub_squares.sum_sub_squares(matrix, 2), [[10]])
+        self.assertIsNone(sum_sub_squares.sum_sub_squares(matrix, 3))
+
 
 class TestSortMatrixDiagonally(unittest.TestCase):
     def test_sort_diagonally(self):
