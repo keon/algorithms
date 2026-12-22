@@ -29,6 +29,9 @@ def word_squares(words: list[str]) -> list[list[str]]:
         >>> word_squares(["area", "lead", "wall", "lady", "ball"])
         [['wall', 'area', 'lead', 'lady'], ['ball', 'area', 'lead', 'lady']]
     """
+    if not words:
+        return []
+
     word_length = len(words[0])
     prefix_map: dict[str, list[str]] = collections.defaultdict(list)
     for word in words:

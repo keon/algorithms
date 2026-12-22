@@ -500,6 +500,9 @@ class TestWordSquares(unittest.TestCase):
         unittest {[type]} -- [description]
     """
 
+    def test_word_squares_without_words(self):
+        self.assertEqual(word_squares([]), [])
+
     def test_word_squares(self):
         self.assertEqual(
             [["wall", "area", "lead", "lady"], ["ball", "area", "lead", "lady"]],
