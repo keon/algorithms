@@ -15,46 +15,20 @@ Complexity:
 from __future__ import annotations
 
 from collections import deque
-from typing import TypeVar, overload
+from typing import TypeVar
 
-from algorithms.data_structures.ordered_stack import OrderedStack
 from algorithms.data_structures.stack import (
-    ArrayStack,
-    LinkedListStack,
     MutableStack,
-    StackLike,
-    check_stack_order,
     push,
     stack_values,
 )
 
+from ._edit import reorder
+
 T = TypeVar("T")
 
 
-@overload
-def first_switch_pairs(stack: OrderedStack) -> ArrayStack[int]: ...
-
-
-@overload
-def first_switch_pairs(stack: list[T]) -> list[T]: ...
-
-
-@overload
-def first_switch_pairs(stack: deque[T]) -> deque[T]: ...
-
-
-@overload
-def first_switch_pairs(stack: ArrayStack[T]) -> ArrayStack[T]: ...
-
-
-@overload
-def first_switch_pairs(stack: LinkedListStack[T]) -> LinkedListStack[T]: ...
-
-
-@overload
-def first_switch_pairs(stack: StackLike[T]) -> StackLike[T]: ...
-
-
+@reorder
 def first_switch_pairs(stack: MutableStack[T]) -> MutableStack[T]:
     """Switch successive pairs using an auxiliary stack.
 
@@ -69,9 +43,6 @@ def first_switch_pairs(stack: MutableStack[T]) -> MutableStack[T]:
         >>> first_switch_pairs([3, 8, 17, 9, 1, 10])
         [8, 3, 9, 17, 10, 1]
     """
-    check_stack_order(stack)
-    if isinstance(stack, OrderedStack):
-        stack = ArrayStack.from_stack(stack)
     storage_stack = [stack.pop() for _ in range(len(stack))]
     while storage_stack:
         first = storage_stack.pop()
@@ -81,30 +52,7 @@ def first_switch_pairs(stack: MutableStack[T]) -> MutableStack[T]:
     return stack
 
 
-@overload
-def second_switch_pairs(stack: OrderedStack) -> ArrayStack[int]: ...
-
-
-@overload
-def second_switch_pairs(stack: list[T]) -> list[T]: ...
-
-
-@overload
-def second_switch_pairs(stack: deque[T]) -> deque[T]: ...
-
-
-@overload
-def second_switch_pairs(stack: ArrayStack[T]) -> ArrayStack[T]: ...
-
-
-@overload
-def second_switch_pairs(stack: LinkedListStack[T]) -> LinkedListStack[T]: ...
-
-
-@overload
-def second_switch_pairs(stack: StackLike[T]) -> StackLike[T]: ...
-
-
+@reorder
 def second_switch_pairs(stack: MutableStack[T]) -> MutableStack[T]:
     """Switch successive pairs using an auxiliary queue.
 
@@ -120,11 +68,8 @@ def second_switch_pairs(stack: MutableStack[T]) -> MutableStack[T]:
         [8, 3, 9, 17, 10, 1]
     """
     queue = deque(stack_values(stack))
-    if isinstance(stack, OrderedStack):
-        stack = ArrayStack()
-    else:
-        for _ in range(len(stack)):
-            stack.pop()
+    for _ in range(len(stack)):
+        stack.pop()
     while queue:
         first = queue.popleft()
         if queue:

@@ -419,24 +419,28 @@ def test_array_item_types() -> None:
     assert order == ["b", "a", "c"] and modes == [("a", 1)]
     moved: list[int] = move_zeros([0, 1, 2])
     assert moved == [1, 2, 0]
-    assert n_sum(2, ["a", "b"], "ab") == [["a", "b"]]
+    letters = n_sum(2, ["a", "b"], "ab")
+    assert letters == [["a", "b"]]
     pairs = n_sum(2, [[1], [2]], 3, sum_closure=lambda a, b: a[0] + b[0])
     assert pairs == [[[1], [2]]]
-    assert (
-        n_sum(
-            2,
-            [[1], [2]],
-            3,
-            sum_closure=lambda a, b: [a[0] + b[0]],
-            compare_closure=lambda total, target: total[0] - target,
-        )
-        == pairs
+    compared = n_sum(
+        2,
+        [[1], [2]],
+        3,
+        sum_closure=lambda a, b: [a[0] + b[0]],
+        compare_closure=lambda total, target: total[0] - target,
     )
+    assert compared == pairs
     if TYPE_CHECKING:
         assert_type(result, list[str])
         assert_type(order, list[str])
         assert_type(modes, list[tuple[str, int]])
         assert_type(pairs, list[list[list[int]]])
+        assert_type(letters, list[list[str]])
+        assert_type(compared, list[list[list[int]]])
+        assert_type(
+            n_sum(3, [1, 2, 3], 6, sum_closure=lambda a, b: a + b), list[list[int]]
+        )
 
 
 def test_labelled_graph_results() -> None:
@@ -512,6 +516,12 @@ def test_collection_payload_types() -> None:
         assert_type(HeapPriorityQueue([2, 1]).peek(), int)
         assert_type(swapped, LinkedListStack[str])
         assert_type(doubled, deque[str])
+        assert_type(first_stutter(OrderedStack()), OrderedStack)
+        assert_type(second_stutter(OrderedStack()), OrderedStack)
+        assert_type(first_switch_pairs(OrderedStack()), ArrayStack[int])
+        assert_type(second_switch_pairs(OrderedStack()), ArrayStack[int])
+        assert_type(first_stutter(ArrayStack[str]()), ArrayStack[str])
+        assert_type(second_switch_pairs(["a", "b"]), list[str])
 
 
 if __name__ == "__main__":

@@ -238,6 +238,21 @@ def test_n_sum_handles_arbitrary_comparator_signs_and_duplicates():
     assert n_sum(1, [0], 0) == []
 
 
+def test_n_sum_callbacks_apply_to_pairs_after_reducing_the_target():
+    from algorithms.array import n_sum
+
+    values = [3, 2, 1, 2]
+    assert n_sum(
+        3,
+        values,
+        6,
+        sum_closure=lambda a, b: (a + b,),
+        compare_closure=lambda total, target: total[0] - target,
+        same_closure=lambda a, b: a == b,
+    ) == [[1, 2, 3]]
+    assert values == [1, 2, 2, 3]
+
+
 def test_zero_negative_and_repeated_terms():
     from algorithms.backtracking.array_sum_combinations import (
         array_sum_combinations,
