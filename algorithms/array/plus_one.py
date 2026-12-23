@@ -21,15 +21,20 @@ def plus_one_v1(digits: list[int]) -> list[int]:
         digits: Non-empty list of digits representing a non-negative integer.
 
     Returns:
-        New list of digits representing the input number plus one.
+        New list of digits representing the input number plus one,
+        leaving the input unchanged.
 
     Examples:
-        >>> plus_one_v1([1, 2, 9])
+        >>> digits = [1, 2, 9]
+        >>> plus_one_v1(digits)
         [1, 3, 0]
+        >>> digits
+        [1, 2, 9]
+        >>> plus_one_v1([9, 9])
+        [1, 0, 0]
     """
-    digits[-1] = digits[-1] + 1
     result = []
-    carry = 0
+    carry = 1
     index = len(digits) - 1
     while index >= 0 or carry == 1:
         digit_sum = 0
