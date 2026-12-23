@@ -16,31 +16,28 @@ from algorithms.data_structures.tree import TreeNode as TreeNode
 
 def postorder(root: TreeInput) -> list[int]:
     root = tree_root(root)
-    res_temp = []
     res: list[int] = []
     if root is None:
         return res
-    stack = []
-    stack.append(root)
+    stack = [root]
     while stack:
         root = stack.pop()
-        res_temp.append(root.val)
+        res.append(root.val)
         if root.left is not None:
             stack.append(root.left)
         if root.right is not None:
             stack.append(root.right)
-    while res_temp:
-        res.append(res_temp.pop())
+    res.reverse()
     return res
 
 
 # Recursive Implementation
 def postorder_rec(root: TreeInput, res: list[int] | None = None) -> list[int]:
     root = tree_root(root)
-    if root is None:
-        return []
     if res is None:
         res = []
+    if root is None:
+        return res
     postorder_rec(root.left, res)
     postorder_rec(root.right, res)
     res.append(root.val)

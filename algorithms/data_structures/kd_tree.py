@@ -1,6 +1,6 @@
 """KD-tree — a space-partitioning tree for k-dimensional points.
 
-Supports efficient nearest-neighbour and range queries.
+Supports efficient nearest-neighbour queries.
 
 Inspired by PR #915 (gjones1077).
 
@@ -41,6 +41,8 @@ class KDTree:
 
     def __init__(self, points: list[tuple[float, ...]]) -> None:
         self.k = len(points[0]) if points else 0
+        if points and (not self.k or any(len(p) != self.k for p in points)):
+            raise ValueError("Points must have the same positive dimension")
         self.root = self._build(list(points), depth=0)
 
     def _build(self, points: list[tuple[float, ...]], depth: int) -> KDNode | None:
@@ -60,6 +62,8 @@ class KDTree:
         """Return the point closest to *target*, or None for an empty tree."""
         if self.root is None:
             return None
+        if len(target) != self.k:
+            raise ValueError("Target dimension must match the points")
         best, _ = self._nearest(self.root, target, self.root.point, math.inf)
         return best
 
@@ -85,4 +89,4 @@ class KDTree:
 
 
 def _sq_dist(a: tuple[float, ...], b: tuple[float, ...]) -> float:
-    return sum((x - y) ** 2 for x, y in zip(a, b, strict=False))
+    return sum((x - y) ** 2 for x, y in zip(a, b, strict=True))

@@ -24,6 +24,8 @@ from collections import deque
 from algorithms.data_structures.tree import BinaryNode, TreeInput, tree_root
 from algorithms.data_structures.tree import TreeNode as TreeNode
 
+from .traversal_level_order import _levels
+
 
 def left_view(root: TreeInput) -> list[int]:
     """Return the values visible from the left side of the tree.
@@ -40,22 +42,7 @@ def left_view(root: TreeInput) -> list[int]:
         >>> left_view(root)
         [1, 2, 4]
     """
-    root = tree_root(root)
-    if root is None:
-        return []
-    result: list[int] = []
-    queue: deque[BinaryNode] = deque([root])
-    while queue:
-        level_size = len(queue)
-        for i in range(level_size):
-            node = queue.popleft()
-            if i == 0:
-                result.append(node.val)
-            if node.left is not None:
-                queue.append(node.left)
-            if node.right is not None:
-                queue.append(node.right)
-    return result
+    return [level[0] for level in _levels(root)]
 
 
 def right_view(root: TreeInput) -> list[int]:
@@ -73,22 +60,7 @@ def right_view(root: TreeInput) -> list[int]:
         >>> right_view(root)
         [1, 3, 4]
     """
-    root = tree_root(root)
-    if root is None:
-        return []
-    result: list[int] = []
-    queue: deque[BinaryNode] = deque([root])
-    while queue:
-        level_size = len(queue)
-        for i in range(level_size):
-            node = queue.popleft()
-            if i == level_size - 1:
-                result.append(node.val)
-            if node.left is not None:
-                queue.append(node.left)
-            if node.right is not None:
-                queue.append(node.right)
-    return result
+    return [level[-1] for level in _levels(root)]
 
 
 def top_view(root: TreeInput) -> list[int]:
@@ -109,21 +81,7 @@ def top_view(root: TreeInput) -> list[int]:
         >>> top_view(root)
         [4, 2, 1, 3, 6]
     """
-    root = tree_root(root)
-    if root is None:
-        return []
-    # Map: horizontal distance -> first node value seen (BFS ensures top-most)
-    hd_map: dict[int, int] = {}
-    queue: deque[tuple[BinaryNode, int]] = deque([(root, 0)])
-    while queue:
-        node, hd = queue.popleft()
-        if hd not in hd_map:
-            hd_map[hd] = node.val
-        if node.left is not None:
-            queue.append((node.left, hd - 1))
-        if node.right is not None:
-            queue.append((node.right, hd + 1))
-    return [hd_map[k] for k in sorted(hd_map)]
+    return _vertical_view(root, bottom=False)
 
 
 def bottom_view(root: TreeInput) -> list[int]:
@@ -146,6 +104,10 @@ def bottom_view(root: TreeInput) -> list[int]:
         >>> bottom_view(root)
         [4, 2, 5, 3, 6]
     """
+    return _vertical_view(root, bottom=True)
+
+
+def _vertical_view(root: TreeInput, *, bottom: bool) -> list[int]:
     root = tree_root(root)
     if root is None:
         return []
@@ -153,9 +115,11 @@ def bottom_view(root: TreeInput) -> list[int]:
     queue: deque[tuple[BinaryNode, int]] = deque([(root, 0)])
     while queue:
         node, hd = queue.popleft()
-        hd_map[hd] = node.val  # overwrite → keeps bottommost
+        if bottom or hd not in hd_map:
+            hd_map[hd] = node.val
         if node.left is not None:
             queue.append((node.left, hd - 1))
         if node.right is not None:
             queue.append((node.right, hd + 1))
-    return [hd_map[k] for k in sorted(hd_map)]
+    # Each edge moves by one column, so there are no gaps.
+    return [hd_map[k] for k in range(min(hd_map), max(hd_map) + 1)]

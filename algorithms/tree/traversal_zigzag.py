@@ -27,26 +27,13 @@ O(w) space for maximum width w.
 [[2], [3, 1]]
 """
 
-from algorithms.data_structures.tree import TreeInput, tree_root
+from algorithms.data_structures.tree import TreeInput
+
+from .traversal_level_order import level_order
 
 
 def zigzag_level(root: TreeInput) -> list[list[int]]:
-    root = tree_root(root)
-    res: list[list[int]] = []
-    if root is None:
-        return res
-    level = [root]
-    flag = 1
-    while level:
-        current = []
-        new_level = []
-        for node in level:
-            current.append(node.val)
-            if node.left is not None:
-                new_level.append(node.left)
-            if node.right is not None:
-                new_level.append(node.right)
-        level = new_level
-        res.append(current[::flag])
-        flag *= -1
-    return res
+    levels = level_order(root)
+    for i in range(1, len(levels), 2):
+        levels[i].reverse()
+    return levels

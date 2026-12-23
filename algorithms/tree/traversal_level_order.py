@@ -25,14 +25,20 @@ O(w) space for maximum width w.
 [[2], [1, 3]]
 """
 
+from collections.abc import Iterator
+
 from algorithms.data_structures.tree import TreeInput, tree_root
 
 
 def level_order(root: TreeInput) -> list[list[int]]:
+    return list(_levels(root))
+
+
+def _levels(root: TreeInput) -> Iterator[list[int]]:
+    """Yield each level left to right without storing the entire traversal."""
     root = tree_root(root)
-    ans: list[list[int]] = []
     if root is None:
-        return ans
+        return
     level = [root]
     while level:
         current = []
@@ -44,5 +50,4 @@ def level_order(root: TreeInput) -> list[list[int]]:
             if node.right is not None:
                 new_level.append(node.right)
         level = new_level
-        ans.append(current)
-    return ans
+        yield current

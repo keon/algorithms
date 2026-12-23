@@ -20,11 +20,8 @@ def recur_depth_sum(root: TreeInput, n: int) -> int:
     root = tree_root(root)
     if root is None:
         return 0
-    elif root.left is None and root.right is None:
-        return root.val * n
-    else:
-        return (
-            n * root.val
-            + recur_depth_sum(root.left, n + 1)
-            + recur_depth_sum(root.right, n + 1)
-        )
+    return (
+        n * root.val
+        + recur_depth_sum(root.left, n + 1)
+        + recur_depth_sum(root.right, n + 1)
+    )

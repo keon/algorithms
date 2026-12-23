@@ -57,6 +57,8 @@ class SeparateChainingHashTable:
         Args:
             size: Number of buckets.
         """
+        if size <= 0:
+            raise ValueError("Table size must be positive")
         self.size = size
         self._len = 0
         self._table: list[_Node | None] = [self._empty] * size
@@ -68,17 +70,14 @@ class SeparateChainingHashTable:
             key: The key to insert.
             value: The value associated with the key.
         """
-        hash_ = self.hash(key)
-        node_ = self._table[hash_]
-        if node_ is self._empty:
-            self._table[hash_] = _Node(key, value)
-        else:
-            while node_.next is not None:
-                if node_.key == key:
-                    node_.value = value
-                    return
-                node_ = node_.next
-            node_.next = _Node(key, value)
+        index = self.hash(key)
+        node = self._table[index]
+        while node is not None:
+            if node.key == key:
+                node.value = value
+                return
+            node = node.next
+        self._table[index] = _Node(key, value, self._table[index])
         self._len += 1
 
     def get(self, key: object) -> object | None:
@@ -114,6 +113,7 @@ class SeparateChainingHashTable:
                 else:
                     previous_node.next = node_.next
                 self._len -= 1
+                return
             previous_node = node_
             node_ = node_.next
 

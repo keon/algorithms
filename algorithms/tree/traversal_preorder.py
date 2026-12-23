@@ -34,10 +34,10 @@ def preorder(root: TreeInput) -> list[int]:
 def preorder_rec(root: TreeInput, res: list[int] | None = None) -> list[int]:
     """Recursive Implementation"""
     root = tree_root(root)
-    if root is None:
-        return []
     if res is None:
         res = []
+    if root is None:
+        return res
     res.append(root.val)
     preorder_rec(root.left, res)
     preorder_rec(root.right, res)
