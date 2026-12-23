@@ -27,19 +27,20 @@ def multiply(num1: str, num2: str) -> str:
     Examples:
         >>> multiply("23", "23")
         '529'
+        >>> multiply("000", "0042")
+        '0'
+        >>> multiply("9" * 5000, "9") == "8" + "9" * 4999 + "1"
+        True
     """
-    intermediate: list[int] = []
+    # Accumulate each row directly in the result, one decimal digit per slot.
+    digits = [0] * (len(num1) + len(num2))
     zero = ord("0")
-    position_i = 1
-    for digit_i in reversed(num1):
-        position_j = 1
-        accumulator = 0
-        for digit_j in reversed(num2):
-            product = (
-                (ord(digit_i) - zero) * (ord(digit_j) - zero) * position_j * position_i
-            )
-            position_j *= 10
-            accumulator += product
-        position_i *= 10
-        intermediate.append(accumulator)
-    return str(sum(intermediate))
+    for i in range(len(num1) - 1, -1, -1):
+        carry = 0
+        left = ord(num1[i]) - zero
+        for j in range(len(num2) - 1, -1, -1):
+            slot = i + j + 1
+            total = digits[slot] + left * (ord(num2[j]) - zero) + carry
+            carry, digits[slot] = divmod(total, 10)
+        digits[i] = carry
+    return "".join(map(str, digits)).lstrip("0") or "0"
