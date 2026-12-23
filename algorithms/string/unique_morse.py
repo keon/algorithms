@@ -56,11 +56,7 @@ def convert_morse_word(word: str) -> str:
         >>> convert_morse_word("gin")
         '--...-.'
     """
-    morse_word = ""
-    word = word.lower()
-    for char in word:
-        morse_word = morse_word + _MORSE_CODE[char]
-    return morse_word
+    return "".join(_MORSE_CODE[char] for char in word.lower())
 
 
 def unique_morse(words: list[str]) -> int:
@@ -76,9 +72,4 @@ def unique_morse(words: list[str]) -> int:
         >>> unique_morse(["gin", "zen", "gig", "msg"])
         2
     """
-    unique_transformations: list[str] = []
-    for word in words:
-        morse_word = convert_morse_word(word)
-        if morse_word not in unique_transformations:
-            unique_transformations.append(morse_word)
-    return len(unique_transformations)
+    return len({convert_morse_word(word) for word in words})

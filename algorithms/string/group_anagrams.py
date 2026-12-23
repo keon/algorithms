@@ -27,16 +27,8 @@ def group_anagrams(strings: list[str]) -> list[list[str]]:
         >>> group_anagrams(["eat", "tea", "tan", "ate", "nat", "bat"])
         [['eat', 'tea', 'ate'], ['tan', 'nat'], ['bat']]
     """
-    anagram_map: dict[str, int] = {}
-    groups: list[list[str]] = []
-    group_index = 0
+    groups: dict[str, list[str]] = {}
     for word in strings:
-        sorted_word = "".join(sorted(word))
-        if sorted_word not in anagram_map:
-            anagram_map[sorted_word] = group_index
-            group_index += 1
-            groups.append([])
-            groups[-1].append(word)
-        else:
-            groups[anagram_map[sorted_word]].append(word)
-    return groups
+        key = "".join(sorted(word))
+        groups.setdefault(key, []).append(word)
+    return list(groups.values())

@@ -28,11 +28,10 @@ def rotate(text: str, positions: int) -> str:
         >>> rotate("hello", 2)
         'llohe'
     """
-    long_string = text * (positions // len(text) + 2)
-    if positions <= len(text):
-        return long_string[positions : positions + len(text)]
-    else:
-        return long_string[positions - len(text) : positions]
+    if not text:
+        return ""
+    offset = positions % len(text)
+    return (text + text)[offset : offset + len(text)]
 
 
 def rotate_alt(string: str, positions: int) -> str:
@@ -49,5 +48,7 @@ def rotate_alt(string: str, positions: int) -> str:
         >>> rotate_alt("hello", 2)
         'llohe'
     """
-    positions = positions % len(string)
+    if not string:
+        return ""
+    positions %= len(string)
     return string[positions:] + string[:positions]

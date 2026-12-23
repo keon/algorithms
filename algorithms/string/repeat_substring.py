@@ -28,4 +28,4 @@ def repeat_substring(text: str) -> bool:
         True
     """
     doubled = (text + text)[1:-1]
-    return text in doubled
+    return bool(text) and text in doubled

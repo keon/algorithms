@@ -68,16 +68,10 @@ def min_distance_dp(word1: str, word2: str) -> int:
         2
     """
     rows, cols = len(word1) + 1, len(word2) + 1
-    table = [[0 for _ in range(cols)] for _ in range(rows)]
-
-    if rows == cols:
-        for index in range(1, rows):
-            table[index][0], table[0][index] = index, index
-    else:
-        for index in range(rows):
-            table[index][0] = index
-        for index in range(cols):
-            table[0][index] = index
+    table = [[0] * cols for _ in range(rows)]
+    table[0] = list(range(cols))
+    for row in range(1, rows):
+        table[row][0] = row
 
     for row in range(1, rows):
         for col in range(1, cols):

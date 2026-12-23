@@ -7,8 +7,8 @@ from the string such that all words are contained in the dictionary.
 Reference: https://en.wikipedia.org/wiki/Word_break_problem
 
 Complexity:
-    Time:  O(2^n) worst case due to recursive exploration
-    Space: O(n) recursion depth
+    Time:  O(n * L) for total dictionary length L
+    Space: O(n + d) for n characters and d distinct words
 """
 
 from __future__ import annotations
@@ -26,19 +26,20 @@ def make_sentence(text_piece: str, dictionaries: list[str]) -> bool:
         dictionaries: A list of valid dictionary words.
 
     Returns:
-        True if any segmentation is possible (always returns True).
+        True if any segmentation is possible.
 
     Examples:
         >>> make_sentence("applet", ["", "app", "let", "t", "apple", "applet"])
         True
     """
     global count
-    if len(text_piece) == 0:
-        return True
-    for index in range(0, len(text_piece)):
-        prefix, suffix = text_piece[0:index], text_piece[index:]
-        if (prefix in dictionaries
-                and (suffix in dictionaries
-                     or make_sentence(suffix, dictionaries))):
-                count += 1
-    return True
+    words = set(dictionaries) - {""}
+    ways = [0] * (len(text_piece) + 1)
+    ways[0] = 1
+    for start in range(len(text_piece)):
+        if ways[start]:
+            for word in words:
+                if text_piece.startswith(word, start):
+                    ways[start + len(word)] += ways[start]
+    count = ways[-1]
+    return count > 0

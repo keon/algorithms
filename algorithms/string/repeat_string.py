@@ -28,14 +28,13 @@ def repeat_string(base: str, target: str) -> int:
         >>> repeat_string("abcd", "cdabcdab")
         3
     """
-    repetition_count = 1
-    repeated = base
-    max_count = (len(target) / len(base)) + 1
-    while target not in repeated:
-        repeated = repeated + base
-        if repetition_count > max_count:
-            repetition_count = -1
-            break
-        repetition_count = repetition_count + 1
-
-    return repetition_count
+    if not target:
+        return 0
+    if not base:
+        return -1
+    # A partial copy at the start can require at most one extra copy.
+    copies = (len(target) + len(base) - 1) // len(base)
+    repeated = base * copies
+    if target in repeated:
+        return copies
+    return copies + 1 if target in repeated + base else -1

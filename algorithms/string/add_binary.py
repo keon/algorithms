@@ -12,6 +12,8 @@ Complexity:
 
 from __future__ import annotations
 
+from itertools import zip_longest
+
 
 def add_binary(first: str, second: str) -> str:
     """Add two binary strings and return their binary sum.
@@ -27,16 +29,13 @@ def add_binary(first: str, second: str) -> str:
         >>> add_binary("11", "1")
         '100'
     """
-    result = ""
-    carry, index_a, index_b = 0, len(first) - 1, len(second) - 1
-    zero = ord("0")
-    while index_a >= 0 or index_b >= 0 or carry == 1:
-        if index_a >= 0:
-            carry += ord(first[index_a]) - zero
-            index_a -= 1
-        if index_b >= 0:
-            carry += ord(second[index_b]) - zero
-            index_b -= 1
-        result = chr(carry % 2 + zero) + result
-        carry //= 2
-    return result
+    result = []
+    carry = 0
+    for a, b in zip_longest(reversed(first), reversed(second), fillvalue="0"):
+        if a not in "01" or b not in "01":
+            raise ValueError("Expected binary digits")
+        carry, digit = divmod(int(a) + int(b) + carry, 2)
+        result.append(str(digit))
+    if carry:
+        result.append("1")
+    return "".join(reversed(result))
