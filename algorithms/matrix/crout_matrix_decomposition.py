@@ -15,6 +15,7 @@ Complexity:
 
 from __future__ import annotations
 
+from fractions import Fraction
 from math import isfinite
 from sys import float_info
 
@@ -43,6 +44,15 @@ def crout_matrix_decomposition(
         >>> lower, upper = crout_matrix_decomposition([[3, 1, 25], [15, 5, 125], [0, 0, 1]])
         >>> upper[1][2]
         0.0
+        >>> s = float.fromhex("0x1p-1074")
+        >>> a = [[1, 0, 0, 0.5], [0, 1, 0, 0.5], [s, s, 0, s], [0, 0, 0, 1]]
+        >>> crout_matrix_decomposition(a)[1][2][3]
+        0.0
+        >>> a[2][3] = 2 * s
+        >>> crout_matrix_decomposition(a)
+        Traceback (most recent call last):
+            ...
+        ValueError: Cannot divide a nonzero residual by a zero pivot
         >>> crout_matrix_decomposition([[0, 1e-30], [1, 0]])
         Traceback (most recent call last):
             ...
@@ -75,6 +85,20 @@ def crout_matrix_decomposition(
                 bound = tol * abs(float(matrix[j][i])) + sum(
                     tol * abs(lower[j][k] * upper[k][i]) for k in range(j)
                 )
-                if not isfinite(temp) or abs(temp) > bound:
-                    raise ValueError("Cannot divide a nonzero residual by a zero pivot")
+                if isfinite(temp) and abs(temp) <= bound:
+                    continue
+                # Two half-subnormal products can each round to zero
+                # even when their sum is representable. Check the stored
+                # factors exactly before rejecting a possible underflow.
+                if isfinite(temp) and any(
+                    lower[j][k] and upper[k][i]
+                    and abs(lower[j][k] * upper[k][i]) < float_info.min
+                    for k in range(j)
+                ):
+                    residual = Fraction(float(matrix[j][i])) - sum(
+                        Fraction(lower[j][k]) * Fraction(upper[k][i]) for k in range(j)
+                    )
+                    if abs(residual) <= bound:
+                        continue
+                raise ValueError("Cannot divide a nonzero residual by a zero pivot")
     return (lower, upper)
