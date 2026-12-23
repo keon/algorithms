@@ -26,9 +26,15 @@ def subsets_unique(nums: list[int]) -> list[tuple[int, ...]]:
     Examples:
         >>> sorted(subsets_unique([1, 2, 2]))
         [(), (1,), (1, 2), (1, 2, 2), (2,), (2, 2)]
+        >>> nums = [2, 1, 2]
+        >>> sorted(subsets_unique(nums))
+        [(), (1,), (1, 2), (1, 2, 2), (2,), (2, 2)]
+        >>> nums
+        [2, 1, 2]
     """
     found: set[tuple[int, ...]] = set()
-    _backtrack(found, nums, [], 0)
+    # Give equal subsets the same tuple representation without mutating nums.
+    _backtrack(found, sorted(nums), [], 0)
     return list(found)
 
 
