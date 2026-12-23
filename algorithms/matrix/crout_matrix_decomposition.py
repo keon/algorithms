@@ -15,6 +15,9 @@ Complexity:
 
 from __future__ import annotations
 
+from math import isfinite
+from sys import float_info
+
 
 def crout_matrix_decomposition(
     matrix: list[list[float]],
@@ -28,7 +31,7 @@ def crout_matrix_decomposition(
         Tuple (L, U) of lower and upper triangular matrices.
 
     Raises:
-        ValueError: If a zero pivot has a nonzero residual in its row.
+        ValueError: If a zero pivot has a residual larger than roundoff.
 
     Examples:
         >>> crout_matrix_decomposition([[9, 9], [7, 7]])
@@ -37,6 +40,13 @@ def crout_matrix_decomposition(
         ([[0.5, 0.0], [1.0, 2.0]], [[1.0, 2.0], [0.0, 1.0]])
         >>> crout_matrix_decomposition([[0, 0], [1, 2]])
         ([[0.0, 0.0], [1.0, 2.0]], [[1.0, 0.0], [0.0, 1.0]])
+        >>> lower, upper = crout_matrix_decomposition([[3, 1, 25], [15, 5, 125], [0, 0, 1]])
+        >>> upper[1][2]
+        0.0
+        >>> crout_matrix_decomposition([[0, 1e-30], [1, 0]])
+        Traceback (most recent call last):
+            ...
+        ValueError: Cannot divide a nonzero residual by a zero pivot
         >>> crout_matrix_decomposition([[0, 1], [1, 0]])
         Traceback (most recent call last):
             ...
@@ -56,9 +66,15 @@ def crout_matrix_decomposition(
             temp = float(matrix[j][i])
             for k in range(j):
                 temp -= float(lower[j][k] * upper[k][i])
-            # If both pivot and residual are zero, the upper entry can stay zero.
             if lower[j][j] != 0:
                 upper[j][i] = temp / lower[j][j]
             elif temp != 0:
-                raise ValueError("Cannot divide a nonzero residual by a zero pivot")
+                # Only a zero pivot needs a roundoff check. Scale by the
+                # magnitudes before cancellation, not a fixed absolute floor.
+                tol = (j + 1) * float_info.epsilon
+                bound = tol * abs(float(matrix[j][i])) + sum(
+                    tol * abs(lower[j][k] * upper[k][i]) for k in range(j)
+                )
+                if not isfinite(temp) or abs(temp) > bound:
+                    raise ValueError("Cannot divide a nonzero residual by a zero pivot")
     return (lower, upper)
