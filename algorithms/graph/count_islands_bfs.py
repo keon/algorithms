@@ -30,34 +30,24 @@ def count_islands(grid: list[list[int]]) -> int:
         >>> count_islands([[1, 0], [0, 1]])
         2
     """
-    if not grid:
-        return 0
-    row = len(grid)
-    col = len(grid[0])
-
-    num_islands = 0
-    visited = [[0] * col for _ in range(row)]
-    directions = [[-1, 0], [1, 0], [0, -1], [0, 1]]
-    queue: deque[tuple[int, int]] = deque()
-
-    for i in range(row):
-        for j, num in enumerate(grid[i]):
-            if num == 1 and visited[i][j] != 1:
-                visited[i][j] = 1
-                queue.append((i, j))
-                while queue:
-                    x, y = queue.popleft()
-                    for k in range(len(directions)):
-                        nx_x = x + directions[k][0]
-                        nx_y = y + directions[k][1]
-                        if (
-                            0 <= nx_x < row
-                            and 0 <= nx_y < col
-                            and visited[nx_x][nx_y] != 1
-                            and grid[nx_x][nx_y] == 1
-                        ):
-                            queue.append((nx_x, nx_y))
-                            visited[nx_x][nx_y] = 1
-                num_islands += 1
-
-    return num_islands
+    visited: set[tuple[int, int]] = set()
+    count = 0
+    for i, row in enumerate(grid):
+        for j, cell in enumerate(row):
+            if cell != 1 or (i, j) in visited:
+                continue
+            count += 1
+            visited.add((i, j))
+            queue = deque([(i, j)])
+            while queue:
+                x, y = queue.popleft()
+                for r, c in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                    if (
+                        0 <= r < len(grid)
+                        and 0 <= c < len(grid[r])
+                        and grid[r][c] == 1
+                        and (r, c) not in visited
+                    ):
+                        visited.add((r, c))
+                        queue.append((r, c))
+    return count

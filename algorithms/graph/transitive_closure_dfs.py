@@ -13,15 +13,15 @@ Complexity:
 
 from __future__ import annotations
 
-from typing import Generic, cast, overload
+from typing import overload
 
 from algorithms.data_structures.graph.protocols import V
 
-from ._views import GraphInput, graph_rows
+from ._views import GraphInput, MutableGraph, adjacency
 from .traversal import dfs_traverse
 
 
-class Graph(Generic[V]):
+class Graph(MutableGraph[V]):
     """A directed graph for transitive closure computation."""
 
     @overload
@@ -31,14 +31,8 @@ class Graph(Generic[V]):
     def __init__(self, vertices: GraphInput[V]) -> None: ...
 
     def __init__(self, vertices: int | GraphInput[V]) -> None:
-        self.graph = cast(dict[V, list[V]], graph_rows(vertices))
-        self.vertex_count = len(self.graph)
+        super().__init__(vertices)
         self.closure = [[0] * self.vertex_count for _ in self.graph]
-
-    def add_edge(self, source: V, target: V) -> None:
-        self.graph.setdefault(source, []).append(target)
-        self.graph.setdefault(target, [])
-        self.vertex_count = len(self.graph)
 
     def transitive_closure(self) -> list[list[int]]:
         """Return reachability in vertex order, including zero-length paths.
@@ -51,7 +45,7 @@ class Graph(Generic[V]):
 
 
 def transitive_closure(graph: GraphInput[V]) -> list[list[int]]:
-    rows = graph_rows(graph)
+    rows = adjacency(graph)
     result = []
     for source in rows:
         reached = dfs_traverse(rows, source)

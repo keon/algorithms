@@ -161,6 +161,12 @@ def test_graph_consumers() -> None:
     assert dfs_traverse_recursive(graph, "s") == {"s", "t"}
     assert dijkstra(graph, "s", "t") == (1, ["s", "t"])
     assert bellman_ford(graph, "s")
+    assert dijkstra(graph, "s", None) == dijkstra(graph, "s")
+    labelled: Graph[str | None] = Graph({"s": {None: 1}, None: {"t": 1}})
+    distance, path = dijkstra(labelled, "s", None)
+    assert distance == 1 and path == ["s", None]
+    if TYPE_CHECKING:
+        assert_type(path, list[str | None])
     undirected = Graph.unweighted({"s": ["t"]}, directed=False)
     assert dijkstra(undirected, "t", "s") == (1, ["t", "s"])
     graph.add_edge("t", "u", 2.5)

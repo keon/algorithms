@@ -15,6 +15,7 @@ Complexity:
 from __future__ import annotations
 
 from collections.abc import Iterator
+from string import ascii_lowercase
 
 
 def ladder_length(begin_word: str, end_word: str, word_list: list[str]) -> int:
@@ -26,7 +27,8 @@ def ladder_length(begin_word: str, end_word: str, word_list: list[str]) -> int:
         word_list: Allowed intermediate words.
 
     Returns:
-        Length of the shortest transformation sequence, or -1.
+        Number of words in the shortest sequence, or -1 if impossible.
+        For compatibility, identical words return 0 and a direct edit returns 1.
 
     Examples:
         >>> ladder_length('hit', 'cog', ['hot', 'dot', 'dog', 'lot', 'log'])
@@ -41,10 +43,8 @@ def ladder_length(begin_word: str, end_word: str, word_list: list[str]) -> int:
     if sum(c1 != c2 for c1, c2 in zip(begin_word, end_word, strict=False)) == 1:
         return 1
 
-    begin_set: set[str] = set()
-    end_set: set[str] = set()
-    begin_set.add(begin_word)
-    end_set.add(end_word)
+    begin_set = {begin_word}
+    end_set = {end_word}
     remaining = set(word_list) - {begin_word, end_word}
     result = 2
     while begin_set and end_set:
@@ -73,8 +73,7 @@ def _word_range(word: str) -> Iterator[str]:
     Yields:
         Words with a single character changed.
     """
-    for ind in range(len(word)):
-        temp = word[ind]
-        for c in [chr(x) for x in range(ord("a"), ord("z") + 1)]:
-            if c != temp:
-                yield word[:ind] + c + word[ind + 1 :]
+    for i, original in enumerate(word):
+        for letter in ascii_lowercase:
+            if letter != original:
+                yield word[:i] + letter + word[i + 1 :]

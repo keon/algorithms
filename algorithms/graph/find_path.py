@@ -1,19 +1,45 @@
 """
 Find Paths in a Graph
 
-Provides functions to find a single path, all paths, or the shortest path
-between two nodes using recursion and backtracking.
+Use depth-first search to enumerate simple paths and breadth-first search
+to find a shortest path without enumerating longer alternatives.
 
 Complexity:
-    Time:  O(V!) worst case (exponential backtracking)
-    Space: O(V) per recursion stack
+    Time:  O(V!) worst case for enumeration, O(V + E) for shortest path
+    Space: O(V + E) excluding returned paths
 """
 
 from __future__ import annotations
 
+from collections import deque
+from collections.abc import Iterator
+
 from algorithms.data_structures.graph.protocols import V
 
-from ._views import GraphInput, neighbors_of
+from ._views import GraphInput, adjacency, neighbors_of
+
+
+def _paths(
+    graph: GraphInput[V], start: V, end: V, prefix: list[V] | None
+) -> Iterator[list[V]]:
+    # Multiple paths can visit the same row, even if it was an iterator.
+    rows = adjacency(graph)
+    path = [*(prefix or []), start]
+    visited = set(path)
+
+    def visit(vertex: V) -> Iterator[list[V]]:
+        if vertex == end:
+            yield path.copy()
+            return
+        for neighbor in rows.get(vertex, []):
+            if neighbor not in visited:
+                path.append(neighbor)
+                visited.add(neighbor)
+                yield from visit(neighbor)
+                visited.remove(neighbor)
+                path.pop()
+
+    yield from visit(start)
 
 
 def find_path(
@@ -37,17 +63,7 @@ def find_path(
         >>> find_path({'A': ['B'], 'B': ['C'], 'C': []}, 'A', 'C')
         ['A', 'B', 'C']
     """
-    if path is None:
-        path = []
-    path = path + [start]
-    if start == end:
-        return path
-    for node in neighbors_of(graph)(start):
-        if node not in path:
-            newpath = find_path(graph, node, end, path)
-            if newpath is not None:
-                return newpath
-    return None
+    return next(_paths(graph, start, end, path), None)
 
 
 def find_all_path(
@@ -71,18 +87,7 @@ def find_all_path(
         >>> find_all_path({'A': ['B', 'C'], 'B': ['C'], 'C': []}, 'A', 'C')
         [['A', 'B', 'C'], ['A', 'C']]
     """
-    if path is None:
-        path = []
-    path = path + [start]
-    if start == end:
-        return [path]
-    paths: list[list[V]] = []
-    for node in neighbors_of(graph)(start):
-        if node not in path:
-            newpaths = find_all_path(graph, node, end, path)
-            for newpath in newpaths:
-                paths.append(newpath)
-    return paths
+    return list(_paths(graph, start, end, path))
 
 
 def find_shortest_path(
@@ -106,15 +111,19 @@ def find_shortest_path(
         >>> find_shortest_path({'A': ['B', 'C'], 'B': ['C'], 'C': []}, 'A', 'C')
         ['A', 'C']
     """
-    if path is None:
-        path = []
-    path = path + [start]
-    if start == end:
-        return path
-    shortest: list[V] | None = None
-    for node in neighbors_of(graph)(start):
-        if node not in path:
-            newpath = find_shortest_path(graph, node, end, path)
-            if newpath and (not shortest or len(newpath) < len(shortest)):
-                shortest = newpath
-    return shortest
+    neighbors = neighbors_of(graph)
+    queue = deque([start])
+    parent = {vertex: vertex for vertex in (path or [])}
+    parent[start] = start
+    while queue:
+        vertex = queue.popleft()
+        if vertex == end:
+            route = [end]
+            while route[-1] != start:
+                route.append(parent[route[-1]])
+            return (path or []) + route[::-1]
+        for neighbor in neighbors(vertex):
+            if neighbor not in parent:
+                parent[neighbor] = vertex
+                queue.append(neighbor)
+    return None

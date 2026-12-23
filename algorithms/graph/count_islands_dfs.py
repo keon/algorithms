@@ -8,7 +8,7 @@ Reference: https://leetcode.com/problems/number-of-islands/
 
 Complexity:
     Time:  O(M * N)
-    Space: O(M * N) recursion stack in worst case
+    Space: O(M * N) explicit stack in worst case
 """
 
 from __future__ import annotations
@@ -37,19 +37,12 @@ def num_islands(grid: list[list[int]]) -> int:
 
 
 def _dfs(grid: list[list[int]], i: int, j: int) -> None:
-    """Flood-fill from (i, j), marking visited cells as 0.
-
-    Args:
-        grid: The grid (modified in place).
-        i: Row index.
-        j: Column index.
-    """
-    if i < 0 or i >= len(grid) or j < 0 or j >= len(grid[0]):
-        return
-    if grid[i][j] != 1:
-        return
+    """Mark land on discovery to keep each cell on the stack at most once."""
+    stack = [(i, j)]
     grid[i][j] = 0
-    _dfs(grid, i + 1, j)
-    _dfs(grid, i - 1, j)
-    _dfs(grid, i, j + 1)
-    _dfs(grid, i, j - 1)
+    while stack:
+        x, y = stack.pop()
+        for r, c in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+            if 0 <= r < len(grid) and 0 <= c < len(grid[r]) and grid[r][c] == 1:
+                grid[r][c] = 0
+                stack.append((r, c))

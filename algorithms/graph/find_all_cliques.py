@@ -7,8 +7,8 @@ Reference: Bron, Coen; Kerbosch, Joep (1973), "Algorithm 457: finding all
     cliques of an undirected graph", Communications of the ACM.
 
 Complexity:
-    Time:  O(3^(V/3)) worst case
-    Space: O(V)
+    Time:  O(V * 2^V) worst case without pivoting, plus sorting results
+    Space: O(V^2) for adjacency and recursion, plus the output
 """
 
 from __future__ import annotations
@@ -32,35 +32,25 @@ def find_all_cliques(edges: GraphInput[V]) -> list[list[V]]:
         [['0', '1']]
     """
     rows = undirected_rows(edges)
-    compsub: list[V] = []
+    clique: list[V] = []
     solutions: list[list[V]] = []
 
-    def _expand_clique(candidates: set[V], nays: set[V]) -> None:
-        if not candidates and not nays:
-            solutions.append(compsub.copy())
-        else:
-            for selected in candidates.copy():
-                candidates.remove(selected)
-                candidates_temp = _get_connected(selected, candidates)
-                nays_temp = _get_connected(selected, nays)
-                compsub.append(selected)
-                _expand_clique(candidates_temp, nays_temp)
-                nays.add(compsub.pop())
+    def expand(candidates: set[V], excluded: set[V]) -> None:
+        if not candidates and not excluded:
+            solutions.append(clique.copy())
+            return
+        while candidates:
+            vertex = candidates.pop()
+            clique.append(vertex)
+            expand(candidates & rows[vertex], excluded & rows[vertex])
+            excluded.add(clique.pop())
 
-    def _get_connected(vertex: V, old_set: set[V]) -> set[V]:
-        new_set: set[V] = set()
-        for neighbor in rows[vertex]:
-            if neighbor in old_set:
-                new_set.add(neighbor)
-        return new_set
-
-    possibles = set(rows)
-    _expand_clique(possibles, set())
+    expand(set(rows), set())
     try:
         labels = sorted_labels(rows)
     except TypeError:
         labels = list(rows)
     rank = {label: i for i, label in enumerate(labels)}
-    for clique in solutions:
-        clique.sort(key=rank.__getitem__)
+    for solution in solutions:
+        solution.sort(key=rank.__getitem__)
     return sorted(solutions, key=lambda row: [rank[v] for v in row])

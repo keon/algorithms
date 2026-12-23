@@ -14,6 +14,8 @@ Complexity:
 
 from __future__ import annotations
 
+from typing import cast
+
 from algorithms.data_structures.graph.protocols import V
 
 from ._views import WeightedInput, arcs, vertices_of
@@ -47,7 +49,11 @@ def bellman_ford_paths(
     edges = list(arcs(graph))
     distance = dict.fromkeys(vertices_of(graph), float("inf"))
     distance[source] = 0
-    predecessor: dict[V, V | None] = dict.fromkeys(distance)
+    # When None is a real label, missing keys distinguish unreachable
+    # vertices from vertices reached directly via None.
+    predecessor: dict[V, V | None] = (
+        {source: None} if None in distance else dict.fromkeys(distance)
+    )
     for _ in range(len(distance) - 1):
         changed = False
         for u, v, weight in edges:
@@ -67,19 +73,17 @@ def reconstruct_shortest_path(
     predecessor: dict[V, V | None], source: V, target: V
 ) -> list[V]:
     """Rebuild the shortest path from *source* to *target*."""
-    path: list[V] = []
-    visited: set[V] = set()
-    node: V | None = target
-
-    while node is not None and node not in visited:
-        visited.add(node)
-        path.append(node)
-        if node == source:
-            break
-        node = predecessor.get(node)
-
-    if not path or path[-1] != source:
-        return []
-
+    path = [target]
+    seen = {target}
+    while path[-1] != source:
+        if path[-1] not in predecessor:
+            return []
+        parent = predecessor[path[-1]]
+        if parent in seen or (parent is None and None not in predecessor):
+            return []
+        # Membership above ensures a None parent is itself a vertex.
+        vertex = cast(V, parent)
+        path.append(vertex)
+        seen.add(vertex)
     path.reverse()
     return path

@@ -21,13 +21,13 @@ from itertools import count
 from algorithms.data_structures.graph.protocols import V
 from algorithms.data_structures.heap import HeapFactory, heap_pop, heap_push, new_heap
 
-from ._views import WeightedInput, arcs, weights_of
+from ._views import OMITTED, Omitted, WeightedInput, arcs, vertices_of, weights_of
 
 
 def dijkstra(
     graph: WeightedInput[V],
     source: V,
-    target: V | None = None,
+    target: V | None | Omitted = OMITTED,
     *,
     heap_factory: HeapFactory[tuple[float, int, V]] = list,
 ) -> tuple[int | float, list[V]]:
@@ -39,8 +39,8 @@ def dijkstra(
         source: Starting vertex.
         target: Destination vertex.  When omitted, compute shortest
                 distances to all reachable vertices and return the path
-                to the last vertex relaxed (mainly useful when a target
-                is provided).
+                to the last vertex relaxed. Explicit None selects that
+                default only when None is not a vertex.
         heap_factory: Create empty minimum-first storage for the search.
 
     Returns:
@@ -63,6 +63,8 @@ def dijkstra(
     """
     if any(weight < 0 for _, _, weight in arcs(graph)):
         raise ValueError("Dijkstra requires nonnegative weights")
+    if target is None and None not in vertices_of(graph):
+        target = OMITTED
     neighbors = weights_of(graph)
     dist: dict[V, float] = {source: 0}
     prev: dict[V, V] = {}
@@ -74,7 +76,8 @@ def dijkstra(
         d, _, u = heap_pop(heap)
         if d > dist[u]:
             continue
-        if target is not None and u == target:
+        if not isinstance(target, Omitted) and u == target:
+            last = u
             break
         for v, weight in neighbors(u):
             alt = d + weight
@@ -84,10 +87,10 @@ def dijkstra(
                 last = v
                 heap_push(heap, (alt, next(order), v))
 
-    destination = last if target is None else target
-    if destination not in dist:
+    if not isinstance(target, Omitted) and target not in dist:
         return float("inf"), []
-    path = [destination]
+
+    path = [last]
     while path[-1] != source:
         path.append(prev[path[-1]])
-    return dist[destination], path[::-1]
+    return dist[last], path[::-1]

@@ -7,18 +7,18 @@ using DFS to find augmenting paths.
 Reference: https://en.wikipedia.org/wiki/Ford%E2%80%93Fulkerson_algorithm
 
 Complexity:
-    Time:  O(E * f)  where f is the max flow value
+    Time:  O(V^2 * (f + 1))  where f is the max flow value
     Space: O(V^2)
 """
 
 from __future__ import annotations
 
-import copy
 from typing import overload
 
 from algorithms.data_structures.graph.protocols import V
 
-from ._views import WeightedInput, capacity_matrix, flow_endpoints
+from ._views import OMITTED, Omitted, WeightedInput, capacity_matrix, flow_endpoints
+from .maximum_flow import _augmenting_flow
 
 
 @overload
@@ -37,8 +37,8 @@ def maximum_flow_dfs(
 
 def maximum_flow_dfs(
     adjacency_matrix: list[list[int]] | WeightedInput[V],
-    source: V | None = None,
-    sink: V | None = None,
+    source: V | None | Omitted = OMITTED,
+    sink: V | None | Omitted = OMITTED,
 ) -> int:
     """Compute maximum flow using DFS augmenting paths.
 
@@ -60,46 +60,4 @@ def maximum_flow_dfs(
     if len(adjacency_matrix) < 2:
         return 0
     start, end = flow_endpoints(labels, source, sink)
-    if start == end:
-        return 0
-    new_array = copy.deepcopy(adjacency_matrix)
-    total = 0
-
-    while True:
-        visited = [0] * len(new_array)
-        path = [0] * len(new_array)
-
-        stack: list[int] = []
-
-        visited[start] = 1
-        stack.append(start)
-
-        while len(stack) > 0:
-            src = stack.pop()
-            for k in range(len(new_array)):
-                if new_array[src][k] > 0 and visited[k] == 0:
-                    visited[k] = 1
-                    stack.append(k)
-                    path[k] = src
-
-        if visited[end] == 0:
-            break
-
-        tmp = end
-        min_flow = new_array[path[tmp]][tmp]
-        while tmp != start:
-            if min_flow > new_array[path[tmp]][tmp]:
-                min_flow = new_array[path[tmp]][tmp]
-            tmp = path[tmp]
-
-        tmp = end
-
-        while tmp != start:
-            # Reverse residual capacity lets later paths reroute this flow.
-            new_array[path[tmp]][tmp] -= min_flow
-            new_array[tmp][path[tmp]] += min_flow
-            tmp = path[tmp]
-
-        total = total + min_flow
-
-    return total
+    return _augmenting_flow(adjacency_matrix, start, end, breadth_first=False)

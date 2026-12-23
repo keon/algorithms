@@ -50,28 +50,16 @@ def _dfs(
     Returns:
         Updated best path length.
     """
-    directions = [(0, -1), (0, 1), (-1, 0), (1, 0)]
-
-    row = len(maze)
-    col = len(maze[0])
-
-    if i == row - 1 and j == col - 1:
-        if cnt == -1:
-            cnt = depth
-        else:
-            if cnt > depth:
-                cnt = depth
+    if cnt != -1 and depth >= cnt:
         return cnt
+    if i == len(maze) - 1 and j == len(maze[i]) - 1:
+        return depth
 
     maze[i][j] = 0
-
-    for k in range(len(directions)):
-        nx_i = i + directions[k][0]
-        nx_j = j + directions[k][1]
-
-        if 0 <= nx_i < row and 0 <= nx_j < col and maze[nx_i][nx_j] == 1:
-            cnt = _dfs(maze, nx_i, nx_j, depth + 1, cnt)
-
-    maze[i][j] = 1
-
-    return cnt
+    try:
+        for x, y in ((i, j + 1), (i + 1, j), (i, j - 1), (i - 1, j)):
+            if 0 <= x < len(maze) and 0 <= y < len(maze[x]) and maze[x][y] == 1:
+                cnt = _dfs(maze, x, y, depth + 1, cnt)
+        return cnt
+    finally:
+        maze[i][j] = 1

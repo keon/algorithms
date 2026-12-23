@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from math import inf
-from typing import TypeAlias, cast, overload
+from typing import Generic, TypeAlias, cast, overload
 
 from algorithms.data_structures._ordering import Comparable
 from algorithms.data_structures.graph import EdgeList, GraphLike, WeightedGraphLike
@@ -92,6 +92,10 @@ def capacity_matrix(
 ) -> tuple[list[V] | list[int], list[list[int]]]:
     """Flow uses integral capacities. Parallel arcs contribute independently."""
     if isinstance(graph, list):
+        if any(len(row) != len(graph) for row in graph):
+            raise ValueError("Expected a square capacity matrix")
+        if any(not isinstance(c, int) or c < 0 for row in graph for c in row):
+            raise ValueError("Capacities must be nonnegative integers")
         return list(range(len(graph))), graph
     labels = vertices_of(graph)
     index = {v: i for i, v in enumerate(labels)}
@@ -103,29 +107,42 @@ def capacity_matrix(
     return labels, matrix
 
 
+class Omitted:
+    """Distinguish an omitted endpoint from a vertex labelled None."""
+
+
+OMITTED = Omitted()
+
+
 def flow_endpoints(
-    labels: Sequence[V], source: V | None, sink: V | None
+    labels: Sequence[V], source: V | None | Omitted, sink: V | None | Omitted
 ) -> tuple[int, int]:
-    """The legacy BFS and DFS entry points default to the first and last labels."""
-    start = 0 if source is None else labels.index(source)
-    end = len(labels) - 1 if sink is None else labels.index(sink)
-    return start, end
+    """Default to the first and last vertices for unspecified endpoints."""
+
+    def index(vertex: V | None | Omitted, default: int) -> int:
+        # Explicit None selects the default only when it is not a label.
+        if isinstance(vertex, Omitted) or (vertex is None and None not in labels):
+            return default
+        return labels.index(vertex)
+
+    return index(source, 0), index(sink, len(labels) - 1)
 
 
-@overload
-def graph_rows(graph: int) -> dict[int, list[int]]: ...
+class MutableGraph(Generic[V]):
+    """Shared adjacency storage for the legacy directed graph wrappers."""
 
+    def __init__(self, graph: int | GraphInput[V]) -> None:
+        # Each public count constructor specializes its graph to integer labels.
+        if isinstance(graph, int):
+            self.graph = cast(dict[V, list[V]], {i: [] for i in range(graph)})
+        else:
+            self.graph = adjacency(graph)
+        self.vertex_count = len(self.graph)
 
-@overload
-def graph_rows(graph: GraphInput[V]) -> dict[V, list[V]]: ...
-
-
-def graph_rows(graph: int | GraphInput[V]) -> dict[int, list[int]] | dict[V, list[V]]:
-    """The mutable graph constructors fix V to int for vertex counts."""
-    if isinstance(graph, int):
-        rows: dict[int, list[int]] = {i: [] for i in range(graph)}
-        return rows
-    return adjacency(graph)
+    def add_edge(self, source: V, target: V) -> None:
+        self.graph.setdefault(source, []).append(target)
+        self.graph.setdefault(target, [])
+        self.vertex_count = len(self.graph)
 
 
 def sorted_labels(labels: Iterable[V]) -> list[V]:

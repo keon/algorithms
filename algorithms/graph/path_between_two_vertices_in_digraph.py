@@ -11,15 +11,15 @@ Complexity:
 
 from __future__ import annotations
 
-from typing import Generic, cast, overload
+from typing import overload
 
 from algorithms.data_structures.graph.protocols import V
 
-from ._views import GraphInput, graph_rows
+from ._views import GraphInput, MutableGraph
 from .traversal import dfs_traverse
 
 
-class Graph(Generic[V]):
+class Graph(MutableGraph[V]):
     """A directed graph for reachability queries."""
 
     @overload
@@ -29,14 +29,8 @@ class Graph(Generic[V]):
     def __init__(self, vertex_count: GraphInput[V]) -> None: ...
 
     def __init__(self, vertex_count: int | GraphInput[V]) -> None:
-        self.graph = cast(dict[V, list[V]], graph_rows(vertex_count))
-        self.vertex_count = len(self.graph)
+        super().__init__(vertex_count)
         self.has_path = False
-
-    def add_edge(self, source: V, target: V) -> None:
-        self.graph.setdefault(source, []).append(target)
-        self.graph.setdefault(target, [])
-        self.vertex_count = len(self.graph)
 
     def is_reachable(self, source: V, target: V) -> bool:
         """Return whether a directed path exists, including the zero-edge path.
