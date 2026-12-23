@@ -6,9 +6,13 @@ from the string such that all words are contained in the dictionary.
 
 Reference: https://en.wikipedia.org/wiki/Word_break_problem
 
-Complexity:
-    Time:  O(n * (1 + L) + k) for n characters and k words of total length L
-    Space: O(n + k) for the prefix counts and set of words
+Complexity for n characters and k dictionary entries of total length L:
+    Time:  O(k + L + n * (1 + L)) on average with unit-cost integer addition
+    Space: O(n + k) slots for prefix counts and word references
+
+For "a" repeated n times with words "a" and "aa", counts grow like Fibonacci
+numbers. The additions then take linear time in the bit length of the counts,
+and the prefix table stores a total of Theta(n^2) bits.
 """
 
 from __future__ import annotations
