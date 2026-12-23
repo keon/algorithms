@@ -21,4 +21,4 @@ def manhattan_distance(a: tuple[float, ...], b: tuple[float, ...]) -> float:
     >>> manhattan_distance((0, 0, 0), (1, 2, 3))
     6
     """
-    return sum(abs(x - y) for x, y in zip(a, b, strict=False))
+    return sum(abs(x - y) for x, y in zip(a, b, strict=True))

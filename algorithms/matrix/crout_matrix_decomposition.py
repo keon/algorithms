@@ -27,25 +27,29 @@ def crout_matrix_decomposition(
     Returns:
         Tuple (L, U) of lower and upper triangular matrices.
 
+    Raises:
+        ValueError: If the input is not square or requires row pivoting.
+
     Examples:
         >>> crout_matrix_decomposition([[9, 9], [7, 7]])
         ([[9.0, 0.0], [7.0, 0.0]], [[1.0, 1.0], [0.0, 1.0]])
     """
     size = len(matrix)
+    if any(len(row) != size for row in matrix):
+        raise ValueError("Expected a square matrix")
     lower = [[0.0] * size for _ in range(size)]
     upper = [[0.0] * size for _ in range(size)]
     for j in range(size):
         upper[j][j] = 1.0
         for i in range(j, size):
-            alpha = float(matrix[i][j])
-            for k in range(j):
-                alpha -= lower[i][k] * upper[k][j]
-            lower[i][j] = float(alpha)
+            lower[i][j] = float(matrix[i][j]) - sum(
+                lower[i][k] * upper[k][j] for k in range(j)
+            )
         for i in range(j + 1, size):
-            temp = float(matrix[j][i])
-            for k in range(j):
-                temp -= float(lower[j][k] * upper[k][i])
-            if int(lower[j][j]) == 0:
-                lower[j][j] = float(0.1**40)
-            upper[j][i] = float(temp / lower[j][j])
-    return (lower, upper)
+            residual = matrix[j][i] - sum(lower[j][k] * upper[k][i] for k in range(j))
+            if lower[j][j] == 0:
+                if residual != 0:
+                    raise ValueError("Zero pivot requires row exchange")
+            else:
+                upper[j][i] = residual / lower[j][j]
+    return lower, upper

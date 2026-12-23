@@ -29,6 +29,8 @@ def rotate(mat: list[list[int]]) -> list[list[int]]:
     """
     if not mat:
         return mat
+    if any(len(row) != len(mat) for row in mat):
+        raise ValueError("Expected a square matrix")
     mat.reverse()
     for i in range(len(mat)):
         for j in range(i):

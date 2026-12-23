@@ -14,6 +14,8 @@ Complexity:
 
 from __future__ import annotations
 
+from .multiply import multiply as _multiply
+
 
 def multiply(mat_a: list[list[int]], mat_b: list[list[int]]) -> list[list[int]]:
     """Multiply two square matrices.
@@ -29,13 +31,7 @@ def multiply(mat_a: list[list[int]], mat_b: list[list[int]]) -> list[list[int]]:
         >>> multiply([[1, 0], [0, 1]], [[2, 3], [4, 5]])
         [[2, 3], [4, 5]]
     """
-    size = len(mat_a)
-    result = [[0] * size for _ in range(size)]
-    for i in range(size):
-        for j in range(size):
-            for k in range(size):
-                result[i][j] += mat_a[i][k] * mat_b[k][j]
-    return result
+    return _multiply(mat_a, mat_b)
 
 
 def identity(size: int) -> list[list[int]]:
@@ -71,6 +67,8 @@ def matrix_exponentiation(mat: list[list[int]], power: int) -> list[list[int]]:
         >>> matrix_exponentiation([[1, 0], [0, 1]], 5)
         [[1, 0], [0, 1]]
     """
+    if any(len(row) != len(mat) for row in mat):
+        raise ValueError("Expected a square matrix")
     if power < 0:
         raise ValueError("Power must be non-negative")
     if power == 0:

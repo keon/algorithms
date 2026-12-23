@@ -27,17 +27,9 @@ def decimal_to_binary_util(val: str) -> str:
         >>> decimal_to_binary_util('192')
         '11000000'
     """
-    bits = [128, 64, 32, 16, 8, 4, 2, 1]
-    val_int = int(val)
-    binary_rep = ""
-    for bit in bits:
-        if val_int >= bit:
-            binary_rep += str(1)
-            val_int -= bit
-        else:
-            binary_rep += str(0)
-
-    return binary_rep
+    if not val.isascii() or not val.isdecimal() or int(val) > 255:
+        raise ValueError("Expected an octet from 0 to 255")
+    return f"{int(val):08b}"
 
 
 def decimal_to_binary_ip(ip: str) -> str:
@@ -54,7 +46,6 @@ def decimal_to_binary_ip(ip: str) -> str:
         '11000000.10101000.00000000.00000001'
     """
     values = ip.split(".")
-    binary_list = []
-    for val in values:
-        binary_list.append(decimal_to_binary_util(val))
-    return ".".join(binary_list)
+    if len(values) != 4:
+        raise ValueError("Expected four octets")
+    return ".".join(decimal_to_binary_util(value) for value in values)

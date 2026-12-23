@@ -166,3 +166,122 @@ def test_geometry_invalid_inputs_and_missing_legs():
     for sides in [("?", 5, 3), (5, "?", 3), ("?", "?", 5), (-1, 2, "?")]:
         with pytest.raises(ValueError):
             pythagoras(*sides)
+
+
+def test_signed_base_conversion_and_large_binary_codes():
+    from algorithms.compression.elias import elias_delta, elias_gamma
+    from algorithms.math.base_conversion import base_to_int, int_to_base
+
+    for base in range(2, 37):
+        assert base_to_int(int_to_base(-12345, base), base) == -12345
+    for invalid in (1, 37):
+        with pytest.raises(ValueError):
+            int_to_base(1, invalid)
+    with pytest.raises(ValueError):
+        base_to_int("2", 2)
+    value = 2**100 - 1
+    assert elias_gamma(value) == "0" * 99 + "1" * 100
+    assert elias_delta(value) == elias_gamma(100) + "1" * 99
+
+
+def test_square_checks_use_exact_integer_arithmetic():
+    from algorithms.math.next_perfect_square import find_next_square, find_next_square2
+    from algorithms.math.num_perfect_squares import num_perfect_squares
+
+    root = 10**20 + 1
+    for next_square in (find_next_square, find_next_square2):
+        assert next_square(root**2) == (root + 1) ** 2
+        assert next_square(root**2 + 1) == -1
+        assert next_square(-1) == -1
+    assert num_perfect_squares(0) == 0
+    assert num_perfect_squares(root**2) == 1
+
+
+def test_input_validation_and_large_vectors():
+    from algorithms.math.combination import combination, combination_memo
+    from algorithms.math.cosine_similarity import cosine_similarity
+    from algorithms.math.decimal_to_binary_ip import decimal_to_binary_ip
+    from algorithms.math.is_strobogrammatic import (
+        is_strobogrammatic,
+        is_strobogrammatic2,
+    )
+    from algorithms.math.manhattan_distance import manhattan_distance
+
+    for choose in (combination, combination_memo):
+        with pytest.raises(ValueError):
+            choose(2, 3)
+    for ip in ("1.2.3", "0.0.0.256", "-1.0.0.0"):
+        with pytest.raises(ValueError):
+            decimal_to_binary_ip(ip)
+    for check in (is_strobogrammatic, is_strobogrammatic2):
+        assert not check("22")
+        assert check("609")
+    assert cosine_similarity([1e200], [1e200]) == 1
+    with pytest.raises(ValueError):
+        cosine_similarity([0], [1])
+    with pytest.raises(ValueError):
+        manhattan_distance((1, 2), (3,))
+
+
+def test_repeated_polynomial_terms_and_division_with_remainder():
+    x, y = Monomial({1: 1}), Monomial({2: 1})
+    assert Polynomial([x, x, 3, 3]) == Polynomial([x * 2, 6])
+    assert Polynomial([x, x * -1]) == 0
+    assert Polynomial([x, 1]) * Polynomial([x, 1]) == Polynomial([x * x, x * 2, 1])
+    dividend = Polynomial([y, x * 3, 1])
+    divisor = Polynomial([x, 1])
+    quotient, remainder = dividend.poly_long_division(divisor)
+    assert quotient == 3 and remainder == Polynomial([y, -2])
+    assert divisor * quotient + remainder == dividend
+    with pytest.raises(ValueError):
+        dividend.poly_long_division(Polynomial([]))
+
+
+def test_decompositions_preserve_fractional_pivots_and_check_symmetry():
+    from algorithms.matrix.cholesky_matrix_decomposition import cholesky_decomposition
+    from algorithms.matrix.crout_matrix_decomposition import crout_matrix_decomposition
+
+    lower, upper = crout_matrix_decomposition([[0.5, 1], [2, 5]])
+    assert lower == [[0.5, 0], [2, 1]]
+    assert upper == [[1, 2], [0, 1]]
+    with pytest.raises(ValueError):
+        crout_matrix_decomposition([[0, 1], [1, 0]])
+    assert cholesky_decomposition([[1, 5], [0, 1]]) is None
+
+
+def test_empty_rectangular_and_ragged_matrix_inputs():
+    from algorithms.matrix.copy_transform import (
+        rotate_clockwise,
+        rotate_counterclockwise,
+    )
+    from algorithms.matrix.multiply import multiply
+    from algorithms.matrix.rotate_image import rotate
+    from algorithms.matrix.sum_sub_squares import sum_sub_squares
+
+    matrix = [[1, 2, 3], [4, 5, 6]]
+    assert rotate_counterclockwise(rotate_clockwise(matrix)) == matrix
+    with pytest.raises(ValueError):
+        rotate(matrix)
+    assert matrix == [[1, 2, 3], [4, 5, 6]]
+    assert multiply([], []) == []
+    assert multiply([[], []], []) == [[], []]
+    with pytest.raises(ValueError):
+        multiply([[1, 2]], [[1], []])
+    with pytest.raises(ValueError):
+        matrix_exponentiation(matrix, 0)
+    with pytest.raises(ValueError):
+        sum_sub_squares([[1]], 0)
+
+
+def test_clean_monomial_normalizes_a_copy_and_keeps_the_input():
+    term = Monomial({2: 3}, 2)
+    term.variables[1] = 0
+    cleaned = term.clean()
+    assert cleaned == Monomial({2: 3}, 2)
+    assert term.variables == {2: 3, 1: 0}
+    assert str(cleaned) == "2((a_2)**3)"
+    assert str(Polynomial([cleaned, 3])) == "2((a_2)**3) + 3"
+    with pytest.raises(ValueError):
+        Polynomial([term]) / 0
+    with pytest.raises(ValueError):
+        Polynomial([term]).poly_long_division(Polynomial([Monomial({1: -1})]))

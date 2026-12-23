@@ -13,6 +13,8 @@ Complexity:
 
 from __future__ import annotations
 
+from math import isqrt
+
 
 def find_next_square(sq: float) -> int:
     """Find the next perfect square after sq.
@@ -29,14 +31,14 @@ def find_next_square(sq: float) -> int:
         >>> find_next_square(10)
         -1
     """
-    root = sq**0.5
-    if root.is_integer():
-        return int((root + 1) ** 2)
-    return -1
+    if sq < 0 or (isinstance(sq, float) and not sq.is_integer()):
+        return -1
+    root = isqrt(int(sq))
+    return (root + 1) ** 2 if root * root == sq else -1
 
 
 def find_next_square2(sq: float) -> int:
-    """Find the next perfect square using modulo check.
+    """Find the next perfect square.
 
     Args:
         sq: A non-negative number to check.
@@ -50,5 +52,4 @@ def find_next_square2(sq: float) -> int:
         >>> find_next_square2(10)
         -1
     """
-    root = sq**0.5
-    return -1 if root % 1 else int((root + 1) ** 2)
+    return find_next_square(sq)

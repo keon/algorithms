@@ -1,7 +1,7 @@
 """
 Cholesky Matrix Decomposition
 
-Decompose a Hermitian positive-definite matrix A into a lower-triangular
+Decompose a symmetric positive-definite matrix A into a lower-triangular
 matrix V such that V * V^T = A. Mainly used for numerical solution of
 linear equations Ax = b.
 
@@ -21,7 +21,7 @@ def cholesky_decomposition(matrix: list[list[float]]) -> list[list[float]] | Non
     """Compute the Cholesky decomposition of a positive-definite matrix.
 
     Args:
-        matrix: Hermitian positive-definite matrix (n x n).
+        matrix: symmetric positive-definite matrix (n x n).
 
     Returns:
         Lower-triangular matrix V such that V * V^T = matrix,
@@ -43,6 +43,8 @@ def cholesky_decomposition(matrix: list[list[float]]) -> list[list[float]] | Non
             return None
         result[j][j] = math.sqrt(diagonal_sum)
         for i in range(j + 1, size):
+            if matrix[i][j] != matrix[j][i]:
+                return None
             off_diagonal_sum = sum(result[i][k] * result[j][k] for k in range(j))
             result[i][j] = (matrix[i][j] - off_diagonal_sum) / result[j][j]
     return result

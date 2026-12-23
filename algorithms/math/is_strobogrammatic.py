@@ -29,15 +29,8 @@ def is_strobogrammatic(num: str) -> bool:
         >>> is_strobogrammatic("14")
         False
     """
-    comb = "00 11 88 69 96"
-    i = 0
-    j = len(num) - 1
-    while i <= j:
-        if comb.find(num[i] + num[j]) == -1:
-            return False
-        i += 1
-        j -= 1
-    return True
+    pairs = {"00", "11", "88", "69", "96"}
+    return all(num[i] + num[-i - 1] in pairs for i in range((len(num) + 1) // 2))
 
 
 def is_strobogrammatic2(num: str) -> bool:
@@ -55,4 +48,6 @@ def is_strobogrammatic2(num: str) -> bool:
         >>> is_strobogrammatic2("14")
         False
     """
-    return num == num[::-1].replace("6", "#").replace("9", "6").replace("#", "9")
+    return set(num) <= set("01689") and num == num[::-1].translate(
+        str.maketrans("69", "96")
+    )

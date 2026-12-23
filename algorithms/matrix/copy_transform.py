@@ -28,15 +28,7 @@ def rotate_clockwise(matrix: list[list[int]]) -> list[list[int]]:
         >>> rotate_clockwise([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
         [[7, 4, 1], [8, 5, 2], [9, 6, 3]]
     """
-    result: list[list[int]] = []
-    for row in reversed(matrix):
-        for i, elem in enumerate(row):
-            try:
-                result[i].append(elem)
-            except IndexError:
-                result.insert(i, [])
-                result[i].append(elem)
-    return result
+    return top_left_invert(matrix[::-1])
 
 
 def rotate_counterclockwise(matrix: list[list[int]]) -> list[list[int]]:
@@ -52,15 +44,7 @@ def rotate_counterclockwise(matrix: list[list[int]]) -> list[list[int]]:
         >>> rotate_counterclockwise([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
         [[3, 6, 9], [2, 5, 8], [1, 4, 7]]
     """
-    result: list[list[int]] = []
-    for row in matrix:
-        for i, elem in enumerate(reversed(row)):
-            try:
-                result[i].append(elem)
-            except IndexError:
-                result.insert(i, [])
-                result[i].append(elem)
-    return result
+    return top_left_invert(matrix)[::-1]
 
 
 def top_left_invert(matrix: list[list[int]]) -> list[list[int]]:
@@ -76,15 +60,7 @@ def top_left_invert(matrix: list[list[int]]) -> list[list[int]]:
         >>> top_left_invert([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
         [[1, 4, 7], [2, 5, 8], [3, 6, 9]]
     """
-    result: list[list[int]] = []
-    for row in matrix:
-        for i, elem in enumerate(row):
-            try:
-                result[i].append(elem)
-            except IndexError:
-                result.insert(i, [])
-                result[i].append(elem)
-    return result
+    return [list(column) for column in zip(*matrix, strict=True)]
 
 
 def bottom_left_invert(matrix: list[list[int]]) -> list[list[int]]:
@@ -100,12 +76,4 @@ def bottom_left_invert(matrix: list[list[int]]) -> list[list[int]]:
         >>> bottom_left_invert([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
         [[9, 6, 3], [8, 5, 2], [7, 4, 1]]
     """
-    result: list[list[int]] = []
-    for row in reversed(matrix):
-        for i, elem in enumerate(reversed(row)):
-            try:
-                result[i].append(elem)
-            except IndexError:
-                result.insert(i, [])
-                result[i].append(elem)
-    return result
+    return rotate_clockwise(matrix)[::-1]

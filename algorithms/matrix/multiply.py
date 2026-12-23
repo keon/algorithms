@@ -8,7 +8,7 @@ Reference: https://en.wikipedia.org/wiki/Matrix_multiplication
 
 Complexity:
     Time:  O(m * n * p)  for (m x n) * (n x p)
-    Space: O(m * p)
+    Space: O((m + n) * p)
 """
 
 from __future__ import annotations
@@ -27,19 +27,20 @@ def multiply(
         Product matrix of size m x p.
 
     Raises:
-        Exception: If the matrices are not compatible for multiplication.
+        ValueError: If the matrices are not compatible for multiplication.
 
     Examples:
         >>> multiply([[1, 2, 3], [2, 1, 1]], [[1], [2], [3]])
         [[14], [7]]
     """
-    multiplicand_rows, multiplicand_cols = len(multiplicand), len(multiplicand[0])
-    multiplier_rows, multiplier_cols = len(multiplier), len(multiplier[0])
-    if multiplicand_cols != multiplier_rows:
-        raise Exception("Multiplicand matrix not compatible with Multiplier matrix.")
-    result = [[0] * multiplier_cols for _ in range(multiplicand_rows)]
-    for i in range(multiplicand_rows):
-        for j in range(multiplier_cols):
-            for k in range(len(multiplier)):
-                result[i][j] += multiplicand[i][k] * multiplier[k][j]
-    return result
+    if not multiplicand:
+        return []
+    if any(len(row) != len(multiplier) for row in multiplicand):
+        raise ValueError(
+            "The first matrix's width must equal the second matrix's height"
+        )
+    columns = list(zip(*multiplier, strict=True))
+    return [
+        [sum(a * b for a, b in zip(row, column, strict=True)) for column in columns]
+        for row in multiplicand
+    ]
