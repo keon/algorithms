@@ -27,9 +27,20 @@ def crout_matrix_decomposition(
     Returns:
         Tuple (L, U) of lower and upper triangular matrices.
 
+    Raises:
+        ValueError: If a zero pivot has a nonzero residual in its row.
+
     Examples:
         >>> crout_matrix_decomposition([[9, 9], [7, 7]])
         ([[9.0, 0.0], [7.0, 0.0]], [[1.0, 1.0], [0.0, 1.0]])
+        >>> crout_matrix_decomposition([[0.5, 1], [1, 4]])
+        ([[0.5, 0.0], [1.0, 2.0]], [[1.0, 2.0], [0.0, 1.0]])
+        >>> crout_matrix_decomposition([[0, 0], [1, 2]])
+        ([[0.0, 0.0], [1.0, 2.0]], [[1.0, 0.0], [0.0, 1.0]])
+        >>> crout_matrix_decomposition([[0, 1], [1, 0]])
+        Traceback (most recent call last):
+            ...
+        ValueError: Cannot divide a nonzero residual by a zero pivot
     """
     size = len(matrix)
     lower = [[0.0] * size for _ in range(size)]
@@ -45,7 +56,9 @@ def crout_matrix_decomposition(
             temp = float(matrix[j][i])
             for k in range(j):
                 temp -= float(lower[j][k] * upper[k][i])
-            if int(lower[j][j]) == 0:
-                lower[j][j] = float(0.1**40)
-            upper[j][i] = float(temp / lower[j][j])
+            # If both pivot and residual are zero, the upper entry can stay zero.
+            if lower[j][j] != 0:
+                upper[j][i] = temp / lower[j][j]
+            elif temp != 0:
+                raise ValueError("Cannot divide a nonzero residual by a zero pivot")
     return (lower, upper)
