@@ -7,8 +7,8 @@ from the string such that all words are contained in the dictionary.
 Reference: https://en.wikipedia.org/wiki/Word_break_problem
 
 Complexity:
-    Time:  O(2^n) worst case due to recursive exploration
-    Space: O(n) recursion depth
+    Time:  O(n * (1 + L) + k) for n characters and k words of total length L
+    Space: O(n + k) for the prefix counts and set of words
 """
 
 from __future__ import annotations
@@ -16,29 +16,47 @@ from __future__ import annotations
 count = 0
 
 
+def _count_segmentations(text: str, words: set[str]) -> int:
+    """Count ways to split text into nonempty words.
+
+    >>> _count_segmentations("aaaa", {"a", "aa"})
+    5
+    >>> _count_segmentations("catsandog", {"cats", "dog", "sand", "and", "cat"})
+    0
+    """
+    # The empty prefix has one segmentation, with no words.
+    ways = [0] * (len(text) + 1)
+    ways[0] = 1
+    for start in range(len(text)):
+        if not ways[start]:
+            continue
+        for word in words:
+            if word and text.startswith(word, start):
+                ways[start + len(word)] += ways[start]
+    return ways[-1]
+
+
 def make_sentence(text_piece: str, dictionaries: list[str]) -> bool:
     """Check if a string can be segmented into dictionary words and count ways.
 
-    Updates the global ``count`` variable with the number of valid segmentations.
+    Set the global ``count`` to the number of segmentations for this call.
+    Empty words and duplicate dictionary entries are ignored.
 
     Args:
         text_piece: The string to segment.
         dictionaries: A list of valid dictionary words.
 
     Returns:
-        True if any segmentation is possible (always returns True).
+        True if any segmentation is possible, including for the empty string.
 
     Examples:
         >>> make_sentence("applet", ["", "app", "let", "t", "apple", "applet"])
         True
+        >>> make_sentence("apps", ["", "app"])
+        False
+        >>> make_sentence("a" * 2000, ["a"])
+        True
     """
     global count
-    if len(text_piece) == 0:
-        return True
-    for index in range(0, len(text_piece)):
-        prefix, suffix = text_piece[0:index], text_piece[index:]
-        if (prefix in dictionaries
-                and (suffix in dictionaries
-                     or make_sentence(suffix, dictionaries))):
-                count += 1
-    return True
+    count = _count_segmentations(text_piece, set(dictionaries))
+    return count > 0
