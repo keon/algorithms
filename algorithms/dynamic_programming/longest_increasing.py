@@ -19,6 +19,8 @@ Complexity:
 
 from __future__ import annotations
 
+from algorithms.data_structures import SegmentTree
+
 
 def longest_increasing_subsequence(sequence: list[int]) -> int:
     """Find length of the longest increasing subsequence using O(n^2) DP.
@@ -57,42 +59,16 @@ def longest_increasing_subsequence_optimized(sequence: list[int]) -> int:
     """
     # Rank the values so negative and sparse inputs use linear space.
     ranks = {value: i for i, value in enumerate(sorted(set(sequence)))}
-    max_val = len(ranks) - 1
-    tree = [0] * (4 * len(ranks))
-
-    def _update(pos: int, left: int, right: int, target: int, vertex: int) -> None:
-        if left == right:
-            tree[pos] = vertex
-            return
-        mid = (left + right) >> 1
-        if target <= mid:
-            _update(pos << 1, left, mid, target, vertex)
-        else:
-            _update((pos << 1) | 1, mid + 1, right, target, vertex)
-        tree[pos] = max(tree[pos << 1], tree[(pos << 1) | 1])
-
-    def _get_max(pos: int, left: int, right: int, start: int, end: int) -> int:
-        if left > end or right < start:
-            return 0
-        if left >= start and right <= end:
-            return tree[pos]
-        mid = (left + right) >> 1
-        return max(
-            _get_max(pos << 1, left, mid, start, end),
-            _get_max((pos << 1) | 1, mid + 1, right, start, end),
-        )
-
-    ans = 0
+    tree = SegmentTree([0] * len(ranks), max)
     for value in sequence:
-        element = ranks[value]
-        cur = _get_max(1, 0, max_val, 0, element - 1) + 1
-        ans = max(ans, cur)
-        _update(1, 0, max_val, element, cur)
-    return ans
+        rank = ranks[value]
+        best = tree.query(0, rank - 1) or 0
+        tree.update(rank, best + 1)
+    return tree.query(0, len(ranks) - 1) or 0
 
 
 def longest_increasing_subsequence_optimized2(sequence: list[int]) -> int:
-    """Find length of LIS using coordinate-compressed segment tree for O(n*log(n)).
+    """Find length of LIS by processing positions in increasing value order.
 
     Args:
         sequence: List of integers.
@@ -104,36 +80,10 @@ def longest_increasing_subsequence_optimized2(sequence: list[int]) -> int:
         >>> longest_increasing_subsequence_optimized2([10, 9, 2, 5, 3, 7, 101, 18])
         4
     """
-    length = len(sequence)
-    tree = [0] * (length << 2)
-    sorted_seq = sorted((x, -i) for i, x in enumerate(sequence))
-
-    def _update(pos: int, left: int, right: int, target: int, vertex: int) -> None:
-        if left == right:
-            tree[pos] = vertex
-            return
-        mid = (left + right) >> 1
-        if target <= mid:
-            _update(pos << 1, left, mid, target, vertex)
-        else:
-            _update((pos << 1) | 1, mid + 1, right, target, vertex)
-        tree[pos] = max(tree[pos << 1], tree[(pos << 1) | 1])
-
-    def _get_max(pos: int, left: int, right: int, start: int, end: int) -> int:
-        if left > end or right < start:
-            return 0
-        if left >= start and right <= end:
-            return tree[pos]
-        mid = (left + right) >> 1
-        return max(
-            _get_max(pos << 1, left, mid, start, end),
-            _get_max((pos << 1) | 1, mid + 1, right, start, end),
-        )
-
-    ans = 0
-    for tup in sorted_seq:
-        i = -tup[1]
-        cur = _get_max(1, 0, length - 1, 0, i - 1) + 1
-        ans = max(ans, cur)
-        _update(1, 0, length - 1, i, cur)
-    return ans
+    tree = SegmentTree([0] * len(sequence), max)
+    # Process equal values right to left so they cannot extend each other.
+    positions = sorted(range(len(sequence)), key=lambda i: (sequence[i], -i))
+    for i in positions:
+        best = tree.query(0, i - 1) or 0
+        tree.update(i, best + 1)
+    return tree.query(0, len(sequence) - 1) or 0

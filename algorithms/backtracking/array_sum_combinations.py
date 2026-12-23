@@ -8,13 +8,12 @@ Reference: https://en.wikipedia.org/wiki/Subset_sum_problem
 
 Complexity:
     Time:  O(n^3) brute-force product of three arrays
-    Space: O(k) where k is the number of valid combinations
+    Space: O(n + k) for the input pools and k matching triples
 """
 
 from __future__ import annotations
 
-import itertools
-from functools import partial
+from itertools import product
 
 
 def array_sum_combinations(
@@ -25,7 +24,7 @@ def array_sum_combinations(
 ) -> list[list[int]]:
     """Find all combinations of one element per array that sum to target.
 
-    Uses backtracking to enumerate valid combinations, allowing duplicates.
+    Duplicate values from different positions produce separate matches.
 
     Args:
         array_a: First array of integers.
@@ -40,39 +39,11 @@ def array_sum_combinations(
         >>> array_sum_combinations([1], [2], [3], 6)
         [[1, 2, 3]]
     """
-    arrays = [array_a, array_b, array_c]
-
-    def _is_complete(constructed_so_far: list[int]) -> tuple[bool, bool]:
-        total = sum(constructed_so_far)
-        should_stop = total >= target or len(constructed_so_far) >= 3
-        reached_target = total == target and len(constructed_so_far) == 3
-        return should_stop, reached_target
-
-    def _get_candidates(constructed_so_far: list[int]) -> list[int]:
-        return arrays[len(constructed_so_far)]
-
-    def _backtrack(
-        constructed_so_far: list[int] | None = None,
-        result: list[list[int]] | None = None,
-    ) -> None:
-        if constructed_so_far is None:
-            constructed_so_far = []
-        if result is None:
-            result = []
-        should_stop, reached_target = _is_complete(constructed_so_far)
-        if should_stop:
-            if reached_target:
-                result.append(constructed_so_far)
-            return
-        candidates = _get_candidates(constructed_so_far)
-        for candidate in candidates:
-            constructed_so_far.append(candidate)
-            _backtrack(constructed_so_far[:], result)
-            constructed_so_far.pop()
-
-    result: list[list[int]] = []
-    _backtrack([], result)
-    return result
+    return [
+        list(triple)
+        for triple in product(array_a, array_b, array_c)
+        if sum(triple) == target
+    ]
 
 
 def unique_array_sum_combinations(
@@ -100,19 +71,10 @@ def unique_array_sum_combinations(
         [(1, 2, 3)]
     """
 
-    def _check_sum(expected: int, *nums: int) -> tuple[bool, tuple[int, ...]]:
-        if sum(nums) == expected:
-            return (True, nums)
-        else:
-            return (False, nums)
-
-    product = itertools.product(array_a, array_b, array_c)
-    func = partial(_check_sum, target)
-    sums = list(itertools.starmap(func, product))
-
-    seen: set[tuple[int, ...]] = set()
-    for is_match, values in sums:
-        if is_match and values not in seen:
-            seen.add(values)
-
-    return list(seen)
+    return list(
+        dict.fromkeys(
+            triple
+            for triple in product(array_a, array_b, array_c)
+            if sum(triple) == target
+        )
+    )

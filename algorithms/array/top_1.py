@@ -13,6 +13,7 @@ Complexity:
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Hashable
 from typing import TypeVar
 
@@ -32,18 +33,6 @@ def top_1(array: list[T]) -> list[T]:
         >>> top_1([1, 1, 2, 2, 3])
         [1, 2]
     """
-    frequency: dict[T, int] = {}
-    for element in array:
-        if element in frequency:
-            frequency[element] += 1
-        else:
-            frequency[element] = 1
-
-    max_count = max(frequency.values())
-
-    result = []
-    for element, count in frequency.items():
-        if count == max_count:
-            result.append(element)
-
-    return result
+    frequency = Counter(array)
+    highest = max(frequency.values(), default=0)
+    return [value for value, count in frequency.items() if count == highest]

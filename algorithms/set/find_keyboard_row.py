@@ -35,7 +35,7 @@ def find_keyboard_row(words: list[str]) -> list[str]:
     """
     result: list[str] = []
     for word in words:
-        for row in _KEYBOARD_ROWS:
-            if set(word.lower()).issubset(row):
-                result.append(word)
+        letters = set(word.lower())
+        if any(letters <= row for row in _KEYBOARD_ROWS):
+            result.append(word)
     return result

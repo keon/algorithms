@@ -13,6 +13,8 @@ Complexity:
 
 from __future__ import annotations
 
+from bisect import bisect_right
+
 
 class Job:
     """Represents a job with start time, finish time, and profit."""
@@ -21,31 +23,6 @@ class Job:
         self.start = start
         self.finish = finish
         self.profit = profit
-
-
-def _binary_search(job: list[Job], start_index: int) -> int:
-    """Find the latest non-conflicting job before start_index.
-
-    Args:
-        job: List of jobs sorted by finish time.
-        start_index: Index of the current job.
-
-    Returns:
-        Index of the latest compatible job, or -1 if none exists.
-    """
-    left = 0
-    right = start_index - 1
-
-    while left <= right:
-        mid = (left + right) // 2
-        if job[mid].finish <= job[start_index].start:
-            if job[mid + 1].finish <= job[start_index].start:
-                left = mid + 1
-            else:
-                return mid
-        else:
-            right = mid - 1
-    return -1
 
 
 def schedule(job: list[Job]) -> int:
@@ -61,21 +38,11 @@ def schedule(job: list[Job]) -> int:
         >>> schedule([Job(1, 3, 2), Job(2, 3, 4)])
         4
     """
-    if not job:
-        return 0
-    job = sorted(job, key=lambda j: j.finish)
-
-    length = len(job)
-    table = [0 for _ in range(length)]
-
-    table[0] = max(0, job[0].profit)
-
-    for i in range(1, length):
-        incl_prof = job[i].profit
-        pos = _binary_search(job, i)
-        if pos != -1:
-            incl_prof += table[pos]
-
-        table[i] = max(incl_prof, table[i - 1])
-
-    return table[length - 1]
+    jobs = sorted(job, key=lambda task: (task.finish, task.start))
+    finishes = [task.finish for task in jobs]
+    # best[i] is the maximum profit using the first i jobs.
+    best = [0]
+    for i, task in enumerate(jobs):
+        compatible = bisect_right(finishes, task.start, hi=i)
+        best.append(max(best[-1], best[compatible] + task.profit))
+    return best[-1]

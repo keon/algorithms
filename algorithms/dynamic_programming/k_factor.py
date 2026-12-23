@@ -8,8 +8,8 @@ that length whose K factor equals k_factor.
 Reference: https://en.wikipedia.org/wiki/Dynamic_programming
 
 Complexity:
-    Time:  O(length^2)
-    Space: O(length^2)
+    Time:  O(length * (k_factor + 1))
+    Space: O(k_factor + 1)
 """
 
 from __future__ import annotations
@@ -31,57 +31,18 @@ def find_k_factor(length: int, k_factor: int) -> int:
         >>> find_k_factor(7, 1)
         70302
     """
-    mat = [
-        [[0 for i in range(4)] for j in range((length - 1) // 3 + 2)]
-        for k in range(length + 1)
-    ]
-    if 3 * k_factor + 1 > length:
+    if length < 0 or k_factor < 0 or (k_factor and length < 3 * k_factor + 1):
         return 0
 
-    mat[1][0][0] = 1
-    mat[1][0][1] = 0
-    mat[1][0][2] = 0
-    mat[1][0][3] = 25
-
-    for i in range(2, length + 1):
-        for j in range((length - 1) // 3 + 2):
-            if j == 0:
-                mat[i][j][0] = mat[i - 1][j][0] + mat[i - 1][j][1] + mat[i - 1][j][3]
-                mat[i][j][1] = mat[i - 1][j][0]
-                mat[i][j][2] = mat[i - 1][j][1]
-                mat[i][j][3] = (
-                    mat[i - 1][j][0] * 24
-                    + mat[i - 1][j][1] * 24
-                    + mat[i - 1][j][2] * 25
-                    + mat[i - 1][j][3] * 25
-                )
-
-            elif 3 * j + 1 < i:
-                mat[i][j][0] = (
-                    mat[i - 1][j][0]
-                    + mat[i - 1][j][1]
-                    + mat[i - 1][j][3]
-                    + mat[i - 1][j - 1][2]
-                )
-                mat[i][j][1] = mat[i - 1][j][0]
-                mat[i][j][2] = mat[i - 1][j][1]
-                mat[i][j][3] = (
-                    mat[i - 1][j][0] * 24
-                    + mat[i - 1][j][1] * 24
-                    + mat[i - 1][j][2] * 25
-                    + mat[i - 1][j][3] * 25
-                )
-
-            elif 3 * j + 1 == i:
-                mat[i][j][0] = 1
-                mat[i][j][1] = 0
-                mat[i][j][2] = 0
-                mat[i][j][3] = 0
-
-            else:
-                mat[i][j][0] = 0
-                mat[i][j][1] = 0
-                mat[i][j][2] = 0
-                mat[i][j][3] = 0
-
-    return sum(mat[length][k_factor])
+    # For each match count, group strings by the longest suffix that is
+    # a prefix of "abba". The four suffixes are "", "a", "ab" and "abb".
+    counts = [(1, 0, 0, 0)] + [(0, 0, 0, 0)] * k_factor
+    for _ in range(length):
+        next_counts = []
+        for matches, (other, a, ab, abb) in enumerate(counts):
+            # Completing a match also starts a new "a", as in "abbabba".
+            completed = counts[matches - 1][3] if matches else 0
+            reset = 25 * (other + abb) + 24 * (a + ab)
+            next_counts.append((reset, other + a + ab + completed, a, ab))
+        counts = next_counts
+    return sum(counts[k_factor])

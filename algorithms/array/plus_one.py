@@ -27,20 +27,15 @@ def plus_one_v1(digits: list[int]) -> list[int]:
         >>> plus_one_v1([1, 2, 9])
         [1, 3, 0]
     """
-    digits[-1] = digits[-1] + 1
+    carry = 1
     result = []
-    carry = 0
-    index = len(digits) - 1
-    while index >= 0 or carry == 1:
-        digit_sum = 0
-        if index >= 0:
-            digit_sum += digits[index]
-        if carry:
-            digit_sum += 1
-        result.append(digit_sum % 10)
-        carry = digit_sum // 10
-        index -= 1
-    return result[::-1]
+    for digit in reversed(digits):
+        carry, value = divmod(digit + carry, 10)
+        result.append(value)
+    if carry:
+        result.append(carry)
+    result.reverse()
+    return result
 
 
 def plus_one_v2(digits: list[int]) -> list[int]:
@@ -79,8 +74,8 @@ def plus_one_v3(num_arr: list[int]) -> list[int]:
         >>> plus_one_v3([1, 2, 9])
         [1, 3, 0]
     """
-    for idx in reversed(list(enumerate(num_arr))):
-        num_arr[idx[0]] = (num_arr[idx[0]] + 1) % 10
-        if num_arr[idx[0]]:
+    for i in range(len(num_arr) - 1, -1, -1):
+        num_arr[i] = (num_arr[i] + 1) % 10
+        if num_arr[i]:
             return num_arr
     return [1] + num_arr

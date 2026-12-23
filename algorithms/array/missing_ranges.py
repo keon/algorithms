@@ -18,7 +18,7 @@ def missing_ranges(array: list[int], low: int, high: int) -> list[tuple[int, int
     """Find gaps between low and high not covered by elements in array.
 
     Args:
-        array: Sorted list of integers within [low, high].
+        array: Sorted integers. Values outside the bounds are ignored.
         low: Lower bound of the expected range (inclusive).
         high: Upper bound of the expected range (inclusive).
 
@@ -33,6 +33,8 @@ def missing_ranges(array: list[int], low: int, high: int) -> list[tuple[int, int
     start = low
 
     for num in array:
+        if num > high:
+            break
         if num == start:
             start += 1
         elif num > start:

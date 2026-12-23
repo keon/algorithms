@@ -8,12 +8,13 @@ use cases with non-integer elements.
 Reference: https://leetcode.com/problems/4sum/
 
 Complexity:
-    Time:  O(n^(k-1)) where k is the tuple size
-    Space: O(n^(k-1)) for storing results
+    Time:  O(n log n + n^(k-1)) for fixed tuple size k
+    Space: O(n + k) auxiliary, plus the output
 """
 
 from __future__ import annotations
 
+import operator
 from collections.abc import Callable
 from typing import Literal, Protocol, TypeVar, cast, overload
 
@@ -33,14 +34,6 @@ class _Addable(Comparable, Protocol):
 
 class _Number(_Addable, Protocol):
     def __sub__(self: N, other: N, /) -> N: ...
-
-
-def _add(a: A, b: A) -> A:
-    return a + b
-
-
-def _subtract(a: N, b: N) -> N:
-    return a - b
 
 
 def _compare(a: T, b: T) -> int:
@@ -99,16 +92,16 @@ def n_sum(
     *,
     sum_closure: Callable[[T, T], S] | None = None,
     compare_closure: Callable[[S, U], int] | None = None,
-    same_closure: Callable[[T, T], bool] = lambda a, b: bool(a == b),
+    same_closure: Callable[[T, T], bool] = operator.eq,
 ) -> list[list[T]]:
     """Find all unique n-tuples in nums that sum to target.
 
     Args:
-        n: Size of each tuple to find.
-        nums: List of elements to search.
+        n: Size of each tuple to find, at least two.
+        nums: Elements to search, sorted in place.
         target: Desired sum. For n > 2, it must support subtracting an element.
         sum_closure: Combine two elements, optionally producing a distinct type.
-        compare_closure: Compare the sum to the target, returning -1, 0, or 1.
+        compare_closure: Return a negative value, zero or a positive value.
         same_closure: Test whether two elements are equal.
 
     Returns:
@@ -121,74 +114,45 @@ def n_sum(
 
     # The defaults use arithmetic on like types. Custom two-sum callbacks
     # can instead have distinct element, sum and target types.
-    add = sum_closure if sum_closure is not None else cast(Callable[[T, T], S], _add)
-    subtract = cast(Callable[[U, T], U], _subtract)
+    add: Callable[[T, T], S] = operator.add if sum_closure is None else sum_closure
+    subtract: Callable[[U, T], U] = operator.sub
     compare = (
         compare_closure
         if compare_closure is not None
         else cast(Callable[[S, U], int], _compare)
     )
 
-    def _n_sum_inner(n: int, nums: list[T], target: U) -> list[list[T]]:
-        if n == 2:
-            results = _two_sum(nums, target)
-        else:
-            results = []
-            prev_num = None
-            for index, num in enumerate(nums):
-                if prev_num is not None and same_closure(prev_num, num):
+    nums.sort()
+    if n < 2 or n > len(nums):
+        return []
+
+    def search(start: int, size: int, remaining: U) -> list[list[T]]:
+        results: list[list[T]] = []
+        if size > 2:
+            # Fix each distinct first element and search only the suffix.
+            for i in range(start, len(nums) - size + 1):
+                if i > start and same_closure(nums[i - 1], nums[i]):
                     continue
+                for tail in search(i + 1, size - 1, subtract(remaining, nums[i])):
+                    results.append([nums[i], *tail])
+            return results
 
-                prev_num = num
-                n_minus1_results = _n_sum_inner(
-                    n - 1,
-                    nums[index + 1 :],
-                    subtract(target, num),
-                )
-                n_minus1_results = _append_elem_to_each_list(num, n_minus1_results)
-                results += n_minus1_results
-        return _union(results)
-
-    def _two_sum(nums: list[T], target: U) -> list[list[T]]:
-        nums.sort()
-        left = 0
-        right = len(nums) - 1
-        results = []
+        left, right = start, len(nums) - 1
         while left < right:
-            current_sum = add(nums[left], nums[right])
-            flag = compare(current_sum, target)
-            if flag == -1:
+            a, b = nums[left], nums[right]
+            comparison = compare(add(a, b), remaining)
+            if comparison < 0:
                 left += 1
-            elif flag == 1:
+            elif comparison > 0:
                 right -= 1
             else:
-                results.append(sorted([nums[left], nums[right]]))
+                results.append([a, b])
                 left += 1
                 right -= 1
-                while left < len(nums) and same_closure(nums[left - 1], nums[left]):
+                while left < right and same_closure(a, nums[left]):
                     left += 1
-                while right >= 0 and same_closure(nums[right], nums[right + 1]):
+                while left < right and same_closure(nums[right], b):
                     right -= 1
         return results
 
-    def _append_elem_to_each_list(elem: T, container: list[list[T]]) -> list[list[T]]:
-        results = []
-        for elems in container:
-            elems.append(elem)
-            results.append(sorted(elems))
-        return results
-
-    def _union(
-        duplicate_results: list[list[T]],
-    ) -> list[list[T]]:
-        results = []
-        if len(duplicate_results) != 0:
-            duplicate_results.sort()
-            results.append(duplicate_results[0])
-            for result in duplicate_results[1:]:
-                if results[-1] != result:
-                    results.append(result)
-        return results
-
-    nums.sort()
-    return _n_sum_inner(n, nums, target)
+    return search(0, n, target)

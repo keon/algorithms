@@ -8,7 +8,7 @@ Reference: https://en.wikipedia.org/wiki/Partition_(number_theory)
 
 Complexity:
     Time:  O(n^2)
-    Space: O(n^2)
+    Space: O(n)
 """
 
 from __future__ import annotations
@@ -29,14 +29,11 @@ def int_divide(decompose: int) -> int:
         >>> int_divide(7)
         15
     """
-    arr = [[0 for i in range(decompose + 1)] for j in range(decompose + 1)]
-    arr[1][1] = 1
-    for i in range(1, decompose + 1):
-        for j in range(1, decompose + 1):
-            if i < j:
-                arr[i][j] = arr[i][i]
-            elif i == j:
-                arr[i][j] = 1 + arr[i][j - 1]
-            else:
-                arr[i][j] = arr[i][j - 1] + arr[i - j][j]
-    return arr[decompose][decompose]
+    if decompose < 0:
+        return 0
+    # Add each possible part in ascending order to avoid counting permutations.
+    ways = [1] + [0] * decompose
+    for part in range(1, decompose + 1):
+        for total in range(part, decompose + 1):
+            ways[total] += ways[total - part]
+    return ways[decompose]

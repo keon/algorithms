@@ -53,6 +53,10 @@ def combination_sum_topdown(nums: list[int], target: int) -> int:
         >>> combination_sum_topdown([1, 2, 3], 4)
         7
     """
+    if target < 0:
+        return 0
+    if any(num <= 0 for num in nums):
+        raise ValueError("Candidates must be positive")
     dp = [-1] * (target + 1)
     dp[0] = 1
     return _helper_topdown(nums, target, dp)
@@ -72,6 +76,10 @@ def combination_sum_bottom_up(nums: list[int], target: int) -> int:
         >>> combination_sum_bottom_up([1, 2, 3], 4)
         7
     """
+    if target < 0:
+        return 0
+    if any(num <= 0 for num in nums):
+        raise ValueError("Candidates must be positive")
     combs = [0] * (target + 1)
     combs[0] = 1
     for i in range(0, len(combs)):
