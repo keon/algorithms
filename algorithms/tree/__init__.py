@@ -7,6 +7,7 @@ search, construction, and property-checking operations.
 
 from algorithms.data_structures.b_tree import BTree
 from algorithms.data_structures.b_tree import Node as BTreeNode
+from algorithms.data_structures.tree import TreeNode
 from algorithms.tree.bin_tree_to_list import bin_tree_to_list
 from algorithms.tree.binary_tree_paths import binary_tree_paths
 from algorithms.tree.binary_tree_views import (
@@ -34,7 +35,10 @@ from algorithms.tree.path_sum2 import path_sum, path_sum2, path_sum3
 from algorithms.tree.pretty_print import tree_print
 from algorithms.tree.same_tree import is_same_tree
 from algorithms.tree.traversal_inorder import inorder, inorder_rec
-from algorithms.tree.tree import TreeNode
+from algorithms.tree.traversal_level_order import level_order
+from algorithms.tree.traversal_postorder import postorder, postorder_rec
+from algorithms.tree.traversal_preorder import preorder, preorder_rec
+from algorithms.tree.traversal_zigzag import zigzag_level
 
 __all__ = [
     "BTree",
@@ -57,6 +61,12 @@ __all__ = [
     "inorder",
     "inorder_rec",
     "lca",
+    "level_order",
+    "postorder",
+    "postorder_rec",
+    "preorder",
+    "preorder_rec",
+    "zigzag_level",
     "longest_consecutive",
     "max_height",
     "max_path_sum",

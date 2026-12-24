@@ -8,7 +8,7 @@ Reference: https://leetcode.com/problems/3sum/
 
 Complexity:
     Time:  O(n^2)
-    Space: O(n) for the result set
+    Space: O(n^2) for the result set in the worst case
 """
 
 from __future__ import annotations

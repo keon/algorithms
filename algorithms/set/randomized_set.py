@@ -9,6 +9,12 @@ Reference: https://leetcode.com/problems/insert-delete-getrandom-o1/
 Complexity:
     Time:  O(1) average for insert, remove, and random_element
     Space: O(n)
+
+>>> values = RandomizedSet()
+>>> values.insert(5)
+>>> values.insert(5)
+>>> values.random_element()
+5
 """
 
 from __future__ import annotations

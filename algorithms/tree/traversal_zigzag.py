@@ -17,25 +17,23 @@ return its zigzag level order traversal as:
   [20,9],
   [15,7]
 ]
+
+Visiting n nodes takes O(n) time and O(n) result space. The pending level uses
+O(w) space for maximum width w.
+
+>>> from algorithms.data_structures import ArrayTree
+>>> tree = ArrayTree([2, 1, 3])
+>>> zigzag_level(tree)
+[[2], [3, 1]]
 """
 
+from algorithms.data_structures.tree import TreeInput
 
-def zigzag_level(root):
-    res: list[list[int]] = []
-    if not root:
-        return res
-    level = [root]
-    flag = 1
-    while level:
-        current = []
-        new_level = []
-        for node in level:
-            current.append(node.val)
-            if node.left:
-                new_level.append(node.left)
-            if node.right:
-                new_level.append(node.right)
-        level = new_level
-        res.append(current[::flag])
-        flag *= -1
-    return res
+from .traversal_level_order import level_order
+
+
+def zigzag_level(root: TreeInput) -> list[list[int]]:
+    levels = level_order(root)
+    for i in range(1, len(levels), 2):
+        levels[i].reverse()
+    return levels

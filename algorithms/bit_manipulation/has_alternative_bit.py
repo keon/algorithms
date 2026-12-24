@@ -29,16 +29,11 @@ def has_alternative_bit(number: int) -> bool:
         >>> has_alternative_bit(7)
         False
     """
-    first_bit = 0
-    second_bit = 0
-    while number:
-        first_bit = number & 1
-        if number >> 1:
-            second_bit = (number >> 1) & 1
-            if not first_bit ^ second_bit:
-                return False
-        else:
-            return True
+    if number < 0:
+        return False
+    while number > 1:
+        if (number & 1) == ((number >> 1) & 1):
+            return False
         number >>= 1
     return True
 

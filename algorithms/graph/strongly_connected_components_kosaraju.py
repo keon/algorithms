@@ -13,6 +13,10 @@ Complexity:
 
 from __future__ import annotations
 
+from algorithms.data_structures.graph.protocols import V
+
+from ._views import GraphInput, indexed
+
 
 class Kosaraju:
     """Kosaraju's algorithm for counting SCCs."""
@@ -42,12 +46,14 @@ class Kosaraju:
 
         stk.append(i)
 
-    def kosaraju(self, vertices: int, adj: list[list[int]]) -> int:
+    def kosaraju(
+        self, vertices: int | GraphInput[V], adj: list[list[int]] | None = None
+    ) -> int:
         """Return the number of strongly connected components.
 
         Args:
-            vertices: Number of vertices.
-            adj: Adjacency list.
+            vertices: Graph, or number of vertices for an indexed list.
+            adj: Optional indexed adjacency list.
 
         Returns:
             Count of SCCs.
@@ -56,6 +62,11 @@ class Kosaraju:
             >>> Kosaraju().kosaraju(3, [[1], [2], [0]])
             1
         """
+        if not isinstance(vertices, int):
+            labels, adj = indexed(vertices)
+            vertices = len(labels)
+        if adj is None:
+            raise TypeError("Pass an adjacency list with the vertex count")
         stk: list[int] = []
         visited = [-1] * (vertices + 1)
 

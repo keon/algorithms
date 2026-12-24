@@ -12,10 +12,21 @@ Complexity:
 
 from __future__ import annotations
 
-from collections.abc import Generator
+from collections.abc import Generator, Sequence
+from typing import TypeVar, overload
+
+T = TypeVar("T")
 
 
-def permute(elements: list | str) -> list:
+@overload
+def permute(elements: list[T]) -> list[list[T]]: ...
+
+
+@overload
+def permute(elements: str) -> list[str]: ...
+
+
+def permute(elements: list[T] | str) -> Sequence[list[T] | str]:
     """Return all permutations of the given elements.
 
     Args:
@@ -28,16 +39,18 @@ def permute(elements: list | str) -> list:
         >>> permute([1, 2, 3])
         [[1, 2, 3], [2, 1, 3], [2, 3, 1], [1, 3, 2], [3, 1, 2], [3, 2, 1]]
     """
-    if len(elements) <= 1:
-        return [elements]
-    result = []
-    for perm in permute(elements[1:]):
-        for i in range(len(elements)):
-            result.append(perm[:i] + elements[0:1] + perm[i:])
-    return result
+    return list(permute_iter(elements))
 
 
-def permute_iter(elements: list | str) -> Generator:
+@overload
+def permute_iter(elements: list[T]) -> Generator[list[T], None, None]: ...
+
+
+@overload
+def permute_iter(elements: str) -> Generator[str, None, None]: ...
+
+
+def permute_iter(elements: list[T] | str) -> Generator[list[T] | str, None, None]:
     """Yield all permutations of the given elements one at a time.
 
     Args:
@@ -50,12 +63,20 @@ def permute_iter(elements: list | str) -> Generator:
         >>> list(permute_iter([1, 2]))
         [[1, 2], [2, 1]]
     """
+    if isinstance(elements, str):
+        for chars in _permutations(list(elements)):
+            yield "".join(chars)
+    else:
+        yield from _permutations(elements)
+
+
+def _permutations(elements: list[T]) -> Generator[list[T], None, None]:
     if len(elements) <= 1:
         yield elements
-    else:
-        for perm in permute_iter(elements[1:]):
-            for i in range(len(elements)):
-                yield perm[:i] + elements[0:1] + perm[i:]
+        return
+    for perm in _permutations(elements[1:]):
+        for i in range(len(elements)):
+            yield perm[:i] + elements[:1] + perm[i:]
 
 
 def permute_recursive(nums: list[int]) -> list[list[int]]:

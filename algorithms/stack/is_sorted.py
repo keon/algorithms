@@ -2,23 +2,27 @@
 Is Sorted
 
 Check whether a stack is sorted in ascending order from bottom to top
-using a single auxiliary stack.
+without removing any values.
 
 Reference: https://en.wikipedia.org/wiki/Stack_(abstract_data_type)
 
 Complexity:
     Time:  O(n)
-    Space: O(n)
+    Space: O(1)
 """
 
 from __future__ import annotations
 
+from itertools import pairwise
 
-def is_sorted(stack: list[int]) -> bool:
+from algorithms.data_structures.stack import StackInput, top_first
+
+
+def is_sorted(stack: StackInput[int]) -> bool:
     """Check if a stack is sorted in ascending order (bottom to top).
 
     Args:
-        stack: A list representing a stack (bottom to top).
+        stack: A top-first stack or a bottom-first sequence.
 
     Returns:
         True if sorted in ascending order, False otherwise.
@@ -31,23 +35,7 @@ def is_sorted(stack: list[int]) -> bool:
         >>> stack = [1, 2, 3]
         >>> is_sorted(stack)
         True
-        >>> stack  # original stack is preserved on True
+        >>> stack  # original stack is preserved
         [1, 2, 3]
     """
-    storage_stack: list[int] = []
-    for _ in range(len(stack)):
-        if len(stack) == 0:
-            break
-        first_val = stack.pop()
-        storage_stack.append(first_val)
-        if len(stack) == 0:
-            break
-        second_val = stack.pop()
-        if first_val < second_val:
-            return False
-        stack.append(second_val)
-
-    for _ in range(len(storage_stack)):
-        stack.append(storage_stack.pop())
-
-    return True
+    return all(upper >= lower for upper, lower in pairwise(top_first(stack)))

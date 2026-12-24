@@ -13,14 +13,33 @@ Complexity:
 
 from __future__ import annotations
 
+from typing import TypeVar, overload
 
-class Node:
-    def __init__(self, val: object = None) -> None:
-        self.val = val
-        self.next: Node | None = None
+from algorithms.data_structures.linked_list import LinkedListNodeLike, ListNode
+from algorithms.data_structures.linked_list import OptionalNode as Node
+
+from .first_cyclic_node import first_cyclic_node
+
+__all__ = ["Node", "intersection"]
+
+T = TypeVar("T")
 
 
-def intersection(h1: Node | None, h2: Node | None) -> Node | None:
+@overload
+def intersection(
+    h1: ListNode[T] | None, h2: ListNode[T] | None
+) -> ListNode[T] | None: ...
+
+
+@overload
+def intersection(
+    h1: LinkedListNodeLike[T] | None, h2: LinkedListNodeLike[T] | None
+) -> LinkedListNodeLike[T] | None: ...
+
+
+def intersection(
+    h1: LinkedListNodeLike[T] | None, h2: LinkedListNodeLike[T] | None
+) -> LinkedListNodeLike[T] | None:
     """Find the intersection node of two linked lists.
 
     Args:
@@ -37,10 +56,32 @@ def intersection(h1: Node | None, h2: Node | None) -> Node | None:
         >>> intersection(a, b).val
         7
     """
-    # Switching heads makes both pointers travel the same total distance.
-    # Disjoint paths meet at None after traversing both lists.
+    entry1 = first_cyclic_node(h1)
+    entry2 = first_cyclic_node(h2)
+    if entry1 is not entry2:
+        if entry1 is None or entry2 is None:
+            return None
+        # Different entries into a shared ring have no unique "first" node.
+        # Choose the first common node encountered from h1.
+        node = entry1.next
+        while node is not entry1:
+            if node is entry2:
+                return entry1
+            assert node is not None
+            node = node.next
+        return None
+
+    # Stop at the common cycle entry (or None) as if it were the end.
     left, right = h1, h2
     while left is not right:
-        left = left.next if left is not None else h2
-        right = right.next if right is not None else h1
+        if left is entry1:
+            left = h2
+        else:
+            assert left is not None
+            left = left.next
+        if right is entry2:
+            right = h1
+        else:
+            assert right is not None
+            right = right.next
     return left

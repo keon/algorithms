@@ -27,17 +27,7 @@ def longest_non_repeat_v1(string: str) -> int:
         >>> longest_non_repeat_v1("abcabcbb")
         3
     """
-    if string is None:
-        return 0
-    char_index: dict[str, int] = {}
-    max_length = 0
-    start = 0
-    for index in range(len(string)):
-        if string[index] in char_index:
-            start = max(char_index[string[index]], start)
-        char_index[string[index]] = index + 1
-        max_length = max(max_length, index - start + 1)
-    return max_length
+    return get_longest_non_repeat_v1(string)[0]
 
 
 def longest_non_repeat_v2(string: str) -> int:
@@ -53,17 +43,7 @@ def longest_non_repeat_v2(string: str) -> int:
         >>> longest_non_repeat_v2("abcabcbb")
         3
     """
-    if string is None:
-        return 0
-    start, max_length = 0, 0
-    used_char: dict[str, int] = {}
-    for index, char in enumerate(string):
-        if char in used_char and start <= used_char[char]:
-            start = used_char[char] + 1
-        else:
-            max_length = max(max_length, index - start + 1)
-        used_char[char] = index
-    return max_length
+    return get_longest_non_repeat_v2(string)[0]
 
 
 def get_longest_non_repeat_v1(string: str) -> tuple[int, str]:
@@ -81,18 +61,17 @@ def get_longest_non_repeat_v1(string: str) -> tuple[int, str]:
     """
     if string is None:
         return 0, ""
-    substring = ""
+    best_start = 0
     char_index: dict[str, int] = {}
     max_length = 0
     start = 0
-    for index in range(len(string)):
-        if string[index] in char_index:
-            start = max(char_index[string[index]], start)
-        char_index[string[index]] = index + 1
+    for index, char in enumerate(string):
+        start = max(start, char_index.get(char, 0))
+        char_index[char] = index + 1
         if index - start + 1 > max_length:
             max_length = index - start + 1
-            substring = string[start : index + 1]
-    return max_length, substring
+            best_start = start
+    return max_length, string[best_start : best_start + max_length]
 
 
 def get_longest_non_repeat_v2(string: str) -> tuple[int, str]:
@@ -110,18 +89,17 @@ def get_longest_non_repeat_v2(string: str) -> tuple[int, str]:
     """
     if string is None:
         return 0, ""
-    substring = ""
+    best_start = 0
     start, max_length = 0, 0
     used_char: dict[str, int] = {}
     for index, char in enumerate(string):
         if char in used_char and start <= used_char[char]:
             start = used_char[char] + 1
-        else:
-            if index - start + 1 > max_length:
-                max_length = index - start + 1
-                substring = string[start : index + 1]
+        elif index - start + 1 > max_length:
+            max_length = index - start + 1
+            best_start = start
         used_char[char] = index
-    return max_length, substring
+    return max_length, string[best_start : best_start + max_length]
 
 
 def get_longest_non_repeat_v3(string: str) -> tuple[int, str]:
@@ -137,13 +115,13 @@ def get_longest_non_repeat_v3(string: str) -> tuple[int, str]:
         >>> get_longest_non_repeat_v3("abcabcbb")
         (3, 'abc')
     """
-    longest_substring = ""
     seen: set[str] = set()
-    start_index = 0
-    for i in range(len(string)):
-        while string[i] in seen:
-            seen.remove(string[start_index])
-            start_index += 1
-        seen.add(string[i])
-        longest_substring = max(longest_substring, string[start_index : i + 1], key=len)
-    return len(longest_substring), longest_substring
+    start = best_start = best_length = 0
+    for end, char in enumerate(string, 1):
+        while char in seen:
+            seen.remove(string[start])
+            start += 1
+        seen.add(char)
+        if end - start > best_length:
+            best_start, best_length = start, end - start
+    return best_length, string[best_start : best_start + best_length]

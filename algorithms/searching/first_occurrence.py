@@ -30,15 +30,11 @@ def first_occurrence(array: list[int], query: int) -> int:
         >>> first_occurrence([1, 2, 3, 4, 5], 6)
         -1
     """
-    low, high = 0, len(array) - 1
-    while low <= high:
-        mid = low + (high - low) // 2
-        if low == high:
-            break
+    low, high = 0, len(array)
+    while low < high:
+        mid = (low + high) // 2
         if array[mid] < query:
             low = mid + 1
         else:
             high = mid
-    if array and array[low] == query:
-        return low
-    return -1
+    return low if low < len(array) and array[low] == query else -1

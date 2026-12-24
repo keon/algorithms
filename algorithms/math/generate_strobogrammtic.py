@@ -27,6 +27,8 @@ def gen_strobogrammatic(n: int) -> list[str]:
         >>> gen_strobogrammatic(2)
         ['88', '11', '96', '69']
     """
+    if n < 0:
+        raise ValueError("Length cannot be negative")
     return _helper(n, n)
 
 
@@ -70,42 +72,9 @@ def strobogrammatic_in_range(low: str, high: str) -> int:
         >>> strobogrammatic_in_range("10", "100")
         4
     """
-    res: list[str] = []
-    count = 0
-    low_len = len(low)
-    high_len = len(high)
-    for i in range(low_len, high_len + 1):
-        res.extend(_helper2(i, i))
-    for perm in res:
-        if len(perm) == low_len and int(perm) < int(low):
-            continue
-        if len(perm) == high_len and int(perm) > int(high):
-            continue
-        count += 1
-    return count
-
-
-def _helper2(n: int, length: int) -> list[str]:
-    """Recursively build strobogrammatic numbers including leading zeros.
-
-    Args:
-        n: Remaining length to fill.
-        length: Original target length.
-
-    Returns:
-        List of strobogrammatic number strings.
-    """
-    if n == 0:
-        return [""]
-    if n == 1:
-        return ["0", "8", "1"]
-    mids = _helper(n - 2, length)
-    res = []
-    for mid in mids:
-        if n != length:
-            res.append("0" + mid + "0")
-        res.append("1" + mid + "1")
-        res.append("6" + mid + "9")
-        res.append("9" + mid + "6")
-        res.append("8" + mid + "8")
-    return res
+    lower, upper = int(low), int(high)
+    return sum(
+        lower <= int(value) <= upper
+        for size in range(len(str(lower)), len(str(upper)) + 1)
+        for value in gen_strobogrammatic(size)
+    )

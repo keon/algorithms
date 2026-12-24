@@ -34,6 +34,8 @@ class HashTable:
         Args:
             size: Number of slots in the underlying array.
         """
+        if size <= 0:
+            raise ValueError("Table size must be positive")
         self.size = size
         self._len = 0
         self._keys: list[object] = [self._empty] * size
@@ -49,23 +51,29 @@ class HashTable:
         Raises:
             ValueError: If the table is full.
         """
-        initial_hash = hash_ = self.hash(key)
+        index = self._slot(key)
+        if index is None:
+            raise ValueError("Table is full")
+        if self._keys[index] != key:
+            self._keys[index] = key
+            self._len += 1
+        self._values[index] = value
 
-        while True:
-            if self._keys[hash_] is self._empty or self._keys[hash_] is self._deleted:
-                self._keys[hash_] = key
-                self._values[hash_] = value
-                self._len += 1
-                return
-            elif self._keys[hash_] == key:
-                self._keys[hash_] = key
-                self._values[hash_] = value
-                return
-
-            hash_ = self._rehash(hash_)
-
-            if initial_hash == hash_:
-                raise ValueError("Table is full")
+    def _slot(self, key: int) -> int | None:
+        """Find the existing key or the first reusable slot on its probe path."""
+        start = self.hash(key)
+        deleted = None
+        for offset in range(self.size):
+            index = (start + offset) % self.size
+            stored = self._keys[index]
+            if stored == key:
+                return index
+            if stored is self._empty:
+                return index if deleted is None else deleted
+            # A collision may have put the same key beyond this deletion.
+            if stored is self._deleted and deleted is None:
+                deleted = index
+        return deleted
 
     def get(self, key: int) -> object | None:
         """Retrieve the value for a given key.
@@ -76,16 +84,10 @@ class HashTable:
         Returns:
             The value associated with the key, or None if not found.
         """
-        initial_hash = hash_ = self.hash(key)
-        while True:
-            if self._keys[hash_] is self._empty:
-                return None
-            elif self._keys[hash_] == key:
-                return self._values[hash_]
-
-            hash_ = self._rehash(hash_)
-            if initial_hash == hash_:
-                return None
+        index = self._slot(key)
+        if index is None or self._keys[index] != key:
+            return None
+        return self._values[index]
 
     def del_(self, key: int) -> None:
         """Delete a key-value pair.
@@ -93,19 +95,11 @@ class HashTable:
         Args:
             key: The key to delete.
         """
-        initial_hash = hash_ = self.hash(key)
-        while True:
-            if self._keys[hash_] is self._empty:
-                return None
-            elif self._keys[hash_] == key:
-                self._keys[hash_] = self._deleted
-                self._values[hash_] = self._deleted
-                self._len -= 1
-                return
-
-            hash_ = self._rehash(hash_)
-            if initial_hash == hash_:
-                return None
+        index = self._slot(key)
+        if index is not None and self._keys[index] == key:
+            self._keys[index] = self._deleted
+            self._values[index] = self._deleted
+            self._len -= 1
 
     def hash(self, key: int) -> int:
         """Compute the hash index for a key.
@@ -117,17 +111,6 @@ class HashTable:
             Index into the internal array.
         """
         return key % self.size
-
-    def _rehash(self, old_hash: int) -> int:
-        """Linear probing rehash.
-
-        Args:
-            old_hash: The previous hash index.
-
-        Returns:
-            Next index to probe.
-        """
-        return (old_hash + 1) % self.size
 
     def __getitem__(self, key: int) -> object | None:
         return self.get(key)

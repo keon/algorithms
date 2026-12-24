@@ -5,6 +5,9 @@ comparisons, achieving linear time. It transforms the input to handle
 both odd- and even-length palindromes uniformly.
 
 Inspired by PR #931 (Simranstha045).
+
+>>> manacher("cbbd")
+'bb'
 """
 
 

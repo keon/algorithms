@@ -1,19 +1,17 @@
 """
 Egg Drop Problem
 
-Given K eggs and a building with N floors, determine the minimum number
+Given n eggs and a building with k floors, determine the minimum number
 of moves needed to find the critical floor F in the worst case.
 
 Reference: https://en.wikipedia.org/wiki/Dynamic_programming#Egg_dropping_puzzle
 
 Complexity:
-    Time:  O(n * k^2)
-    Space: O(n * k)
+    Time:  O(n * m) for n eggs and m trials
+    Space: O(n)
 """
 
 from __future__ import annotations
-
-_INT_MAX = 32767
 
 
 def egg_drop(n: int, k: int) -> int:
@@ -32,21 +30,17 @@ def egg_drop(n: int, k: int) -> int:
         >>> egg_drop(2, 6)
         3
     """
-    egg_floor = [[0 for _ in range(k + 1)] for _ in range(n + 1)]
+    if n < 1 or k < 0:
+        raise ValueError("Expected positive eggs and nonnegative floors")
+    if n == 1:
+        return k
 
-    for i in range(1, n + 1):
-        egg_floor[i][1] = 1
-        egg_floor[i][0] = 0
-
-    for j in range(1, k + 1):
-        egg_floor[1][j] = j
-
-    for i in range(2, n + 1):
-        for j in range(2, k + 1):
-            egg_floor[i][j] = _INT_MAX
-            for x in range(1, j + 1):
-                res = 1 + max(egg_floor[i - 1][x - 1], egg_floor[i][j - x])
-                if res < egg_floor[i][j]:
-                    egg_floor[i][j] = res
-
-    return egg_floor[n][k]
+    # If the egg breaks, one fewer egg remains for the floors below.
+    # Otherwise all eggs are available for the floors above.
+    reachable = [0] * (n + 1)
+    moves = 0
+    while reachable[n] < k:
+        for eggs in range(n, 0, -1):
+            reachable[eggs] += 1 + reachable[eggs - 1]
+        moves += 1
+    return moves

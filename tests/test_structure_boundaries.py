@@ -2,7 +2,6 @@ from random import Random
 
 import pytest
 
-from algorithms.common.list_node import ListNode
 from algorithms.data_structures.avl_tree import AvlTree
 from algorithms.data_structures.b_tree import BTree
 from algorithms.data_structures.bst import BST
@@ -10,6 +9,7 @@ from algorithms.data_structures.fenwick_tree import Fenwick_Tree
 from algorithms.data_structures.kd_tree import KDTree
 from algorithms.data_structures.linked_list import (
     DoublyLinkedListNode,
+    ListNode,
     SinglyLinkedListNode,
 )
 from algorithms.data_structures.queue import ArrayQueue
@@ -280,3 +280,58 @@ def test_balanced_tree_rotations_and_empty_nearest():
             tree.insert(key)
         assert tree.node.val == 2
         assert tree.in_order_traverse() == [1, 2, 3]
+
+
+def test_overwriting_colliding_keys_after_deletion():
+    from algorithms.data_structures.hash_table import HashTable, ResizableHashTable
+    from algorithms.data_structures.separate_chaining_hash_table import (
+        SeparateChainingHashTable,
+    )
+
+    for table in (HashTable(2), ResizableHashTable(), SeparateChainingHashTable(1)):
+        table[0], table[8] = "first", "second"
+        table[8] = "updated"
+        assert len(table) == 2 and table[8] == "updated"
+        del table[0]
+        table[8] = "only"
+        assert len(table) == 1 and table[8] == "only"
+        table[16] = "new"
+        del table[8]
+        assert table[8] is None and table[16] == "new"
+    table = HashTable(1)
+    table[0] = 0
+    with pytest.raises(ValueError):
+        table[1] = 1
+
+
+def test_duplicate_union_add_preserves_component():
+    from algorithms.data_structures.union_find import Union
+
+    groups = Union()
+    groups.add("a")
+    groups.add("b")
+    groups.unite("a", "b")
+    groups.add("a")
+    assert groups.root("a") == groups.root("b")
+    assert groups.count == 1
+
+
+def test_invalid_tree_parameters():
+    with pytest.raises(ValueError):
+        KDTree([()])
+    with pytest.raises(ValueError):
+        KDTree([(0, 1), (2,)])
+    with pytest.raises(ValueError):
+        KDTree([(0, 1)]).nearest((1,))
+    with pytest.raises(ValueError):
+        BTree(1)
+
+
+def test_recursive_traversals_preserve_an_existing_accumulator():
+    from algorithms.tree.traversal_inorder import inorder_rec
+    from algorithms.tree.traversal_postorder import postorder_rec
+    from algorithms.tree.traversal_preorder import preorder_rec
+
+    for traversal in (inorder_rec, postorder_rec, preorder_rec):
+        values = [7]
+        assert traversal(None, values) is values

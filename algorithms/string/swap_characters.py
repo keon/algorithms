@@ -4,6 +4,11 @@ Given two strings of equal length, determine whether exactly one swap
 of two characters in the first string can make it equal to the second.
 
 Inspired by PR #890 (Thejas-1).
+
+Recording the differing positions takes O(n) time and up to O(n) space.
+
+>>> can_swap_to_equal("abc", "acb")
+True
 """
 
 from __future__ import annotations

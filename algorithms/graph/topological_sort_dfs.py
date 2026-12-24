@@ -3,22 +3,25 @@ Topological Sort
 
 Topological sort produces a linear ordering of vertices in a directed
 acyclic graph (DAG) such that for every directed edge (u, v), vertex u
-comes before v.  Two implementations are provided: one recursive
-(DFS-based) and one iterative.
+depends on v. Both DFS implementations list dependencies first.
 
 Reference: https://en.wikipedia.org/wiki/Topological_sorting
 
 Complexity:
     Time:  O(V + E)
-    Space: O(V)
+    Space: O(V + E)
 """
 
 from __future__ import annotations
 
+from algorithms.data_structures.graph.protocols import V
+
+from ._views import GraphInput, adjacency
+
 _GRAY, _BLACK = 0, 1
 
 
-def top_sort_recursive(graph: dict[str, list[str]]) -> list[str]:
+def top_sort_recursive(graph: GraphInput[V]) -> list[V]:
     """Return a topological ordering of *graph* using recursive DFS.
 
     Args:
@@ -34,29 +37,29 @@ def top_sort_recursive(graph: dict[str, list[str]]) -> list[str]:
         >>> top_sort_recursive({'a': ['b'], 'b': []})
         ['b', 'a']
     """
-    order: list[str] = []
-    enter = set(graph)
-    state: dict[str, int] = {}
+    order: list[V] = []
+    rows = adjacency(graph)
+    state: dict[V, int] = {}
 
-    def _dfs(node: str) -> None:
+    def _dfs(node: V) -> None:
         state[node] = _GRAY
-        for neighbour in graph.get(node, ()):
+        for neighbour in rows[node]:
             neighbour_state = state.get(neighbour)
             if neighbour_state == _GRAY:
                 raise ValueError("cycle")
             if neighbour_state == _BLACK:
                 continue
-            enter.discard(neighbour)
             _dfs(neighbour)
         order.append(node)
         state[node] = _BLACK
 
-    while enter:
-        _dfs(enter.pop())
+    for root in rows:
+        if root not in state:
+            _dfs(root)
     return order
 
 
-def top_sort(graph: dict[str, list[str]]) -> list[str]:
+def top_sort(graph: GraphInput[V]) -> list[V]:
     """Return a topological ordering of *graph* using an iterative approach.
 
     Args:
@@ -72,42 +75,27 @@ def top_sort(graph: dict[str, list[str]]) -> list[str]:
         >>> top_sort({'a': ['b'], 'b': []})
         ['b', 'a']
     """
-    order: list[str] = []
-    enter = set(graph)
-    state: dict[str, int] = {}
+    order: list[V] = []
+    rows = adjacency(graph)
+    state: dict[V, int] = {}
 
-    def _is_ready(node: str) -> bool:
-        neighbours = graph.get(node, ())
-        if len(neighbours) == 0:
-            return True
-        for neighbour in neighbours:
-            neighbour_state = state.get(neighbour)
-            if neighbour_state == _GRAY:
-                raise ValueError("cycle")
-            if neighbour_state != _BLACK:
-                return False
-        return True
-
-    while enter:
-        node = enter.pop()
-        stack: list[str] = []
-        while True:
-            state[node] = _GRAY
-            stack.append(node)
-            for neighbour in graph.get(node, ()):
-                neighbour_state = state.get(neighbour)
-                if neighbour_state == _GRAY:
-                    raise ValueError("cycle")
-                if neighbour_state == _BLACK:
-                    continue
-                enter.discard(neighbour)
-                stack.append(neighbour)
-            while stack and _is_ready(stack[-1]):
-                node = stack.pop()
+    for root in rows:
+        if root in state:
+            continue
+        state[root] = _GRAY
+        stack = [(root, iter(rows[root]))]
+        while stack:
+            node, children = stack[-1]
+            try:
+                child = next(children)
+            except StopIteration:
+                stack.pop()
                 order.append(node)
                 state[node] = _BLACK
-            if len(stack) == 0:
-                break
-            node = stack.pop()
-
+                continue
+            if state.get(child) == _GRAY:
+                raise ValueError("cycle")
+            if child not in state:
+                state[child] = _GRAY
+                stack.append((child, iter(rows[child])))
     return order

@@ -37,6 +37,9 @@ def num_islands(positions: list[list[int]]) -> list[int]:
     result: list[int] = []
     islands = Union()
     for position in map(tuple, positions):
+        if position in islands.parents:
+            result.append(islands.count)
+            continue
         islands.add(position)
         for delta in (0, 1), (0, -1), (1, 0), (-1, 0):
             adjacent = (position[0] + delta[0], position[1] + delta[1])

@@ -13,14 +13,35 @@ Complexity:
 
 from __future__ import annotations
 
-import collections
+from collections import deque
+from typing import TypeVar
+
+from algorithms.data_structures.stack import (
+    MutableStack,
+    push,
+    stack_values,
+)
+
+from ._edit import in_place
+
+T = TypeVar("T")
 
 
-def first_stutter(stack: list[int]) -> list[int]:
+def _check_capacity(stack: MutableStack[T]) -> None:
+    if (
+        isinstance(stack, deque)
+        and stack.maxlen is not None
+        and 2 * len(stack) > stack.maxlen
+    ):
+        raise ValueError("The deque cannot hold the duplicated values")
+
+
+@in_place
+def first_stutter(stack: MutableStack[T]) -> MutableStack[T]:
     """Stutter a stack using an auxiliary stack.
 
     Args:
-        stack: A list representing a stack (bottom to top).
+        stack: A mutable stack, list or deque.
 
     Returns:
         The stack with each value duplicated.
@@ -29,22 +50,21 @@ def first_stutter(stack: list[int]) -> list[int]:
         >>> first_stutter([3, 7, 1, 14, 9])
         [3, 3, 7, 7, 1, 1, 14, 14, 9, 9]
     """
-    storage_stack: list[int] = []
-    for _ in range(len(stack)):
-        storage_stack.append(stack.pop())
-    for _ in range(len(storage_stack)):
-        val = storage_stack.pop()
-        stack.append(val)
-        stack.append(val)
-
+    _check_capacity(stack)
+    storage_stack = [stack.pop() for _ in range(len(stack))]
+    while storage_stack:
+        value = storage_stack.pop()
+        push(stack, value)
+        push(stack, value)
     return stack
 
 
-def second_stutter(stack: list[int]) -> list[int]:
+@in_place
+def second_stutter(stack: MutableStack[T]) -> MutableStack[T]:
     """Stutter a stack using an auxiliary queue.
 
     Args:
-        stack: A list representing a stack (bottom to top).
+        stack: A mutable stack, list or deque.
 
     Returns:
         The stack with each value duplicated.
@@ -53,16 +73,12 @@ def second_stutter(stack: list[int]) -> list[int]:
         >>> second_stutter([3, 7, 1, 14, 9])
         [3, 3, 7, 7, 1, 1, 14, 14, 9, 9]
     """
-    queue: collections.deque[int] = collections.deque()
+    _check_capacity(stack)
+    queue = deque(stack_values(stack))
     for _ in range(len(stack)):
-        queue.append(stack.pop())
-    for _ in range(len(queue)):
-        stack.append(queue.pop())
-    for _ in range(len(stack)):
-        queue.append(stack.pop())
-    for _ in range(len(queue)):
-        val = queue.pop()
-        stack.append(val)
-        stack.append(val)
-
+        stack.pop()
+    while queue:
+        value = queue.popleft()
+        push(stack, value)
+        push(stack, value)
     return stack

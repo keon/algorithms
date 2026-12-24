@@ -29,6 +29,8 @@ def sum_sub_squares(matrix: list[list[int]], k: int) -> list[list[int]] | None:
         [[6, 6], [10, 10]]
     """
     size = len(matrix)
+    if k <= 0 or any(len(row) != size for row in matrix):
+        raise ValueError("Expected a square matrix and a positive side length")
     if k > size:
         return None
     result_size = size - k + 1

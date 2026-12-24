@@ -4,6 +4,8 @@ Computes the ordinary least-squares regression line y = mx + b
 without external libraries.
 
 Inspired by PR #871 (MakanFar).
+
+Each statistic takes O(n) time and O(1) additional space for n paired samples.
 """
 
 from __future__ import annotations

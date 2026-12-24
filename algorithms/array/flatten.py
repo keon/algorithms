@@ -14,10 +14,15 @@ Complexity:
 from __future__ import annotations
 
 from collections.abc import Generator, Iterable
-from typing import Any
+from typing import TypeAlias, TypeVar, cast
+
+T = TypeVar("T")
+_Nested: TypeAlias = T | Iterable["_Nested[T]"]
 
 
-def flatten(input_arr: Iterable[Any], output_arr: list[Any] | None = None) -> list[Any]:
+def flatten(
+    input_arr: Iterable[_Nested[T]], output_arr: list[T] | None = None
+) -> list[T]:
     """Recursively flatten a nested iterable into a single list.
 
     Args:
@@ -33,15 +38,11 @@ def flatten(input_arr: Iterable[Any], output_arr: list[Any] | None = None) -> li
     """
     if output_arr is None:
         output_arr = []
-    for element in input_arr:
-        if not isinstance(element, str) and isinstance(element, Iterable):
-            flatten(element, output_arr)
-        else:
-            output_arr.append(element)
+    output_arr.extend(flatten_iter(input_arr))
     return output_arr
 
 
-def flatten_iter(iterable: Iterable[Any]) -> Generator[Any, None, None]:
+def flatten_iter(iterable: Iterable[_Nested[T]]) -> Generator[T, None, None]:
     """Lazily flatten a nested iterable, yielding one element at a time.
 
     Args:
@@ -58,4 +59,5 @@ def flatten_iter(iterable: Iterable[Any]) -> Generator[Any, None, None]:
         if not isinstance(element, str) and isinstance(element, Iterable):
             yield from flatten_iter(element)
         else:
-            yield element
+            # A string is a leaf even though it also satisfies Iterable[str].
+            yield cast(T, element)

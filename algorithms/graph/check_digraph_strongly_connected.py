@@ -10,72 +10,54 @@ Reference: https://en.wikipedia.org/wiki/Strongly_connected_component
 Complexity:
     Time:  O(V + E)
     Space: O(V + E)
+
+>>> is_strongly_connected({0: [1], 1: [0]})
+True
+>>> is_strongly_connected({0: [1], 1: []})
+False
 """
 
 from __future__ import annotations
 
-from collections import defaultdict
+from typing import overload
+
+from algorithms.data_structures.graph.protocols import V
+
+from ._views import GraphInput, MutableGraph
+from .traversal import dfs_traverse
 
 
-class Graph:
+class Graph(MutableGraph[V]):
     """A directed graph for strong-connectivity testing."""
 
-    def __init__(self, vertex_count: int) -> None:
-        """Create a new graph with *vertex_count* vertices.
+    @overload
+    def __init__(self: Graph[int], vertex_count: int) -> None: ...
 
-        Args:
-            vertex_count: Number of vertices (labelled 0 .. vertex_count-1).
-        """
-        self.vertex_count = vertex_count
-        self.graph: dict[int, list[int]] = defaultdict(list)
+    @overload
+    def __init__(self, vertex_count: GraphInput[V]) -> None: ...
 
-    def add_edge(self, source: int, target: int) -> None:
-        """Add a directed edge from *source* to *target*.
-
-        Args:
-            source: Source vertex.
-            target: Target vertex.
-        """
-        self.graph[source].append(target)
+    def __init__(self, vertex_count: int | GraphInput[V]) -> None:
+        super().__init__(vertex_count)
 
     def dfs(self) -> bool:
-        """Return True if all vertices are reachable from vertex 0."""
-        visited = [False] * self.vertex_count
-        self._dfs_util(0, visited)
-        return visited == [True] * self.vertex_count
+        """Check reachability from the first vertex."""
+        if not self.graph:
+            return True
+        return (
+            len(dfs_traverse(self.graph, next(iter(self.graph)))) == self.vertex_count
+        )
 
-    def _dfs_util(self, source: int, visited: list[bool]) -> None:
-        """Recursive DFS helper.
-
-        Args:
-            source: Current vertex.
-            visited: Visited flags (modified in place).
-        """
-        visited[source] = True
-        for adjacent in self.graph[source]:
-            if not visited[adjacent]:
-                self._dfs_util(adjacent, visited)
-
-    def reverse_graph(self) -> Graph:
-        """Return a new graph with every edge reversed.
-
-        Returns:
-            A new Graph instance with reversed edges.
-        """
-        reverse = Graph(self.vertex_count)
+    def reverse_graph(self) -> Graph[V]:
+        reverse: Graph[V] = Graph({u: [] for u in self.graph})
         for source, adjacent in self.graph.items():
             for target in adjacent:
                 reverse.add_edge(target, source)
         return reverse
 
     def is_strongly_connected(self) -> bool:
-        """Return True if the graph is strongly connected.
+        """Each vertex must reach and be reachable from the first vertex."""
+        return self.dfs() and self.reverse_graph().dfs()
 
-        Returns:
-            True when every vertex can reach every other vertex.
-        """
-        if self.dfs():
-            reversed_graph = self.reverse_graph()
-            if reversed_graph.dfs():
-                return True
-        return False
+
+def is_strongly_connected(graph: GraphInput[V]) -> bool:
+    return Graph(graph).is_strongly_connected()

@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import string
 
+_DIGITS = string.digits + string.ascii_uppercase
+
 
 def int_to_base(num: int, base: int) -> str:
     """Convert a base-10 integer to a string in the given base.
@@ -34,20 +36,17 @@ def int_to_base(num: int, base: int) -> str:
         >>> int_to_base(0, 2)
         '0'
     """
-    is_negative = False
+    if not 2 <= base <= len(_DIGITS):
+        raise ValueError("Base must be between 2 and 36")
     if num == 0:
         return "0"
-    if num < 0:
-        is_negative = True
-        num *= -1
-    digit = string.digits + string.ascii_uppercase
-    res = ""
-    while num > 0:
-        res += digit[num % base]
-        num //= base
-    if is_negative:
-        return "-" + res[::-1]
-    return res[::-1]
+    digits = []
+    value = abs(num)
+    while value:
+        value, remainder = divmod(value, base)
+        digits.append(_DIGITS[remainder])
+    sign = "-" if num < 0 else ""
+    return sign + "".join(reversed(digits))
 
 
 def base_to_int(str_to_convert: str, base: int) -> int:
@@ -66,12 +65,16 @@ def base_to_int(str_to_convert: str, base: int) -> int:
         >>> base_to_int('FF', 16)
         255
     """
-    digit = {}
-    for ind, char in enumerate(string.digits + string.ascii_uppercase):
-        digit[char] = ind
-    multiplier = 1
-    res = 0
-    for char in str_to_convert[::-1]:
-        res += digit[char] * multiplier
-        multiplier *= base
-    return res
+    if not 2 <= base <= len(_DIGITS):
+        raise ValueError("Base must be between 2 and 36")
+    sign = -1 if str_to_convert.startswith("-") else 1
+    digits = str_to_convert.removeprefix("-")
+    if not digits or not digits.isascii():
+        raise ValueError("Expected base digits")
+    result = 0
+    for char in digits.upper():
+        value = _DIGITS.find(char, 0, base)
+        if value < 0:
+            raise ValueError(f"Invalid base {base} digit {char!r}")
+        result = result * base + value
+    return sign * result

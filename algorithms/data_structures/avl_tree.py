@@ -1,4 +1,13 @@
-"""AVL tree with a height and balance factor stored per subtree."""
+"""AVL tree with a height and balance factor stored per subtree.
+
+Insertion and deletion take O(log n) time. Traversing all n keys takes O(n) time.
+
+>>> tree = AvlTree()
+>>> for value in (3, 1, 2):
+...     tree.insert(value)
+>>> tree.in_order_traverse()
+[1, 2, 3]
+"""
 
 from __future__ import annotations
 
@@ -8,20 +17,31 @@ from dataclasses import dataclass
 @dataclass
 class _AvlNode:
     val: int
-    left: AvlTree
-    right: AvlTree
+    left_tree: AvlTree
+    right_tree: AvlTree
+
+    @property
+    def left(self) -> _AvlNode | None:
+        return self.left_tree.node
+
+    @property
+    def right(self) -> _AvlNode | None:
+        return self.right_tree.node
 
 
 class AvlTree:
-    """
-    An avl tree.
-    """
+    """An AVL search tree. Each child subtree tracks its own height."""
 
     def __init__(self) -> None:
         # Root node of the tree.
         self.node: _AvlNode | None = None
         self.height = -1
         self.balance = 0
+
+    @property
+    def root(self) -> _AvlNode | None:
+        """Expose the actual node without leaking empty subtree wrappers."""
+        return self.node
 
     def insert(self, key: int) -> None:
         """
@@ -30,105 +50,104 @@ class AvlTree:
         if not self.node:
             self.node = _AvlNode(key, AvlTree(), AvlTree())
         elif key < self.node.val:
-            self.node.left.insert(key)
+            self.node.left_tree.insert(key)
         elif key > self.node.val:
-            self.node.right.insert(key)
+            self.node.right_tree.insert(key)
         self.re_balance()
 
-    def re_balance(self):
-        """
-        Re balance tree. After inserting or deleting a node,
-        """
+    def delete(self, key: int) -> None:
+        """Remove a key and rebalance each affected subtree on the way up."""
+        if self.node is None:
+            return
+        if key < self.node.val:
+            self.node.left_tree.delete(key)
+        elif key > self.node.val:
+            self.node.right_tree.delete(key)
+        elif self.node.left is None:
+            self.node = self.node.right
+        elif self.node.right is None:
+            self.node = self.node.left
+        else:
+            successor = self.node.right
+            while successor.left is not None:
+                successor = successor.left
+            self.node.val = successor.val
+            self.node.right_tree.delete(successor.val)
+        self.re_balance()
+
+    def _refresh(self) -> None:
+        """Refresh one subtree after its children have been updated."""
         self.update_heights(recursive=False)
-        self.update_balances(False)
+        self.update_balances(recursive=False)
 
-        while self.balance < -1 or self.balance > 1:
-            assert self.node is not None
-            if self.balance > 1:
-                if self.node.left.balance < 0:
-                    self.node.left.rotate_left()
-                    self.update_heights()
-                    self.update_balances()
-                self.rotate_right()
-                self.update_heights()
-                self.update_balances()
+    def re_balance(self) -> None:
+        """Repair the current subtree after an insertion or deletion."""
+        self._refresh()
+        if self.node is None:
+            return
+        if self.balance > 1:
+            if self.node.left_tree.balance < 0:
+                self.node.left_tree.rotate_left()
+            self.rotate_right()
+        elif self.balance < -1:
+            if self.node.right_tree.balance > 0:
+                self.node.right_tree.rotate_right()
+            self.rotate_left()
 
-            if self.balance < -1:
-                if self.node.right.balance > 0:
-                    self.node.right.rotate_right()
-                    self.update_heights()
-                    self.update_balances()
-                self.rotate_left()
-                self.update_heights()
-                self.update_balances()
-
-    def update_heights(self, recursive=True):
-        """
-        Update tree height
-        """
-        if self.node:
-            if recursive:
-                if self.node.left:
-                    self.node.left.update_heights()
-                if self.node.right:
-                    self.node.right.update_heights()
-
-            self.height = 1 + max(self.node.left.height, self.node.right.height)
-        else:
+    def update_heights(self, recursive: bool = True) -> None:
+        if self.node is None:
             self.height = -1
+            return
+        if recursive:
+            self.node.left_tree.update_heights()
+            self.node.right_tree.update_heights()
+        self.height = 1 + max(self.node.left_tree.height, self.node.right_tree.height)
 
-    def update_balances(self, recursive=True):
-        """
-        Calculate tree balance factor
-
-        """
-        if self.node:
-            if recursive:
-                if self.node.left:
-                    self.node.left.update_balances()
-                if self.node.right:
-                    self.node.right.update_balances()
-
-            self.balance = self.node.left.height - self.node.right.height
-        else:
+    def update_balances(self, recursive: bool = True) -> None:
+        if self.node is None:
             self.balance = 0
+            return
+        if recursive:
+            self.node.left_tree.update_balances()
+            self.node.right_tree.update_balances()
+        self.balance = self.node.left_tree.height - self.node.right_tree.height
 
-    def rotate_right(self):
-        """
-        Right rotation
-        """
-        assert self.node is not None and self.node.left.node is not None
-        new_root = self.node.left.node
-        new_left_sub = new_root.right.node
-        old_root = self.node
+    def rotate_right(self) -> None:
+        """Promote the left child, reusing its subtree wrapper for the old root."""
+        old = self.node
+        assert old is not None and old.left is not None
+        new = old.left
+        branch = old.left_tree
+        old.left_tree = new.right_tree
+        branch.node = old
+        new.right_tree = branch
+        self.node = new
+        branch._refresh()
+        self._refresh()
 
-        self.node = new_root
-        old_root.left.node = new_left_sub
-        new_root.right.node = old_root
+    def rotate_left(self) -> None:
+        """Promote the right child and refresh the two changed heights."""
+        old = self.node
+        assert old is not None and old.right is not None
+        new = old.right
+        branch = old.right_tree
+        old.right_tree = new.left_tree
+        branch.node = old
+        new.left_tree = branch
+        self.node = new
+        branch._refresh()
+        self._refresh()
 
-    def rotate_left(self):
-        """
-        Left rotation
-        """
-        assert self.node is not None and self.node.right.node is not None
-        new_root = self.node.right.node
-        new_left_sub = new_root.left.node
-        old_root = self.node
-
-        self.node = new_root
-        old_root.right.node = new_left_sub
-        new_root.left.node = old_root
-
-    def in_order_traverse(self):
-        """
-        In-order traversal of the tree
-        """
+    def in_order_traverse(self) -> list[int]:
+        """Collect the keys in ascending order."""
         result: list[int] = []
-
-        if not self.node:
-            return result
-
-        result.extend(self.node.left.in_order_traverse())
-        result.append(self.node.val)
-        result.extend(self.node.right.in_order_traverse())
+        stack: list[_AvlNode] = []
+        node = self.node
+        while node is not None or stack:
+            while node is not None:
+                stack.append(node)
+                node = node.left
+            node = stack.pop()
+            result.append(node.val)
+            node = node.right
         return result

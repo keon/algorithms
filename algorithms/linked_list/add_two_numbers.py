@@ -1,7 +1,7 @@
 """
 Add Two Numbers (Linked List)
 
-Given two non-empty linked lists representing two non-negative integers with
+Given two linked lists representing non-negative integers with
 digits stored in reverse order, add the two numbers and return the sum as a
 linked list.
 
@@ -14,14 +14,19 @@ Complexity:
 
 from __future__ import annotations
 
+from itertools import zip_longest
 
-class Node:
-    def __init__(self, x: int) -> None:
-        self.val = x
-        self.next: Node | None = None
+from algorithms.data_structures.linked_list import (
+    LinkedListNodeLike,
+    ListNode,
+    iter_nodes,
+)
+from algorithms.data_structures.linked_list import Node as Node
 
 
-def add_two_numbers(left: Node, right: Node) -> Node:
+def add_two_numbers(
+    left: LinkedListNodeLike[int] | None, right: LinkedListNodeLike[int] | None
+) -> ListNode[int]:
     """Add two numbers represented as reversed linked lists.
 
     Args:
@@ -29,7 +34,7 @@ def add_two_numbers(left: Node, right: Node) -> Node:
         right: Head of the second number's linked list.
 
     Returns:
-        Head of the resulting sum linked list.
+        Head of a fresh linear sum. Empty inputs represent zero.
 
     Examples:
         >>> # (2 -> 4 -> 3) + (5 -> 6 -> 4) = (7 -> 0 -> 8)
@@ -38,28 +43,25 @@ def add_two_numbers(left: Node, right: Node) -> Node:
         >>> convert_to_str(add_two_numbers(l1, l2))
         '708'
     """
-    head = Node(0)
-    current = head
+    sentinel = current = Node(0)
     carry = 0
-    a: Node | None = left
-    b: Node | None = right
-    while a or b:
-        carry //= 10
-        if a:
-            carry += a.val
-            a = a.next
-        if b:
-            carry += b.val
-            b = b.next
-        current.next = Node(carry % 10)
+    for a, b in zip_longest(iter_nodes(left), iter_nodes(right)):
+        total = carry
+        for digit in (a, b):
+            if digit is not None:
+                if not isinstance(digit.val, int) or not 0 <= digit.val <= 9:
+                    raise ValueError("Expected decimal digits from 0 to 9")
+                total += digit.val
+        carry, value = divmod(total, 10)
+        current.next = Node(value)
         current = current.next
-    if carry // 10 == 1:
-        current.next = Node(1)
-    assert head.next is not None  # Both input lists are nonempty.
-    return head.next
+    if carry or sentinel.next is None:
+        current.next = Node(carry)
+    assert sentinel.next is not None
+    return sentinel.next
 
 
-def convert_to_list(number: int) -> Node | None:
+def convert_to_list(number: int) -> ListNode[int] | None:
     """Convert a non-negative integer into a reversed linked list.
 
     Args:
@@ -88,7 +90,7 @@ def convert_to_list(number: int) -> Node | None:
     return head.next
 
 
-def convert_to_str(node: Node | None) -> str:
+def convert_to_str(node: LinkedListNodeLike[int] | None) -> str:
     """Convert a linked list of digits to a string.
 
     Args:
@@ -102,8 +104,4 @@ def convert_to_str(node: Node | None) -> str:
         >>> convert_to_str(n)
         '243'
     """
-    result = ""
-    while node:
-        result += str(node.val)
-        node = node.next
-    return result
+    return "".join(str(item.val) for item in iter_nodes(node))

@@ -14,14 +14,19 @@ Complexity (hash set):
 
 from __future__ import annotations
 
+from typing import TypeVar
 
-class Node:
-    def __init__(self, val: object = None) -> None:
-        self.val = val
-        self.next: Node | None = None
+from algorithms.data_structures.linked_list import ListNode
+from algorithms.data_structures.linked_list import OptionalNode as Node
+
+from ._links import detach, finish, open_ring, tail_of
+
+__all__ = ["Node", "remove_dups", "remove_dups_without_set", "remove_dups_wothout_set"]
+
+T = TypeVar("T")
 
 
-def remove_dups(head: Node | None) -> None:
+def remove_dups(head: ListNode[T] | None) -> None:
     """Remove duplicates from an unsorted linked list using a hash set.
 
     Args:
@@ -37,18 +42,26 @@ def remove_dups(head: Node | None) -> None:
         >>> a.next.val
         2
     """
-    seen: set[object] = set()
-    prev = Node()
-    while head:
-        if head.val in seen:
-            prev.next = head.next
-        else:
-            seen.add(head.val)
-            prev = head
-        head = head.next
+    circular = open_ring(tail_of(head))
+    seen: set[T] = set()
+    previous = None
+    current = head
+    try:
+        while current is not None:
+            following = current.next
+            if current.val in seen:
+                assert previous is not None
+                previous.next = following
+                detach(current)
+            else:
+                seen.add(current.val)
+                previous = current
+            current = following
+    finally:
+        finish(head, circular)
 
 
-def remove_dups_wothout_set(head: Node | None) -> None:
+def remove_dups_without_set(head: ListNode[T] | None) -> None:
     """Remove duplicates from an unsorted linked list without extra space.
 
     Uses a runner pointer to check for duplicates of each node value.
@@ -62,16 +75,26 @@ def remove_dups_wothout_set(head: Node | None) -> None:
     Examples:
         >>> a = Node(1); b = Node(2); c = Node(1)
         >>> a.next = b; b.next = c
-        >>> remove_dups_wothout_set(a)
+        >>> remove_dups_without_set(a)
         >>> a.next.val
         2
     """
+    circular = open_ring(tail_of(head))
     current = head
-    while current:
-        runner = current
-        while runner.next:
-            if runner.next.val == current.val:
-                runner.next = runner.next.next
-            else:
-                runner = runner.next
-        current = current.next
+    try:
+        while current is not None:
+            runner = current
+            while runner.next is not None:
+                candidate = runner.next
+                if candidate.val == current.val:
+                    runner.next = candidate.next
+                    detach(candidate)
+                else:
+                    runner = candidate
+            current = current.next
+    finally:
+        finish(head, circular)
+
+
+# Keep the original misspelling available to existing callers.
+remove_dups_wothout_set = remove_dups_without_set

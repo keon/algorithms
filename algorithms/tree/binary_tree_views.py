@@ -21,10 +21,13 @@ from __future__ import annotations
 
 from collections import deque
 
-from algorithms.common.tree_node import TreeNode
+from algorithms.data_structures.tree import BinaryNode, TreeInput, tree_root
+from algorithms.data_structures.tree import TreeNode as TreeNode
+
+from .traversal_level_order import _levels
 
 
-def left_view(root: TreeNode | None) -> list[int]:
+def left_view(root: TreeInput) -> list[int]:
     """Return the values visible from the left side of the tree.
 
     Args:
@@ -34,29 +37,15 @@ def left_view(root: TreeNode | None) -> list[int]:
         List of node values, one per level, from the left.
 
     Examples:
-        >>> from algorithms.common.tree_node import TreeNode
+        >>> from algorithms.data_structures.tree import TreeNode
         >>> root = TreeNode(1, TreeNode(2, TreeNode(4)), TreeNode(3))
         >>> left_view(root)
         [1, 2, 4]
     """
-    if root is None:
-        return []
-    result: list[int] = []
-    queue: deque[TreeNode] = deque([root])
-    while queue:
-        level_size = len(queue)
-        for i in range(level_size):
-            node = queue.popleft()
-            if i == 0:
-                result.append(node.val)
-            if node.left:
-                queue.append(node.left)
-            if node.right:
-                queue.append(node.right)
-    return result
+    return [level[0] for level in _levels(root)]
 
 
-def right_view(root: TreeNode | None) -> list[int]:
+def right_view(root: TreeInput) -> list[int]:
     """Return the values visible from the right side of the tree.
 
     Args:
@@ -66,29 +55,15 @@ def right_view(root: TreeNode | None) -> list[int]:
         List of node values, one per level, from the right.
 
     Examples:
-        >>> from algorithms.common.tree_node import TreeNode
+        >>> from algorithms.data_structures.tree import TreeNode
         >>> root = TreeNode(1, TreeNode(2, TreeNode(4)), TreeNode(3))
         >>> right_view(root)
         [1, 3, 4]
     """
-    if root is None:
-        return []
-    result: list[int] = []
-    queue: deque[TreeNode] = deque([root])
-    while queue:
-        level_size = len(queue)
-        for i in range(level_size):
-            node = queue.popleft()
-            if i == level_size - 1:
-                result.append(node.val)
-            if node.left:
-                queue.append(node.left)
-            if node.right:
-                queue.append(node.right)
-    return result
+    return [level[-1] for level in _levels(root)]
 
 
-def top_view(root: TreeNode | None) -> list[int]:
+def top_view(root: TreeInput) -> list[int]:
     """Return the values visible when looking at the tree from above.
 
     Nodes are ordered by horizontal distance from root (left to right).
@@ -100,29 +75,16 @@ def top_view(root: TreeNode | None) -> list[int]:
         List of node values visible from the top.
 
     Examples:
-        >>> from algorithms.common.tree_node import TreeNode
+        >>> from algorithms.data_structures.tree import TreeNode
         >>> root = TreeNode(1, TreeNode(2, TreeNode(4), TreeNode(5)),
         ...                    TreeNode(3, None, TreeNode(6)))
         >>> top_view(root)
         [4, 2, 1, 3, 6]
     """
-    if root is None:
-        return []
-    # Map: horizontal distance -> first node value seen (BFS ensures top-most)
-    hd_map: dict[int, int] = {}
-    queue: deque[tuple[TreeNode, int]] = deque([(root, 0)])
-    while queue:
-        node, hd = queue.popleft()
-        if hd not in hd_map:
-            hd_map[hd] = node.val
-        if node.left:
-            queue.append((node.left, hd - 1))
-        if node.right:
-            queue.append((node.right, hd + 1))
-    return [hd_map[k] for k in sorted(hd_map)]
+    return _vertical_view(root, bottom=False)
 
 
-def bottom_view(root: TreeNode | None) -> list[int]:
+def bottom_view(root: TreeInput) -> list[int]:
     """Return the values visible when looking at the tree from below.
 
     Nodes are ordered by horizontal distance from root (left to right).
@@ -136,21 +98,28 @@ def bottom_view(root: TreeNode | None) -> list[int]:
         List of node values visible from the bottom.
 
     Examples:
-        >>> from algorithms.common.tree_node import TreeNode
+        >>> from algorithms.data_structures.tree import TreeNode
         >>> root = TreeNode(1, TreeNode(2, TreeNode(4), TreeNode(5)),
         ...                    TreeNode(3, None, TreeNode(6)))
         >>> bottom_view(root)
         [4, 2, 5, 3, 6]
     """
+    return _vertical_view(root, bottom=True)
+
+
+def _vertical_view(root: TreeInput, *, bottom: bool) -> list[int]:
+    root = tree_root(root)
     if root is None:
         return []
     hd_map: dict[int, int] = {}
-    queue: deque[tuple[TreeNode, int]] = deque([(root, 0)])
+    queue: deque[tuple[BinaryNode, int]] = deque([(root, 0)])
     while queue:
         node, hd = queue.popleft()
-        hd_map[hd] = node.val  # overwrite → keeps bottommost
-        if node.left:
+        if bottom or hd not in hd_map:
+            hd_map[hd] = node.val
+        if node.left is not None:
             queue.append((node.left, hd - 1))
-        if node.right:
+        if node.right is not None:
             queue.append((node.right, hd + 1))
-    return [hd_map[k] for k in sorted(hd_map)]
+    # Each edge moves by one column, so there are no gaps.
+    return [hd_map[k] for k in range(min(hd_map), max(hd_map) + 1)]

@@ -16,7 +16,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 
-def knuth_morris_pratt(text: Sequence, pattern: Sequence) -> list[int]:
+def knuth_morris_pratt(text: Sequence[object], pattern: Sequence[object]) -> list[int]:
     """Find all occurrences of pattern in text using the KMP algorithm.
 
     Args:

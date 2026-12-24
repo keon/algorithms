@@ -13,14 +13,17 @@ Complexity:
 
 from __future__ import annotations
 
+from algorithms.data_structures.linked_list import LegacyListNode, ListNode
 
-class Node:
+from ._links import tail_of
+
+
+class Node(LegacyListNode[int]):
     def __init__(self, val: int | str = 0) -> None:
-        self.val = int(val)
-        self.next: Node | None = None
+        super().__init__(int(val))
 
 
-def partition(head: Node | None, x: int) -> None:
+def partition(head: ListNode[int] | None, x: int) -> None:
     """Partition a linked list in-place around value x.
 
     Rearranges nodes so that all nodes with values less than x appear before
@@ -37,24 +40,17 @@ def partition(head: Node | None, x: int) -> None:
         >>> a = Node(3); b = Node(5); c = Node(1)
         >>> a.next = b; b.next = c
         >>> partition(a, 5)
+        >>> a.val, b.val, c.val
+        (3, 1, 5)
     """
-    left = None
-    right = None
-    prev = None
-    current = head
-    while current:
-        if int(current.val) >= x:
-            if not right:
-                right = current
-        else:
-            if not left:
-                left = current
-            else:
-                prev.next = current.next
-                left.next = current
-                left = current
-                left.next = right
-        if prev and prev.next is None:
+    # The API keeps the original head, so move values without relinking nodes.
+    tail = tail_of(head)
+    boundary = current = head
+    while current is not None:
+        if int(current.val) < x:
+            assert boundary is not None
+            current.val, boundary.val = boundary.val, current.val
+            boundary = boundary.next
+        if current is tail:
             break
-        prev = current
         current = current.next

@@ -36,11 +36,13 @@ class Union:
         self.count: int = 0
 
     def add(self, element: object) -> None:
-        """Add a new singleton set containing the given element.
+        """Add a singleton set unless the element already belongs to a set.
 
         Args:
             element: The element to add.
         """
+        if element in self.parents:
+            return
         self.parents[element] = element
         self.size[element] = 1
         self.count += 1

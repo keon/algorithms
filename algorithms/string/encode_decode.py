@@ -27,10 +27,7 @@ def encode(strs: str) -> str:
         >>> encode("keon is awesome")
         '4:keon2:is7:awesome'
     """
-    result = ""
-    for word in strs.split():
-        result += str(len(word)) + ":" + word
-    return result
+    return "".join(f"{len(word)}:{word}" for word in strs.split())
 
 
 def decode(text: str) -> list[str]:
@@ -49,8 +46,12 @@ def decode(text: str) -> list[str]:
     words: list[str] = []
     index = 0
     while index < len(text):
-        colon_index = text.find(":", index)
-        size = int(text[index:colon_index])
-        words.append(text[colon_index + 1 : colon_index + 1 + size])
-        index = colon_index + 1 + size
+        colon = text.index(":", index)
+        length = text[index:colon]
+        if not length.isdecimal():
+            raise ValueError("Expected a nonnegative word length")
+        index = colon + 1 + int(length)
+        if index > len(text):
+            raise ValueError("Truncated word")
+        words.append(text[colon + 1 : index])
     return words

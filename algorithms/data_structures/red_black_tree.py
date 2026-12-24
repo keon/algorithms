@@ -1,10 +1,27 @@
 """
-Implementation of Red-Black tree.
+Red-black tree of integer keys, including duplicates.
+
+Insert and delete take O(log n) time. In-order traversal returns all n keys
+and their colors in O(n) time. An empty tree has no root.
+
+>>> tree = RBTree()
+>>> tree.insert(RBNode(4, 1))
+>>> tree.inorder()
+[{'val': 4, 'color': 0}]
 """
+
+from __future__ import annotations
 
 
 class RBNode:
-    def __init__(self, val, is_red, parent=None, left=None, right=None):
+    def __init__(
+        self,
+        val: int,
+        is_red: int,
+        parent: RBNode | None = None,
+        left: RBNode | None = None,
+        right: RBNode | None = None,
+    ) -> None:
         self.val = val
         self.parent = parent
         self.left = left
@@ -13,10 +30,10 @@ class RBNode:
 
 
 class RBTree:
-    def __init__(self):
-        self.root = None
+    def __init__(self) -> None:
+        self.root: RBNode | None = None
 
-    def left_rotate(self, node):
+    def left_rotate(self, node: RBNode) -> None:
         # set the node as the left child node of the current node's right node
         right_node = node.right
         if right_node is None:
@@ -37,7 +54,7 @@ class RBTree:
             right_node.left = node
             node.parent = right_node
 
-    def right_rotate(self, node):
+    def right_rotate(self, node: RBNode) -> None:
         # set the node as the right child node of the current node's left node
         left_node = node.left
         if left_node is None:
@@ -58,9 +75,9 @@ class RBTree:
             left_node.right = node
             node.parent = left_node
 
-    def insert(self, node):
+    def insert(self, node: RBNode) -> None:
         # the inserted node's color is default is red
-        root = self.root
+        root: RBNode | None = self.root
         insert_node_parent = None
         # find the position of inserted node
         while root is not None:
@@ -79,68 +96,43 @@ class RBTree:
         node.left = None
         node.right = None
         node.color = 1
-        # fix the tree to
         self.fix_insert(node)
 
-    def fix_insert(self, node):
-        # case 1 the parent is null, then set the inserted node as root and color = 0
+    def fix_insert(self, node: RBNode) -> None:
+        """Restore the red-parent rule, rotating around the grandparent."""
         if node.parent is None:
-            node.color = 0
             self.root = node
-            return
-            # case 2 the parent color is black, do nothing
-        # case 3 the parent color is red
-        while node.parent and node.parent.color == 1:
-            if node.parent is node.parent.parent.left:
-                uncle_node = node.parent.parent.right
-                if uncle_node and uncle_node.color == 1:
-                    # case 3.1 the uncle node is red
-                    # then set parent and uncle color is black and grandparent is red
-                    # then node => node.parent
-                    node.parent.color = 0
-                    node.parent.parent.right.color = 0
-                    node.parent.parent.color = 1
-                    node = node.parent.parent
-                    continue
-                elif node is node.parent.right:
-                    # case 3.2 the uncle node is black or null,
-                    # and the node is right of parent
-                    # then set his parent node is current node
-                    # left rotate the node and continue the next
-                    node = node.parent
-                    self.left_rotate(node)
-                # case 3.3 the uncle node is black and parent node is left
-                # then parent node set black and grandparent set red
-                node.parent.color = 0
-                node.parent.parent.color = 1
-                self.right_rotate(node.parent.parent)
+        while node.parent is not None and node.parent.color == 1:
+            parent = node.parent
+            grandparent = parent.parent
+            # The root was black before insertion.
+            assert grandparent is not None
+            on_left = parent is grandparent.left
+            uncle = grandparent.right if on_left else grandparent.left
+            if uncle is not None and uncle.color == 1:
+                parent.color = uncle.color = 0
+                grandparent.color = 1
+                node = grandparent
+                continue
+
+            # Straighten an inner child before rotating the grandparent.
+            if on_left and node is parent.right:
+                self.left_rotate(parent)
+                parent = node
+            elif not on_left and node is parent.left:
+                self.right_rotate(parent)
+                parent = node
+            parent.color = 0
+            grandparent.color = 1
+            if on_left:
+                self.right_rotate(grandparent)
             else:
-                uncle_node = node.parent.parent.left
-                if uncle_node and uncle_node.color == 1:
-                    # case 3.1 the uncle node is red
-                    # then set parent and uncle color is black and grandparent is red
-                    # then node => node.parent
-                    node.parent.color = 0
-                    node.parent.parent.left.color = 0
-                    node.parent.parent.color = 1
-                    node = node.parent.parent
-                    continue
-                elif node is node.parent.left:
-                    # case 3.2 the uncle node is black or null,
-                    # and the node is right of parent
-                    # then set his parent node is current node
-                    # left rotate the node and continue the next
-                    node = node.parent
-                    self.right_rotate(node)
-                # case 3.3 the uncle node is black and parent node is left
-                # then parent node set black and grandparent set red
-                node.parent.color = 0
-                node.parent.parent.color = 1
-                self.left_rotate(node.parent.parent)
+                self.left_rotate(grandparent)
+            break
         assert self.root is not None
         self.root.color = 0
 
-    def transplant(self, node_u, node_v):
+    def transplant(self, node_u: RBNode, node_v: RBNode | None) -> None:
         """
         replace u with v
         :param node_u: replaced node
@@ -157,7 +149,7 @@ class RBTree:
         if node_v:
             node_v.parent = node_u.parent
 
-    def maximum(self, node):
+    def maximum(self, node: RBNode) -> RBNode:
         """
         find the max node when node regard as a root node
         :param node:
@@ -168,7 +160,7 @@ class RBTree:
             temp_node = temp_node.right
         return temp_node
 
-    def minimum(self, node):
+    def minimum(self, node: RBNode) -> RBNode:
         """
         find the minimum node when node regard as a root node
         :param node:
@@ -179,13 +171,13 @@ class RBTree:
             temp_node = temp_node.left
         return temp_node
 
-    def delete(self, node):
+    def delete(self, node: RBNode) -> None:
         # A temporary black leaf retains the missing child's parent and side
         # through rotations. Remove it once the black heights agree again.
         leaf = None
         removed = self.minimum(node.right) if node.left and node.right else node
         if removed.color == 0 and not removed.left and not removed.right:
-            leaf = RBNode(None, 0, parent=removed)
+            leaf = RBNode(0, 0, parent=removed)
             removed.right = leaf
         node_color = node.color
         if node.left is None:
@@ -195,11 +187,10 @@ class RBTree:
             temp_node = node.left
             self.transplant(node, node.left)
         else:
-            # both child exits ,and find minimum child of right child
+            # The successor takes the place and color of the deleted node.
             node_min = removed
             node_color = node_min.color
             temp_node = node_min.right
-            ##
             if node_min.parent is not node:
                 self.transplant(node_min, node_min.right)
                 node_min.right = node.right
@@ -208,81 +199,59 @@ class RBTree:
             node_min.left = node.left
             node_min.left.parent = node_min
             node_min.color = node.color
-        # when node is black, then need to fix it with 4 cases
         if node_color == 0:
+            # The temporary leaf covers removal of a childless black node.
+            assert temp_node is not None
             self.delete_fixup(temp_node)
         if leaf is not None:
             self.transplant(leaf, None)
 
-    def delete_fixup(self, node):
-        # 4 cases
+    def delete_fixup(self, node: RBNode) -> None:
+        """Restore equal black heights after deleting a black node."""
         while node is not self.root and node.color == 0:
-            # node is not root and color is black
-            if node is node.parent.left:
-                # node is left node
-                node_brother = node.parent.right
+            parent = node.parent
+            assert parent is not None
+            on_left = node is parent.left
+            sibling = parent.right if on_left else parent.left
+            # The sibling subtree had the same black height before deletion.
+            assert sibling is not None
+            rotate = self.left_rotate if on_left else self.right_rotate
+            if sibling.color == 1:
+                sibling.color = 0
+                parent.color = 1
+                rotate(parent)
+                sibling = parent.right if on_left else parent.left
+                assert sibling is not None
 
-                # case 1: node's red, can not get black node
-                # set brother is black and parent is red
-                if node_brother.color == 1:
-                    node_brother.color = 0
-                    node.parent.color = 1
-                    self.left_rotate(node.parent)
-                    node_brother = node.parent.right
-
-                # case 2: brother node is black, and its children node is both black
-                if (node_brother.left is None or node_brother.left.color == 0) and (
-                    node_brother.right is None or node_brother.right.color == 0
-                ):
-                    node_brother.color = 1
-                    node = node.parent
+            near = sibling.left if on_left else sibling.right
+            far = sibling.right if on_left else sibling.left
+            if far is None or far.color == 0:
+                if near is None or near.color == 0:
+                    # Both nephews are black. Propagate the deficit upward.
+                    sibling.color = 1
+                    node = parent
+                    continue
+                # Move the red nephew to the far side.
+                sibling.color = 1
+                near.color = 0
+                if on_left:
+                    self.right_rotate(sibling)
                 else:
-                    # case 3: brother node is black, and its
-                    # left child node is red and right is black
-                    if node_brother.right is None or node_brother.right.color == 0:
-                        node_brother.color = 1
-                        node_brother.left.color = 0
-                        self.right_rotate(node_brother)
-                        node_brother = node.parent.right
+                    self.left_rotate(sibling)
+                sibling, far = near, sibling
 
-                    # case 4: brother node is black, and right
-                    # is red, and left is any color
-                    node_brother.color = node.parent.color
-                    node.parent.color = 0
-                    node_brother.right.color = 0
-                    self.left_rotate(node.parent)
-                    node = self.root
-            else:
-                node_brother = node.parent.left
-                if node_brother.color == 1:
-                    node_brother.color = 0
-                    node.parent.color = 1
-                    self.right_rotate(node.parent)
-                    node_brother = node.parent.left
-                if (node_brother.left is None or node_brother.left.color == 0) and (
-                    node_brother.right is None or node_brother.right.color == 0
-                ):
-                    node_brother.color = 1
-                    node = node.parent
-                else:
-                    if node_brother.left is None or node_brother.left.color == 0:
-                        node_brother.color = 1
-                        node_brother.right.color = 0
-                        self.left_rotate(node_brother)
-                        node_brother = node.parent.left
-                    node_brother.color = node.parent.color
-                    node.parent.color = 0
-                    node_brother.left.color = 0
-                    self.right_rotate(node.parent)
-                    node = self.root
+            sibling.color = parent.color
+            parent.color = far.color = 0
+            rotate(parent)
+            return
         node.color = 0
 
-    def inorder(self):
-        res: list[dict] = []
+    def inorder(self) -> list[dict[str, int]]:
+        res: list[dict[str, int]] = []
         if not self.root:
             return res
         stack: list[RBNode] = []
-        root = self.root
+        root: RBNode | None = self.root
         while root or stack:
             while root:
                 stack.append(root)

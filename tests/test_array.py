@@ -291,6 +291,12 @@ class TestPlusOne(unittest.TestCase):
 
 
 class TestRemoveDuplicate(unittest.TestCase):
+    def test_nested_unhashable_duplicates(self):
+        first = ([1],)
+        result = remove_duplicates([first, ([1],), {2}, frozenset({2}), [3], [3]])
+        self.assertEqual(result, [first, {2}, [3]])
+        self.assertIs(result[0], first)
+
     def test_remove_duplicates(self):
         self.assertListEqual(
             remove_duplicates(
@@ -494,7 +500,7 @@ class TestNSum(unittest.TestCase):
                 2,
                 [[-3, 0], [-2, 1], [2, 2], [3, 3], [8, 4], [-9, 5]],
                 0,  # noqa: E501
-                sum_closure=lambda a, b: a[0] + b[0],
+                compare_pair=lambda a, b, t: a[0] + b[0] - t,
             ),  # noqa: E501
             [[[-3, 0], [3, 3]], [[-2, 1], [2, 2]]],
         )  # noqa: E501
@@ -503,7 +509,8 @@ class TestNSum(unittest.TestCase):
                 2,
                 [[-3, 0], [-2, 1], [2, 2], [3, 3], [8, 4], [-9, 5]],
                 [0, 3],  # noqa: E501
-                sum_closure=lambda a, b: [a[0] + b[0], a[1] + b[1]],  # noqa: E501
+                compare_pair=lambda a, b, t: (a[0] + b[0] - t[0])
+                or (a[1] + b[1] - t[1]),
                 same_closure=lambda a, b: a[0] == b[0] and a[1] == b[1],
             ),  # noqa: E501
             [[[-3, 0], [3, 3]], [[-2, 1], [2, 2]]],
@@ -513,8 +520,7 @@ class TestNSum(unittest.TestCase):
                 2,
                 [[-3, 0], [-2, 1], [2, 2], [3, 3], [8, 4], [-9, 5]],
                 -5,  # noqa: E501
-                sum_closure=lambda a, b: [a[0] + b[1], a[1] + b[0]],  # noqa: E501
-                compare_closure=lambda a, b: -1 if a[0] < b else 1 if a[0] > b else 0,
+                compare_pair=lambda a, b, t: a[0] + b[1] - t,
             ),  # noqa: E501
             [[[-9, 5], [8, 4]]],
         )  # noqa: E501

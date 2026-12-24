@@ -9,11 +9,18 @@ Reference: https://leetcode.com/problems/sudoku-solver/
 Complexity:
     Time:  O(9^(empty cells)) worst case
     Space: O(N^2)
+
+>>> board = [list(".........") for _ in range(9)]
+>>> board[0] = list("12345678.")
+>>> Sudoku(board, 9, 9).solve()
+True
+>>> board[0][-1]
+'9'
 """
 
 from __future__ import annotations
 
-from algorithms.map.valid_sudoku import is_valid_sudoku
+from algorithms.map.valid_sudoku import valid_cells
 
 
 class Sudoku:
@@ -32,6 +39,12 @@ class Sudoku:
             row: Number of rows.
             col: Number of columns.
         """
+        if (
+            not (1 <= row <= 9 and 1 <= col <= 9)
+            or len(board) != row
+            or any(len(line) != col for line in board)
+        ):
+            raise ValueError("Expected matching Sudoku dimensions between 1 and 9")
         self.board = board
         self.row = row
         self.col = col
@@ -57,9 +70,7 @@ class Sudoku:
                     val[(i, j)] = []
         for i, j in val:
             inval = (
-                d.get(("r", i), [])
-                + d.get(("c", j), [])
-                + d.get((i // 3, j // 3), [])
+                d.get(("r", i), []) + d.get(("c", j), []) + d.get((i // 3, j // 3), [])
             )
             val[(i, j)] = [n for n in a if n not in inval]
         return val
@@ -70,42 +81,42 @@ class Sudoku:
         Returns:
             True if a solution was found.
         """
-        if not is_valid_sudoku(self.board):
+        if not valid_cells(self.board):
             return False
         return self._solve()
 
     def _solve(self) -> bool:
         if not self.val:
             return True
-        kee = min(self.val.keys(), key=lambda x: len(self.val[x]))
-        nums = self.val[kee]
+        cell = min(self.val, key=lambda x: len(self.val[x]))
+        nums = self.val[cell]
         for n in nums:
-            update: dict[tuple[int, int], list[str]] = {kee: self.val[kee]}
-            if self._valid_one(n, kee, update) and self._solve():
+            update: dict[tuple[int, int], list[str]] = {cell: self.val[cell]}
+            if self._valid_one(n, cell, update) and self._solve():
                 return True
-            self._undo(kee, update)
+            self._undo(cell, update)
         return False
 
     def _valid_one(
         self,
         n: str,
-        kee: tuple[int, int],
+        cell: tuple[int, int],
         update: dict[tuple[int, int], list[str]],
     ) -> bool:
-        """Place digit *n* at *kee* and propagate constraints.
+        """Place digit *n* at *cell* and propagate constraints.
 
         Args:
             n: Digit to place.
-            kee: (row, col) coordinate.
+            cell: (row, col) coordinate.
             update: Undo log (modified in place).
 
         Returns:
             True if placement is valid.
         """
-        self.board[kee[0]][kee[1]] = n
-        del self.val[kee]
-        i, j = kee
-        for ind in list(self.val.keys()):
+        self.board[cell[0]][cell[1]] = n
+        del self.val[cell]
+        i, j = cell
+        for ind in self.val:
             if n in self.val[ind] and (
                 ind[0] == i
                 or ind[1] == j
@@ -119,16 +130,16 @@ class Sudoku:
 
     def _undo(
         self,
-        kee: tuple[int, int],
+        cell: tuple[int, int],
         update: dict[tuple[int, int], list[str]],
     ) -> None:
-        """Revert the placement at *kee* using *update*.
+        """Revert the placement at *cell* using *update*.
 
         Args:
-            kee: (row, col) coordinate.
+            cell: (row, col) coordinate.
             update: Undo log.
         """
-        self.board[kee[0]][kee[1]] = "."
+        self.board[cell[0]][cell[1]] = "."
         self.val.update(update)
 
     def __str__(self) -> str:

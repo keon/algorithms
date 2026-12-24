@@ -183,3 +183,169 @@ def test_set_cover_compares_elements_not_cardinality():
     for cover in (greedy_set_cover, optimal_set_cover):
         assert cover({1, 2}, {"a": {1, 3}}, {"a": 1}) is None
         assert list(cover({1, 2}, {"a": {1, 2, 3}}, {"a": 1})) == ["a"]
+
+
+def test_sequence_variants_with_repeats_and_boundaries():
+    from algorithms.array.longest_non_repeat import get_longest_non_repeat_v3
+    from algorithms.backtracking.palindrome_partitioning import (
+        palindromic_substrings_iter,
+    )
+    from algorithms.string.fizzbuzz import fizzbuzz, fizzbuzz_with_helper_func
+    from algorithms.string.validate_coordinates import (
+        is_valid_coordinates_1,
+        is_valid_coordinates_regular_expression,
+    )
+    from algorithms.string.z_algorithm import z_search
+
+    assert z_search("a$a", "a") == [0, 2]
+    assert z_search("$$$", "$$") == [0, 1]
+    assert get_longest_non_repeat_v3("abba") == (2, "ab")
+    assert sorted(palindromic_substrings_iter("aa")) == [["a", "a"], ["aa"]]
+    assert fizzbuzz_with_helper_func(30) == fizzbuzz(30)
+    for valid in is_valid_coordinates_1, is_valid_coordinates_regular_expression:
+        assert valid("90, -180")
+        assert valid("-90.0, 180.00")
+        for invalid in ("91, 0", "90.1, 0", "0, 180.01", "0, 181", "0, e, 5"):
+            assert not valid(invalid)
+
+
+def test_array_bounds_and_input_preservation():
+    from algorithms.array import garage, missing_ranges, move_zeros, plus_one_v1, top_1
+
+    for invalid in ([1, 2], [0, 1, 1], [0, 0]):
+        with pytest.raises(ValueError):
+            garage(invalid, invalid[::-1])
+    assert missing_ranges([-3, 0, 0, 5, 12], 0, 6) == [(1, 4), (6, 6)]
+    assert top_1([]) == []
+    digits = [9, 9]
+    assert plus_one_v1(digits) == [1, 0, 0]
+    assert digits == [9, 9]
+    moved = move_zeros([0, False, 0.0, "x"])
+    assert moved[0] is False and type(moved[1]) is float
+    assert moved[2:] == ["x", 0]
+
+
+def test_n_sum_handles_arbitrary_comparator_signs_and_duplicates():
+    from itertools import combinations
+
+    from algorithms.array import n_sum
+
+    values = [-3, -3, 0, 1, 2, 3, 3]
+    for size in range(2, 6):
+        expected = sorted({p for p in combinations(values, size) if sum(p) == 0})
+        result = n_sum(size, values[::-1], 0, compare_pair=lambda a, b, t: a + b - t)
+        assert result == [list(p) for p in expected]
+    assert n_sum(1, [0], 0) == []
+
+
+def test_n_sum_callbacks_apply_to_pairs_after_reducing_the_target():
+    from algorithms.array import n_sum
+
+    checked = []
+
+    def compare_pair(a, b, remaining):
+        checked.append((a, b, remaining))
+        return a + b - remaining
+
+    values = [3, 2, 1, 2]
+    assert n_sum(3, values, 6, compare_pair=compare_pair) == [[1, 2, 3]]
+    assert (2, 3, 5) in checked
+    assert values == [1, 2, 2, 3]
+
+
+def test_n_sum_can_group_records_by_the_value_used_for_comparison():
+    from algorithms.array import n_sum
+
+    items = [(2, "pen"), (8, "book"), (2, "pad"), (8, "mug")]
+    assert n_sum(
+        2,
+        items,
+        10,
+        compare_pair=lambda a, b, target: a[0] + b[0] - target,
+        same_closure=lambda a, b: a[0] == b[0],
+    ) == [[(2, "pad"), (8, "mug")]]
+
+
+@pytest.mark.parametrize("keyword", ["sum_closure", "compare_closure"])
+def test_n_sum_rejects_removed_callbacks(keyword):
+    from algorithms.array import n_sum
+
+    with pytest.raises(TypeError, match=keyword):
+        n_sum(2, [1, 2], 3, **{keyword: lambda a, b: a + b})
+
+
+def test_zero_negative_and_repeated_terms():
+    from algorithms.backtracking.array_sum_combinations import (
+        array_sum_combinations,
+        unique_array_sum_combinations,
+    )
+    from algorithms.backtracking.subsets_unique import subsets_unique
+
+    args = ([3, 3], [0, -2], [0, -2], 1)
+    triples = [[3, 0, -2], [3, -2, 0]]
+    assert array_sum_combinations(*args) == triples * 2
+    assert unique_array_sum_combinations(*args) == list(map(tuple, triples))
+    assert sorted(subsets_unique([2, 1, 2])) == [
+        (),
+        (1,),
+        (1, 2),
+        (1, 2, 2),
+        (2,),
+        (2, 2),
+    ]
+
+
+def test_dynamic_programming_empty_and_impossible_inputs():
+    from algorithms.dynamic_programming.bitmask import tsp
+    from algorithms.dynamic_programming.coin_change import count
+    from algorithms.dynamic_programming.combination_sum import (
+        combination_sum_bottom_up,
+        combination_sum_topdown,
+    )
+    from algorithms.dynamic_programming.count_paths_dp import (
+        count_paths_dp,
+        count_paths_memo,
+        count_paths_recursive,
+    )
+
+    assert tsp([]) == 0
+    with pytest.raises(ValueError):
+        tsp([[0], [1]])
+    assert count([1, 1, 2], 3) == 2
+    for solve in (count, combination_sum_bottom_up, combination_sum_topdown):
+        assert solve([1, 2], -1) == 0
+        with pytest.raises(ValueError):
+            solve([0, 1], 2)
+    for paths in (count_paths_dp, count_paths_recursive, count_paths_memo):
+        assert paths(0, 1) == paths(1, -1) == 0
+
+
+def test_costs_and_counts_at_boundaries():
+    from algorithms.dynamic_programming.egg_drop import egg_drop
+    from algorithms.dynamic_programming.k_factor import find_k_factor
+    from algorithms.dynamic_programming.planting_trees import planting_trees
+
+    assert egg_drop(2, 0) == 0
+    assert egg_drop(2, 500500) == 1000
+    assert find_k_factor(0, 0) == 1
+    assert find_k_factor(7, 2) == 1  # abbabba
+    assert schedule([Job(2, 2, 5), Job(1, 2, 7), Job(2, 3, 9)]) == 21
+    assert planting_trees([], 5, 10) == 0
+    assert planting_trees([0, 3], 10, 4) == 5
+    assert planting_trees([0, 0, 10, 10], 10, 3) == 6
+    with pytest.raises(ValueError):
+        planting_trees([3], 5, 10)
+
+
+def test_signed_sorts_and_stream_frequencies():
+    from algorithms.sorting import bucket_sort, radix_sort
+    from algorithms.streaming import misras_gries, one_sparse
+
+    for values in ([-7, -1, -9], [0, 0], [10**50, -2, -2, 0, -(10**50)]):
+        for sort in (bucket_sort, radix_sort):
+            assert sort(values.copy()) == sorted(values)
+    assert misras_gries([1, 2, 2, 1], 2) == {"1": 2, "2": 2}
+    assert one_sparse([(1 << 65, "+"), (0, "+"), (0, "-")]) == 1 << 65
+    assert one_sparse([(1, "+"), (3, "+")]) is None
+    with pytest.raises(ValueError):
+        one_sparse([(1, "?")])

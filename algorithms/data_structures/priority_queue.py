@@ -1,109 +1,216 @@
-"""
-Priority Queue (Linear Array)
+"""Stable min-priority queues backed by a sorted array or a binary heap.
 
-A priority queue implementation using a sorted linear array. Elements
-are inserted in order so that extraction of the minimum is O(1).
-
-Reference: https://en.wikipedia.org/wiki/Priority_queue
-
-Complexity:
-    Time:  O(n) for push, O(1) for pop
-    Space: O(n)
+Insertion and removal cost O(n) and O(1) in the sorted array, or O(log n)
+each in the heap. Equal priorities leave in insertion order.
 """
 
 from __future__ import annotations
 
-import itertools
-from collections.abc import Iterable
-from typing import Any
+from collections.abc import Iterable, Iterator
+from itertools import count
+from typing import Generic, TypeVar, cast, overload
+
+from ._ordering import Comparable
+from .heap import HeapFactory, HeapStorage, heap_peek, heap_pop, heap_push, new_heap
+
+T = TypeVar("T")
+P = TypeVar("P")
+K = TypeVar("K", bound=Comparable)
 
 
-class PriorityQueueNode:
-    """A node holding data and its priority.
+def _priority(item: T, priority: Comparable | None) -> Comparable:
+    # Only the implicit-priority form requires an orderable payload.
+    return cast(Comparable, item) if priority is None else priority
 
-    Args:
-        data: The stored value.
-        priority: The priority of this node.
-    """
 
-    def __init__(self, data: Any, priority: Any) -> None:
+class PriorityQueueNode(Generic[T]):
+    """A node holding a payload and its priority."""
+
+    def __init__(self, data: T, priority: Comparable) -> None:
         self.data = data
         self.priority = priority
 
     def __repr__(self) -> str:
-        """Return a string representation of the node.
-
-        Returns:
-            Formatted string with data and priority.
-        """
         return f"{self.data}: {self.priority}"
 
 
-class PriorityQueue:
-    """Priority queue backed by a sorted linear array.
+def _entries(
+    items: Iterable[T] | None, priorities: Iterable[Comparable | None] | None
+) -> Iterator[tuple[T, Comparable | None]]:
+    if items is None:
+        items = ()
+    if priorities is None:
+        for item in items:
+            yield item, None
+    else:
+        yield from zip(items, priorities, strict=True)
 
-    Examples:
-        >>> pq = PriorityQueue([3, 1, 2])
-        >>> pq.pop()
-        1
-        >>> pq.size()
-        2
+
+class PriorityQueue(Generic[T]):
+    """A sorted array with the smallest priority at the end.
+
+    >>> pq = PriorityQueue([3, 1, 2])
+    >>> pq.pop()
+    1
+    >>> pq.size()
+    2
     """
 
-    def __init__(
-        self,
-        items: Iterable[Any] | None = None,
-        priorities: Iterable[Any] | None = None,
-    ) -> None:
-        """Create a priority queue, optionally from items and priorities.
+    priority_queue_list: list[PriorityQueueNode[T]]
 
-        Args:
-            items: Initial items to insert.
-            priorities: Corresponding priorities; defaults to item values.
-        """
-        self.priority_queue_list: list[PriorityQueueNode] = []
-        if items is None:
-            return
-        if priorities is None:
-            priorities = itertools.repeat(None)
-        for item, priority in zip(items, priorities, strict=False):
-            self.push(item, priority=priority)
+    @overload
+    def __init__(self, items: None = None, priorities: None = None) -> None: ...
+
+    @overload
+    def __init__(
+        self: PriorityQueue[K],
+        items: Iterable[K],
+        priorities: Iterable[Comparable | None] | None = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(
+        self, items: Iterable[T], priorities: Iterable[Comparable]
+    ) -> None: ...
+
+    def __init__(
+        self: PriorityQueue[P],
+        items: Iterable[P] | None = None,
+        priorities: Iterable[Comparable | None] | None = None,
+    ) -> None:
+        self.priority_queue_list = []
+        for item, priority in _entries(items, priorities):
+            self.push(item, _priority(item, priority))
 
     def __repr__(self) -> str:
-        """Return a string representation of the priority queue.
-
-        Returns:
-            Formatted string.
-        """
         return f"PriorityQueue({self.priority_queue_list!r})"
 
-    def size(self) -> int:
-        """Return the number of elements in the queue.
-
-        Returns:
-            The queue size.
-        """
+    def __len__(self) -> int:
         return len(self.priority_queue_list)
 
-    def push(self, item: Any, priority: Any = None) -> None:
-        """Insert an item with the given priority.
+    def __iter__(self) -> Iterator[T]:
+        """Visit payloads in removal order without draining the queue."""
+        for node in reversed(self.priority_queue_list):
+            yield node.data
 
-        Args:
-            item: The value to insert.
-            priority: Priority value; defaults to the item itself.
-        """
-        priority = item if priority is None else priority
-        node = PriorityQueueNode(item, priority)
+    def size(self) -> int:
+        return len(self)
+
+    def is_empty(self) -> bool:
+        return not len(self)
+
+    @overload
+    def push(
+        self: PriorityQueue[K], item: K, priority: Comparable | None = None
+    ) -> None: ...
+
+    @overload
+    def push(self, item: T, priority: Comparable) -> None: ...
+
+    def push(
+        self: PriorityQueue[P], item: P, priority: Comparable | None = None
+    ) -> None:
+        node = PriorityQueueNode(item, _priority(item, priority))
         for index, current in enumerate(self.priority_queue_list):
-            if current.priority < node.priority:
+            # Insert before older ties, which are popped from the right.
+            if not node.priority < current.priority:
                 self.priority_queue_list.insert(index, node)
                 return
         self.priority_queue_list.append(node)
 
-    def pop(self) -> Any:
-        """Remove and return the item with the lowest priority.
+    def peek(self) -> T:
+        return self.priority_queue_list[-1].data
 
-        Returns:
-            The data of the lowest-priority node.
-        """
+    def pop(self) -> T:
         return self.priority_queue_list.pop().data
+
+    # As heap storage, the item itself provides the ordering key.
+    insert = push
+    remove_min = pop
+
+
+class HeapPriorityQueue(Generic[T]):
+    """Binary heap with FIFO tie breaking, including for noncomparable payloads.
+
+    >>> queue = HeapPriorityQueue(["first", "second"], [2, 2])
+    >>> list(queue)
+    ['first', 'second']
+    """
+
+    _heap: HeapStorage[tuple[Comparable, int, T]]
+
+    @overload
+    def __init__(
+        self,
+        items: None = None,
+        priorities: None = None,
+        *,
+        heap_factory: HeapFactory[tuple[Comparable, int, T]] = ...,
+    ) -> None: ...
+
+    @overload
+    def __init__(
+        self: HeapPriorityQueue[K],
+        items: Iterable[K],
+        priorities: Iterable[Comparable | None] | None = None,
+        *,
+        heap_factory: HeapFactory[tuple[Comparable, int, K]] = ...,
+    ) -> None: ...
+
+    @overload
+    def __init__(
+        self,
+        items: Iterable[T],
+        priorities: Iterable[Comparable],
+        *,
+        heap_factory: HeapFactory[tuple[Comparable, int, T]] = ...,
+    ) -> None: ...
+
+    def __init__(
+        self: HeapPriorityQueue[P],
+        items: Iterable[P] | None = None,
+        priorities: Iterable[Comparable | None] | None = None,
+        *,
+        heap_factory: HeapFactory[tuple[Comparable, int, P]] = list,
+    ) -> None:
+        self._heap = new_heap(heap_factory)
+        self._order = count()
+        for item, priority in _entries(items, priorities):
+            self.push(item, _priority(item, priority))
+
+    def __len__(self) -> int:
+        return len(self._heap)
+
+    def __iter__(self) -> Iterator[T]:
+        """Iterate in O(n log n) time without altering the heap."""
+        for _, _, item in sorted(self._heap):
+            yield item
+
+    def size(self) -> int:
+        return len(self)
+
+    def is_empty(self) -> bool:
+        return not len(self)
+
+    @overload
+    def push(
+        self: HeapPriorityQueue[K], item: K, priority: Comparable | None = None
+    ) -> None: ...
+
+    @overload
+    def push(self, item: T, priority: Comparable) -> None: ...
+
+    def push(
+        self: HeapPriorityQueue[P], item: P, priority: Comparable | None = None
+    ) -> None:
+        key = _priority(item, priority)
+        heap_push(self._heap, (key, next(self._order), item))
+
+    def peek(self) -> T:
+        return heap_peek(self._heap)[2]
+
+    def pop(self) -> T:
+        return heap_pop(self._heap)[2]
+
+    insert = push
+    remove_min = pop

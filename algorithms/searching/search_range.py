@@ -13,6 +13,9 @@ Complexity:
 
 from __future__ import annotations
 
+from .first_occurrence import first_occurrence
+from .last_occurrence import last_occurrence
+
 
 def search_range(nums: list[int], target: int) -> list[int]:
     """Find the first and last positions of *target* in *nums*.
@@ -31,25 +34,4 @@ def search_range(nums: list[int], target: int) -> list[int]:
         >>> search_range([5, 7, 7, 8, 8, 8, 10], 11)
         [-1, -1]
     """
-    low = 0
-    high = len(nums) - 1
-
-    while low < high:
-        mid = low + (high - low) // 2
-        if target <= nums[mid]:
-            high = mid
-        else:
-            low = mid + 1
-
-    if not nums or nums[low] != target:
-        return [-1, -1]
-
-    first = low
-    high = len(nums) - 1
-    while low < high:
-        mid = (low + high + 1) // 2
-        if nums[mid] > target:
-            high = mid - 1
-        else:
-            low = mid
-    return [first, low]
+    return [first_occurrence(nums, target), last_occurrence(nums, target)]

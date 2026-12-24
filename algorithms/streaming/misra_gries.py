@@ -8,7 +8,7 @@ problem).
 Reference: https://en.wikipedia.org/wiki/Misra%E2%80%93Gries_summary
 
 Complexity:
-    Time:  O(n * k)
+    Time:  O(n) amortized with expected constant-time dictionary operations
     Space: O(k)
 """
 
@@ -36,37 +36,19 @@ def misras_gries(array: list[int], k: int = 2) -> dict[str, int] | None:
     """
     if k <= 0:
         raise ValueError("k must be positive")
-    keys: dict[str, int] = {}
+    candidates: dict[int, int] = {}
     for item in array:
-        val = str(item)
-        if val in keys:
-            keys[val] += 1
-        elif len(keys) < k:  # Keep ties at exactly n/k occurrences.
-            keys[val] = 1
+        if item in candidates or len(candidates) < k:
+            candidates[item] = candidates.get(item, 0) + 1
         else:
-            for key in list(keys):
-                keys[key] -= 1
-                if keys[key] == 0:
-                    del keys[key]
+            for key in list(candidates):
+                candidates[key] -= 1
+                if candidates[key] == 0:
+                    del candidates[key]
 
-    suspects = keys.keys()
-    frequencies: dict[str, int] = {}
-    for suspect in suspects:
-        freq = _count_frequency(array, int(suspect))
-        if freq * k >= len(array):
-            frequencies[suspect] = freq
-
-    return frequencies if frequencies else None
-
-
-def _count_frequency(array: list[int], element: int) -> int:
-    """Count occurrences of element in array.
-
-    Args:
-        array: The list to search.
-        element: The value to count.
-
-    Returns:
-        The number of occurrences.
-    """
-    return array.count(element)
+    # Verify candidates in one pass. Keep string keys for existing callers.
+    counts = dict.fromkeys(candidates, 0)
+    for item in array:
+        if item in counts:
+            counts[item] += 1
+    return {str(key): n for key, n in counts.items() if n * k >= len(array)} or None

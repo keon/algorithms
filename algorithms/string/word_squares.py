@@ -29,7 +29,13 @@ def word_squares(words: list[str]) -> list[list[str]]:
         >>> word_squares(["area", "lead", "wall", "lady", "ball"])
         [['wall', 'area', 'lead', 'lady'], ['ball', 'area', 'lead', 'lady']]
     """
+    if not words:
+        return []
     word_length = len(words[0])
+    if any(len(word) != word_length for word in words):
+        raise ValueError("All words must have the same length")
+    if word_length == 0:
+        return []
     prefix_map: dict[str, list[str]] = collections.defaultdict(list)
     for word in words:
         for index in range(word_length):
@@ -39,10 +45,8 @@ def word_squares(words: list[str]) -> list[list[str]]:
         if len(square) == word_length:
             squares.append(square)
             return
-        prefix = ""
-        for row in range(len(square)):
-            prefix += square[row][len(square)]
-        for word in prefix_map[prefix]:
+        prefix = "".join(word[len(square)] for word in square)
+        for word in prefix_map.get(prefix, []):
             _build(square + [word])
 
     squares: list[list[str]] = []

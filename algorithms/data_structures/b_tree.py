@@ -60,6 +60,8 @@ class BTree:
     """
 
     def __init__(self, t_val: int = 2) -> None:
+        if t_val < 2:
+            raise ValueError("Minimum degree must be at least two")
         self.min_numbers_of_keys = t_val - 1
         self.max_number_of_keys = 2 * t_val - 1
         self.root = Node()
@@ -278,9 +280,7 @@ class BTree:
         if parent_node == self.root and not parent_node.keys:
             self.root = to_merge_node
 
-    def _remove_from_nonleaf_node(
-        self, node: Node, key_index: int
-    ) -> None:
+    def _remove_from_nonleaf_node(self, node: Node, key_index: int) -> None:
         """Remove a key from a non-leaf node by replacing with predecessor/successor.
 
         Args:
@@ -340,7 +340,7 @@ class BTree:
             )
             return largest_key_in_subtree
 
-    def traverse_tree(self) -> list:
+    def traverse_tree(self) -> list[int]:
         """Traverse the B-tree in order and return all keys.
 
         Returns:
@@ -352,11 +352,11 @@ class BTree:
             >>> bt.traverse_tree()
             [1, 2, 3]
         """
-        result: list = []
+        result: list[int] = []
         self._traverse_tree(self.root, result)
         return result
 
-    def _traverse_tree(self, node: Node, result: list) -> None:
+    def _traverse_tree(self, node: Node, result: list[int]) -> None:
         """Recursively traverse the subtree and collect keys.
 
         Args:

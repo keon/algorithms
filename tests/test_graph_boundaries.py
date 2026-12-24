@@ -113,3 +113,92 @@ def test_sudoku_rejects_conflicts_and_restores_unsolvable_board():
     assert not solver.solve()
     assert not valid_solution_hashtable([])
     assert not valid_solution_hashtable([[10] * 9 for _ in range(9)])
+
+
+def test_sat_contradiction_and_empty_formula():
+    from algorithms.graph.satisfiability import solve_sat
+
+    x = ("x", False)
+    negated = ("x", True)
+    assert solve_sat([(x, x), (negated, negated)]) is None
+    assert solve_sat([]) == {}
+
+
+def test_none_can_be_a_source_target_or_intermediate_vertex():
+    from algorithms.data_structures.graph import Graph
+
+    rows = {"s": {None: 4}, None: {"t": 2}, "x": {}, "t": {}}
+    graph = Graph(rows)
+    for g in (rows, graph, graph.to_adjacency_matrix(), graph.to_edge_list()):
+        assert dijkstra(g, "s", None) == (4, ["s", None])
+        assert dijkstra(g, "s") == (6, ["s", None, "t"])
+        assert dijkstra(g, "x", None) == (float("inf"), [])
+        for source in ("s", None):
+            _, prev, cycle = bellman_ford_paths(g, source)
+            assert not cycle
+            assert (
+                reconstruct_shortest_path(prev, source, "t")
+                == dijkstra(g, source, "t")[1]
+            )
+            assert reconstruct_shortest_path(prev, source, "x") == []
+        for flow in (maximum_flow_bfs, maximum_flow_dfs):
+            assert flow(g) == flow(g, None, "t") == 2
+            assert flow(g, "s", None) == 4
+    assert dijkstra({"s": {"t": 1}}, "s", None) == (1, ["s", "t"])
+
+
+def test_flow_validates_and_preserves_capacity_matrices():
+    capacity = [[0, 3], [0, 0]]
+    for flow in (
+        maximum_flow_bfs,
+        maximum_flow_dfs,
+        ford_fulkerson,
+        edmonds_karp,
+        dinic,
+    ):
+        assert flow(capacity, 0, 1) == 3
+        assert capacity == [[0, 3], [0, 0]]
+        with pytest.raises(ValueError):
+            flow([[0, -1], [0, 0]], 0, 1)
+        with pytest.raises(ValueError):
+            flow([[0], [0, 0]], 0, 1)
+    for flow in (maximum_flow_bfs, maximum_flow_dfs):
+        assert flow(capacity, None, None) == 3
+    for flow in (ford_fulkerson, edmonds_karp, dinic):
+        with pytest.raises(IndexError):
+            flow(capacity, -1, 1)
+
+
+def test_path_search_handles_shared_one_shot_rows():
+    from algorithms.graph.find_path import find_all_path, find_shortest_path
+
+    rows = {1: [2, 3], 2: [3], 3: [1, 4]}
+    assert find_all_path({k: iter(v) for k, v in rows.items()}, 1, 4) == [
+        [1, 2, 3, 4],
+        [1, 3, 4],
+    ]
+    assert find_shortest_path(rows, 1, 4, [0]) == [0, 1, 3, 4]
+    assert find_shortest_path(rows, 4, 1) is None
+
+
+def test_island_search_on_ragged_and_deep_grids():
+    from algorithms.graph.count_islands_bfs import count_islands
+    from algorithms.graph.count_islands_dfs import num_islands
+
+    grid = [[], [1, 0, 1], [1], [], [1] * 1500]
+    assert count_islands(grid) == 3
+    assert num_islands(grid) == 3
+    assert not any(map(any, grid))
+
+
+def test_sudoku_validator_requires_full_shape_but_solver_allows_partial_boards():
+    from algorithms.map.valid_sudoku import is_valid_sudoku
+
+    board = [["."] * 9 for _ in range(9)]
+    assert is_valid_sudoku(board)
+    board[0][0] = "0"
+    assert not is_valid_sudoku(board)
+    assert not is_valid_sudoku([["1"]])
+    assert Sudoku([["1"]], 1, 1).solve()
+    with pytest.raises(ValueError):
+        Sudoku([["1"]], 1, 2)

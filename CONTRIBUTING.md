@@ -3,44 +3,69 @@
 We love pull requests from everyone. By contributing to this repository, you
 agree to abide by the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-## Get Started  
+## Development setup
 
-* First [fork][fork] the repository and then clone it using:
+Use Python 3.10 or later. [Fork the repository][fork], clone your fork and
+create a branch for the change. From the repository root, run the following
+commands in a shell.
 
-    git clone git@github.com:your-username/algorithms.git  
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
+```
 
-* After that create a branch for your changes. For example:  
-  * add_XXX if you will add new algorithms or data structures.  
-  * fix_XXX if you will fix a bug on a certain algorithm or data structure.  
-  * test_XXX if you wrote a test/s.  
-  * doc_XXX if you added to or edited documentation.
+On Windows, activate the environment with `.venv\Scripts\Activate.ps1` in PowerShell.
 
-You may contribute by:
-- implementing new algorithms in the repo. Be sure to keep it under
-right section (e.g. [array](array), [dp](dp), etc). Make a new section for it if
-it doesn't fall under any section. Make sure that your implementation works.  
-- optimizing or improving the existing algorithms.
-- adding a different solution for the problem.
-- finding and fixing bugs.
-- adding examples to explain the algorithms better.
-- adding test cases.
-- improving documentation.
+## Adding or changing an implementation
 
-## Pull Requests
-Push to your fork and [submit a pull request][pr].
+- Put each module under its topic, such as [array](algorithms/array) or
+  [dynamic programming](algorithms/dynamic_programming). Reuse the shared
+  types in [data_structures](algorithms/data_structures) where applicable.
+  Keep dependencies one-way. Algorithms can use data structures, and data
+  structures should work independently of the algorithm modules.
+  `algorithms.common` exists only for older imports.
+- Document inputs, edge cases and complexity in a [docstring][docstr].
+  Include type hints, a short runnable example and tests under [tests](tests).
+  The package mypy check rejects explicit `Any`. Use type variables for
+  values that pass through an algorithm and protocols for required operations.
+  Add a consumer case in [test_public_api.py](tests/test_public_api.py)
+  when changing how public types work together.
+- Run `python tools/catalog.py` after adding, renaming or removing modules.
+  Edit labels and descriptions in the README, then rerun the command to
+  update [the website index](docs/catalog.js). The generator includes nested
+  implementation modules and skips private helpers, package initializers
+  and compatibility re-exports.
+- Preview the site with `python -m http.server` from the repository root
+  and open [the local catalog](http://localhost:8000/docs/). It reads code
+  from your checkout. For a hosted preview, add `?ref=branch-name` or a
+  commit SHA to the catalog URL.
 
-We will review and may suggest some changes or improvements or alternatives.
-Some things that will increase the chance that your pull request is accepted:
+## Verification
 
-* All algorithms should be written in **Python 3**.
-(There are a few algorithms still in _Python 2_ syntax. You can start by converting
-[those][issue120] to _Python 3_.)
-* Write clean and understandable code.
-* Properly comment the code and briefly explain what the algorithm is doing in the [docstrings][docstr].
-* You may also explain the output using a minimal example.
-* Try to also include a couple of test cases for the algorithm.
-* Write a [good commit message][commit].
+Run the same checks as the test workflow before opening a pull request.
 
+```bash
+ruff check algorithms tests tools
+python -m mypy --strict algorithms tests/test_public_api.py
+python -m pytest
+python -m pytest --doctest-modules algorithms
+python tools/catalog.py --check
+python tools/check_examples.py
+```
+
+Use `# => ` for expected printed output in README Python blocks. The example
+checker compares every line of output in a fresh process.
+
+To verify packaging, start with a clean checkout and an empty `dist/` directory.
+Run `python -m build` and `python tools/check_distribution.py`. The
+[package job](.github/workflows/python-app.yml) also installs the wheel in
+a fresh environment, checks every import and type-checks a client script.
+
+## Pull requests
+
+Write a [clear commit message][commit], push to your fork and
+[open a pull request][pr]. Describe the change and how you tested it.
 
 ## Issues
 Submit a [new issue][newissue] if there is an algorithm to add, or if a bug was found in an existing algorithm. Before submitting a new issue please review the [existing issues][issues] to avoid creating duplicates. Also, consider resolving current issues or contributing to the discussion on an issue.
@@ -62,5 +87,4 @@ You can ask for any help or clarifications from the collaborators.
 [commit]: http://tbaggery.com/2008/04/19/a-note-about-git-commit-messages.html
 [pr]: https://github.com/keon/algorithms/compare/
 [newissue]: https://github.com/keon/algorithms/issues/new
-[issue120]: https://github.com/keon/algorithms/issues/120
 [issues]: https://github.com/keon/algorithms/issues/

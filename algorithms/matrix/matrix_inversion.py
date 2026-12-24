@@ -16,10 +16,11 @@ Complexity:
 from __future__ import annotations
 
 import fractions
+from collections.abc import Sequence
 
 
 def invert_matrix(
-    matrix: list[list[int | float]],
+    matrix: Sequence[Sequence[int | float]],
 ) -> list[list[int | float | fractions.Fraction]]:
     """Invert an n x n matrix.
 
@@ -52,7 +53,7 @@ def invert_matrix(
     return _transpose_and_multiply(_get_matrix_of_minors(matrix), 1 / determinant)
 
 
-def get_determinant(matrix: list[list[int | float]]) -> int | float:
+def get_determinant(matrix: Sequence[Sequence[int | float]]) -> int | float:
     """Recursively compute the determinant of an n x n matrix.
 
     Args:
@@ -78,7 +79,7 @@ def get_determinant(matrix: list[list[int | float]]) -> int | float:
 
 
 def _get_matrix_of_minors(
-    matrix: list[list[int | float]],
+    matrix: Sequence[Sequence[int | float]],
 ) -> list[list[int | float]]:
     """Compute the matrix of minors with alternating signs (cofactor matrix).
 
@@ -98,7 +99,7 @@ def _get_matrix_of_minors(
 
 
 def _get_minor(
-    matrix: list[list[int | float]], row: int, col: int
+    matrix: Sequence[Sequence[int | float]], row: int, col: int
 ) -> list[list[int | float]]:
     """Extract the minor by removing the given row and column.
 
@@ -113,14 +114,14 @@ def _get_minor(
     minors = []
     for i in range(len(matrix)):
         if i != row:
-            new_row = matrix[i][:col]
+            new_row = list(matrix[i][:col])
             new_row.extend(matrix[i][col + 1 :])
             minors.append(new_row)
     return minors
 
 
 def _transpose_and_multiply(
-    matrix: list[list[int | float]],
+    matrix: Sequence[Sequence[int | float]],
     multiplier: int | float | fractions.Fraction = 1,
 ) -> list[list[int | float | fractions.Fraction]]:
     """Transpose the matrix and multiply each element by a scalar.
@@ -135,7 +136,7 @@ def _transpose_and_multiply(
     return [[value * multiplier for value in row] for row in zip(*matrix, strict=True)]
 
 
-def _array_is_matrix(matrix: list[list]) -> bool:
+def _array_is_matrix(matrix: Sequence[Sequence[int | float]]) -> bool:
     """Check whether a 2D list has consistent row lengths.
 
     Args:

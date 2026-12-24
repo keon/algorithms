@@ -6,16 +6,20 @@ Determine whether an undirected graph is bipartite using BFS colouring.
 Reference: https://en.wikipedia.org/wiki/Bipartite_graph
 
 Complexity:
-    Time:  O(V^2)  (adjacency-matrix representation)
-    Space: O(V)
+    Time:  O(V + E) for lists, O(V^2) for matrices
+    Space: O(V + E)
 """
 
 from __future__ import annotations
 
 from collections import deque
 
+from algorithms.data_structures.graph.protocols import V
 
-def check_bipartite(adj_list: list[list[int]]) -> bool:
+from ._views import GraphInput, undirected_rows
+
+
+def check_bipartite(adj_list: list[list[int]] | GraphInput[V]) -> bool:
     """Return True if the graph represented by *adj_list* is bipartite.
 
     Args:
@@ -29,22 +33,31 @@ def check_bipartite(adj_list: list[list[int]]) -> bool:
         >>> check_bipartite([[0, 1, 0], [1, 0, 1], [0, 1, 0]])
         True
     """
-    vertices = len(adj_list)
+    if isinstance(adj_list, list):
+        # Legacy binary matrices use zero for absence.
+        return _is_bipartite(
+            {
+                i: [j for j, present in enumerate(row) if present]
+                for i, row in enumerate(adj_list)
+            }
+        )
+    return _is_bipartite(adj_list)
 
-    colors = [-1] * vertices
-    for start in range(vertices):
-        if colors[start] != -1:
+
+def _is_bipartite(graph: GraphInput[V]) -> bool:
+    rows = undirected_rows(graph)
+    colors: dict[V, int] = {}
+    for start in rows:
+        if start in colors:
             continue
         colors[start] = 0
         queue = deque([start])
         while queue:
             current = queue.popleft()
-            for adjacent, edge in enumerate(adj_list[current]):
-                if not edge:
-                    continue
-                if colors[adjacent] == colors[current]:
+            for neighbor in rows[current]:
+                if colors.get(neighbor) == colors[current]:
                     return False
-                if colors[adjacent] == -1:
-                    colors[adjacent] = 1 - colors[current]
-                    queue.append(adjacent)
+                if neighbor not in colors:
+                    colors[neighbor] = 1 - colors[current]
+                    queue.append(neighbor)
     return True

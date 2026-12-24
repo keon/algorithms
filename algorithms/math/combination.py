@@ -13,6 +13,8 @@ Complexity:
 
 from __future__ import annotations
 
+from functools import cache
+
 
 def combination(n: int, r: int) -> int:
     """Calculate nCr using naive recursion.
@@ -30,6 +32,8 @@ def combination(n: int, r: int) -> int:
         >>> combination(10, 5)
         252
     """
+    if not 0 <= r <= n:
+        raise ValueError("Expected 0 <= r <= n")
     if n == r or r == 0:
         return 1
     return combination(n - 1, r - 1) + combination(n - 1, r)
@@ -49,13 +53,13 @@ def combination_memo(n: int, r: int) -> int:
         >>> combination_memo(50, 10)
         10272278170
     """
-    memo: dict[tuple[int, int], int] = {}
+    if not 0 <= r <= n:
+        raise ValueError("Expected 0 <= r <= n")
 
-    def _recur(n: int, r: int) -> int:
+    @cache
+    def choose(n: int, r: int) -> int:
         if n == r or r == 0:
             return 1
-        if (n, r) not in memo:
-            memo[(n, r)] = _recur(n - 1, r - 1) + _recur(n - 1, r)
-        return memo[(n, r)]
+        return choose(n - 1, r - 1) + choose(n - 1, r)
 
-    return _recur(n, r)
+    return choose(n, r)

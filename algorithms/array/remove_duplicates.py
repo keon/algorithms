@@ -13,11 +13,12 @@ Complexity:
 
 from __future__ import annotations
 
-from collections.abc import Hashable
-from typing import Any
+from typing import TypeVar
+
+T = TypeVar("T")
 
 
-def remove_duplicates(array: list[Any]) -> list[Any]:
+def remove_duplicates(array: list[T]) -> list[T]:
     """Remove duplicate elements from an array, preserving order.
 
     Uses a set for O(1) lookups on hashable items and falls back to
@@ -33,16 +34,22 @@ def remove_duplicates(array: list[Any]) -> list[Any]:
         >>> remove_duplicates([1, 1, 2, 2, 3])
         [1, 2, 3]
     """
-    seen = set()
-    unique_array = []
-
+    seen: set[T] = set()
+    unhashable: list[T] = []
+    unique_array: list[T] = []
     for item in array:
-        if isinstance(item, Hashable):
-            if item not in seen:
-                seen.add(item)
-                unique_array.append(item)
+        # A tuple can define __hash__ but contain an unhashable list.
+        try:
+            hash(item)
+        except TypeError:
+            if item in unique_array:
+                continue
+            unhashable.append(item)
         else:
-            if item not in unique_array:
-                unique_array.append(item)
-
+            # A hashable item can equal an earlier unhashable one,
+            # for example frozenset({1}) and {1}.
+            if item in seen or item in unhashable:
+                continue
+            seen.add(item)
+        unique_array.append(item)
     return unique_array

@@ -15,15 +15,19 @@ from __future__ import annotations
 
 import copy
 
+from algorithms.data_structures.graph.protocols import V
+
+from ._views import WeightedInput, distance_matrix
+
 
 def all_pairs_shortest_path(
-    adjacency_matrix: list[list[float]],
+    adjacency_matrix: list[list[float]] | WeightedInput[V],
 ) -> list[list[float]]:
     """Compute shortest distances between all pairs of vertices.
 
     Args:
-        adjacency_matrix: An n*n matrix where entry [i][j] is the edge weight
-            from vertex i to vertex j.
+        adjacency_matrix: Weighted graph or distance matrix. Graph results
+            follow vertex order. Use infinity for absent edges in raw matrices.
 
     Returns:
         A new n*n matrix containing the shortest distance between each pair.
@@ -34,7 +38,10 @@ def all_pairs_shortest_path(
         ...      [1, float('inf'), 0]])
         [[0, 1, 2], [2, 0, 1], [1, 2, 0]]
     """
-    new_array = copy.deepcopy(adjacency_matrix)
+    if isinstance(adjacency_matrix, list):
+        new_array = copy.deepcopy(adjacency_matrix)
+    else:
+        _, new_array = distance_matrix(adjacency_matrix)
 
     size = len(new_array)
     for k in range(size):

@@ -1,5 +1,6 @@
 import unittest
 
+from algorithms import ListNode as Node
 from algorithms.linked_list import (
     RandomListNode,
     copy_random_pointer_v1,
@@ -17,12 +18,6 @@ from algorithms.linked_list import (
     rotate_right,
     swap_pairs,
 )
-
-
-class Node:
-    def __init__(self, x):
-        self.val = x
-        self.next = None
 
 
 # Convert from linked list Node to list for testing

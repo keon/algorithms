@@ -9,62 +9,39 @@ tree (BST), we need to ensure that:
        keys greater than the node's key.
     3. Both the left and right subtrees must also be binary
        search trees.
+
+Visiting n nodes takes O(n) time and O(h) call stack space for height h.
+
+>>> from algorithms.data_structures import ArrayTree
+>>> tree = ArrayTree([2, 1, 3])
+>>> validate_bst(tree)
+(True, 1, 3)
 """
 # ===============================================================================
 
-from algorithms.common.tree_node import TreeNode
+from algorithms.data_structures.tree import BinaryNode, TreeInput, TreeNode, tree_root
 
 
-# Function to validate if a binary tree is a BST
-def validate_bst(node):
-    """
-    Validate if a binary tree is a binary search tree (BST).
-    Input params : Tree Node to be validated
-    Returns : Tuple (
-        is_bst: bool,
-        min_value: int | None,
-        max_value: int | None
+def validate_bst(node: TreeInput) -> tuple[bool, int | None, int | None]:
+    """Return strict BST validity and the actual extrema, even for invalid trees."""
+    return _validate(tree_root(node))
+
+
+def _validate(node: BinaryNode | None) -> tuple[bool, int | None, int | None]:
+    if node is None:
+        return True, None, None
+
+    left_ok, left_min, left_max = _validate(node.left)
+    right_ok, right_min, right_max = _validate(node.right)
+    valid = (
+        left_ok
+        and right_ok
+        and (left_max is None or left_max < node.val)
+        and (right_min is None or node.val < right_min)
     )
-    """
-
-    # Base case: An empty tree is a valid BST
-    if not node:
-        return (True, None, None)
-
-    # Validate the left and right subtrees
-    valid_left, minn_left, maxx_left = validate_bst(node.left)
-    valid_right, minn_right, maxx_right = validate_bst(node.right)
-
-    # If either subtree is not valid, the whole tree is not a valid BST
-    if not valid_left or not valid_right:
-        return (
-            False,
-            minn_left if minn_left is not None else node.val,
-            maxx_right if maxx_right is not None else node.val,
-        )
-
-    # Check the current node's value against the max of the left subtree
-    if maxx_left is not None and maxx_left > node.val:
-        return (
-            False,
-            minn_left if minn_left is not None else node.val,
-            maxx_right if maxx_right is not None else node.val,
-        )
-
-    # Check the current node's value against the min of the right subtree
-    if minn_right is not None and minn_right < node.val:
-        return (
-            False,
-            minn_left if minn_left is not None else node.val,
-            maxx_right if maxx_right is not None else node.val,
-        )
-
-    # If all checks pass, the tree/subtree is a valid BST
-    return (
-        True,
-        minn_left if minn_left is not None else node.val,
-        maxx_right if maxx_right is not None else node.val,
-    )
+    low = min(v for v in (node.val, left_min, right_min) if v is not None)
+    high = max(v for v in (node.val, left_max, right_max) if v is not None)
+    return valid, low, high
 
 
 # Example usage

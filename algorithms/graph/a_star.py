@@ -7,29 +7,37 @@ Reference: https://en.wikipedia.org/wiki/A*_search_algorithm
 
 Complexity:
     Time:  O(E log V) with a binary heap
-    Space: O(V)
+    Space: O(V + E)
 """
 
 from __future__ import annotations
 
-import heapq
-from collections.abc import Callable
-from typing import Any
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from itertools import count
+
+from algorithms.data_structures.graph import WeightedGraphLike
+from algorithms.data_structures.graph.protocols import V
+from algorithms.data_structures.heap import HeapFactory, heap_pop, heap_push, new_heap
+
+from ._views import WeightedInput
 
 
 def a_star(
-    graph: dict[Any, list[tuple[Any, float]]],
-    start: Any,
-    goal: Any,
-    h: Callable[[Any], float],
-) -> tuple[list[Any] | None, float]:
+    graph: Mapping[V, Sequence[tuple[V, float]]] | WeightedInput[V],
+    start: V,
+    goal: V,
+    h: Callable[[V], float],
+    *,
+    heap_factory: HeapFactory[tuple[float, int, float, V]] = list,
+) -> tuple[list[V] | None, float]:
     """Find the shortest path using A* search.
 
     Args:
-        graph: Adjacency list mapping node to list of (neighbor, cost) pairs.
+        graph: Weighted graph or mapping to (neighbor, cost) pairs.
         start: Starting node.
         goal: Goal node.
-        h: Heuristic function estimating cost from a node to the goal.
+        h: Admissible heuristic with h(goal) equal to zero.
+        heap_factory: Create empty minimum-first storage for the search.
 
     Returns:
         A tuple (path, total_cost). If no path exists, returns (None, inf).
@@ -39,23 +47,41 @@ def a_star(
         >>> a_star(g, 'A', 'C', lambda n: 0)
         (['A', 'B', 'C'], 3)
     """
-    open_set: list[tuple[float, float, Any, list[Any]]] = []
-    heapq.heappush(open_set, (h(start), 0, start, [start]))
-    visited: set[Any] = set()
 
-    while open_set:
-        f_score, g_score, current, path = heapq.heappop(open_set)
-        if current == goal:
-            return path, g_score
+    def neighbors(vertex: V) -> Iterable[tuple[V, float]]:
+        if isinstance(graph, WeightedGraphLike):
+            return graph.weighted_neighbors(vertex)
+        row = graph.get(vertex, [])
+        return row.items() if isinstance(row, Mapping) else row
 
-        if current in visited:
+    # A negative edge can invalidate the first goal popped from the heap,
+    # even if the search has not reached that edge yet.
+    vertices = (
+        graph.vertices() if isinstance(graph, WeightedGraphLike) else graph.keys()
+    )
+    if any(weight < 0 for u in vertices for _, weight in neighbors(u)):
+        raise ValueError("A* requires nonnegative weights")
+
+    order = count()
+    queue = new_heap(heap_factory)
+    heap_push(queue, (h(start), next(order), 0, start))
+    best = {start: 0.0}
+    parent: dict[V, V] = {}
+    while queue:
+        _, _, cost, current = heap_pop(queue)
+        if cost > best[current]:
             continue
-        visited.add(current)
-
-        for neighbor, cost in graph.get(current, []):
-            if neighbor not in visited:
-                g = g_score + cost
-                f = g + h(neighbor)
-                heapq.heappush(open_set, (f, g, neighbor, path + [neighbor]))
-
+        if current == goal:
+            path = [current]
+            while path[-1] != start:
+                path.append(parent[path[-1]])
+            return path[::-1], cost
+        for neighbor, weight in neighbors(current):
+            candidate = cost + weight
+            if candidate < best.get(neighbor, float("inf")):
+                best[neighbor] = candidate
+                parent[neighbor] = current
+                heap_push(
+                    queue, (candidate + h(neighbor), next(order), candidate, neighbor)
+                )
     return None, float("inf")

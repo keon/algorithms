@@ -33,12 +33,9 @@ def limit(
         >>> limit([1, 2, 3, 4, 5], 2, 4)
         [2, 3, 4]
     """
-    if len(array) == 0:
-        return array
-
-    if min_lim is None:
-        min_lim = min(array)
-    if max_lim is None:
-        max_lim = max(array)
-
-    return list(filter(lambda x: min_lim <= x <= max_lim, array))
+    return [
+        value
+        for value in array
+        if (min_lim is None or value >= min_lim)
+        and (max_lim is None or value <= max_lim)
+    ]

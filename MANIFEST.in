@@ -1,3 +1,4 @@
 include README.md
 include LICENSE
-include algorithms/*
+include algorithms/py.typed
+recursive-include tests test_*.py

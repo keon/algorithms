@@ -30,15 +30,11 @@ def last_occurrence(array: list[int], query: int) -> int:
         >>> last_occurrence([1, 2, 3, 4, 5], 6)
         -1
     """
-    low, high = 0, len(array) - 1
-    while low <= high:
-        mid = (high + low) // 2
-        if (array[mid] == query and mid == len(array) - 1) or (
-            array[mid] == query and array[mid + 1] > query
-        ):
-            return mid
+    low, high = 0, len(array)
+    while low < high:
+        mid = (low + high) // 2
         if array[mid] <= query:
             low = mid + 1
         else:
-            high = mid - 1
-    return -1
+            high = mid
+    return low - 1 if low and array[low - 1] == query else -1

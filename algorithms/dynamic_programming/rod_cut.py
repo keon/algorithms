@@ -13,8 +13,6 @@ Complexity:
 
 from __future__ import annotations
 
-_INT_MIN = -32767
-
 
 def cut_rod(price: list[int]) -> int:
     """Compute the maximum obtainable value by cutting a rod optimally.
@@ -33,9 +31,6 @@ def cut_rod(price: list[int]) -> int:
     val = [0] * (n + 1)
 
     for i in range(1, n + 1):
-        max_val = _INT_MIN
-        for j in range(i):
-            max_val = max(max_val, price[j] + val[i - j - 1])
-        val[i] = max_val
+        val[i] = max(price[j] + val[i - j - 1] for j in range(i))
 
     return val[n]

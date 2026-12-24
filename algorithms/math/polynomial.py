@@ -16,8 +16,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from fractions import Fraction
-from functools import reduce
-from numbers import Rational
+from itertools import chain
 
 
 class Monomial:
@@ -36,23 +35,12 @@ class Monomial:
             >>> _ = Monomial({1: 1})  # (a_1)^1
             >>> _ = Monomial({1: 3, 2: 2}, 12)  # 12(a_1)^3(a_2)^2
         """
-        self.variables: dict[int, int] = {}
-        self.coeff: Fraction | float
-
         if coeff is None:
-            coeff = Fraction(0, 1) if len(variables) == 0 else Fraction(1, 1)
-        elif coeff == 0:
-            self.coeff = Fraction(0, 1)
-            return
-
-        if len(variables) == 0:
-            self.coeff = Monomial._rationalize_if_possible(coeff)
-            return
-
-        for i in variables:
-            if variables[i] != 0:
-                self.variables[i] = variables[i]
-        self.coeff = Monomial._rationalize_if_possible(coeff)
+            coeff = 1 if variables else 0
+        self.coeff = self._rationalize_if_possible(coeff)
+        self.variables = {
+            var: power for var, power in variables.items() if power and self.coeff
+        }
 
     @staticmethod
     def _rationalize_if_possible(
@@ -66,11 +54,7 @@ class Monomial:
         Returns:
             A Fraction if the input is Rational, otherwise the original value.
         """
-        if isinstance(num, Rational):
-            res = Fraction(num, 1)
-            return Fraction(res.numerator, res.denominator)
-        else:
-            return num
+        return num if isinstance(num, float) else Fraction(num)
 
     def equal_upto_scalar(self, other: object) -> bool:
         """Check if other is a monomial equivalent to self up to scalar multiple.
@@ -101,21 +85,10 @@ class Monomial:
             ValueError: If monomials have different variables.
         """
         if isinstance(other, (int, float, Fraction)):
-            return self.__add__(Monomial({}, Monomial._rationalize_if_possible(other)))
-
-        if not isinstance(other, Monomial):
-            raise ValueError("Can only add monomials, ints, floats, or Fractions.")
-
-        if self.variables == other.variables:
-            mono = {i: self.variables[i] for i in self.variables}
-            return Monomial(
-                mono, Monomial._rationalize_if_possible(self.coeff + other.coeff)
-            ).clean()
-
-        raise ValueError(
-            f"Cannot add {str(other)} to {self.__str__()} "
-            "because they don't have same variables."
-        )
+            other = Monomial({}, other)
+        if not isinstance(other, Monomial) or self.variables != other.variables:
+            raise ValueError("Can only add like monomials")
+        return Monomial(self.variables, self.coeff + other.coeff)
 
     def __eq__(self, other: object) -> bool:
         """Check equality of two monomials.
@@ -142,30 +115,14 @@ class Monomial:
         Raises:
             ValueError: If other is not a valid type.
         """
-        if isinstance(other, (float, int, Fraction)):
-            mono = {i: self.variables[i] for i in self.variables}
-            return Monomial(
-                mono, Monomial._rationalize_if_possible(self.coeff * other)
-            ).clean()
-
+        if isinstance(other, (int, float, Fraction)):
+            return Monomial(self.variables, self.coeff * other)
         if not isinstance(other, Monomial):
             raise ValueError("Can only multiply monomials, ints, floats, or Fractions.")
-        else:
-            mono = {i: self.variables[i] for i in self.variables}
-            for i in other.variables:
-                if i in mono:
-                    mono[i] += other.variables[i]
-                else:
-                    mono[i] = other.variables[i]
-
-            temp = dict()
-            for k in mono:
-                if mono[k] != 0:
-                    temp[k] = mono[k]
-
-            return Monomial(
-                temp, Monomial._rationalize_if_possible(self.coeff * other.coeff)
-            ).clean()
+        powers = self.variables.copy()
+        for variable, power in other.variables.items():
+            powers[variable] = powers.get(variable, 0) + power
+        return Monomial(powers, self.coeff * other.coeff)
 
     def inverse(self) -> Monomial:
         """Compute the multiplicative inverse of this monomial.
@@ -176,12 +133,10 @@ class Monomial:
         Raises:
             ValueError: If the coefficient is zero.
         """
-        mono = {i: self.variables[i] for i in self.variables if self.variables[i] != 0}
-        for i in mono:
-            mono[i] *= -1
         if self.coeff == 0:
             raise ValueError("Coefficient must not be 0.")
-        return Monomial(mono, Monomial._rationalize_if_possible(1 / self.coeff)).clean()
+        powers = {var: -power for var, power in self.variables.items()}
+        return Monomial(powers, 1 / self.coeff)
 
     def __truediv__(self, other: int | float | Fraction | Monomial) -> Monomial:
         """Divide this monomial by another monomial or scalar.
@@ -196,15 +151,10 @@ class Monomial:
             ValueError: If dividing by zero.
         """
         if isinstance(other, (int, float, Fraction)):
-            mono = {i: self.variables[i] for i in self.variables}
             if other == 0:
                 raise ValueError("Cannot divide by 0.")
-            return Monomial(
-                mono, Monomial._rationalize_if_possible(self.coeff / other)
-            ).clean()
-
-        o = other.inverse()
-        return self.__mul__(o)
+            return Monomial(self.variables, self.coeff / other)
+        return self * other.inverse()
 
     def __floordiv__(self, other: int | float | Fraction | Monomial) -> Monomial:
         """Floor division (same as true division for monomials).
@@ -223,10 +173,7 @@ class Monomial:
         Returns:
             A new Monomial with the same variables and coefficient.
         """
-        temp_variables = {i: self.variables[i] for i in self.variables}
-        return Monomial(
-            temp_variables, Monomial._rationalize_if_possible(self.coeff)
-        ).clean()
+        return Monomial(self.variables, self.coeff)
 
     def clean(self) -> Monomial:
         """Remove variables with zero power.
@@ -234,10 +181,7 @@ class Monomial:
         Returns:
             A cleaned Monomial.
         """
-        temp_variables = {
-            i: self.variables[i] for i in self.variables if self.variables[i] != 0
-        }
-        return Monomial(temp_variables, Monomial._rationalize_if_possible(self.coeff))
+        return self.clone()
 
     def __sub__(self, other: int | float | Fraction | Monomial) -> Monomial:
         """Subtract a value from this monomial.
@@ -252,16 +196,10 @@ class Monomial:
             ValueError: If monomials have different variables.
         """
         if isinstance(other, (int, float, Fraction)):
-            mono = {
-                i: self.variables[i] for i in self.variables if self.variables[i] != 0
-            }
-            if len(mono) != 0:
-                raise ValueError("Can only subtract like monomials.")
-            other_term = Monomial(mono, Monomial._rationalize_if_possible(other))
-            return self.__sub__(other_term)
+            other = Monomial({}, other)
         if not isinstance(other, Monomial):
             raise ValueError("Can only subtract monomials")
-        return self.__add__(other.__mul__(Fraction(-1, 1)))
+        return self + other * -1
 
     def __hash__(self) -> int:
         """Hash based on the underlying variables.
@@ -269,12 +207,7 @@ class Monomial:
         Returns:
             An integer hash value.
         """
-        arr = []
-        for i in sorted(self.variables):
-            if self.variables[i] > 0:
-                for _ in range(self.variables[i]):
-                    arr.append(i)
-        return hash(tuple(arr))
+        return hash(frozenset(self.variables.items()))
 
     def all_variables(self) -> set[int]:
         """Get the set of all variable indices in this monomial.
@@ -282,7 +215,7 @@ class Monomial:
         Returns:
             A set of variable indices.
         """
-        return set(sorted(self.variables.keys()))
+        return set(self.variables)
 
     def substitute(
         self,
@@ -345,9 +278,7 @@ class Monomial:
 class Polynomial:
     """A polynomial represented as a set of Monomial terms."""
 
-    def __init__(
-        self, monomials: Iterable[int | float | Fraction | Monomial]
-    ) -> None:
+    def __init__(self, monomials: Iterable[int | float | Fraction | Monomial]) -> None:
         """Create a polynomial from an iterable of monomials or scalars.
 
         Args:
@@ -356,35 +287,30 @@ class Polynomial:
         Raises:
             ValueError: If an element is not a valid type.
         """
-        self.monomials: set[Monomial] = set()
-        for m in monomials:
-            if isinstance(m, (int, float, Fraction)):
-                self.monomials |= {Monomial({}, m)}
-            elif isinstance(m, Monomial):
-                self.monomials |= {m}
-            else:
-                raise ValueError(
-                    "Iterable should have monomials, int, float, or Fraction."
-                )
-        self.monomials -= {Monomial({}, 0)}
+        # Combine equal powers before building the set, including repeated terms.
+        coefficients: dict[tuple[tuple[int, int], ...], Fraction | float] = {}
+        for term in monomials:
+            if isinstance(term, (int, float, Fraction)):
+                term = Monomial({}, term)
+            if not isinstance(term, Monomial):
+                raise ValueError("Expected monomials or numbers")
+            key = tuple(sorted(term.variables.items()))
+            coefficients[key] = coefficients.get(key, Fraction(0)) + term.coeff
+        self.monomials = {
+            Monomial(dict(key), coeff) for key, coeff in coefficients.items() if coeff
+        }
 
     @staticmethod
-    def _rationalize_if_possible(
-        num: int | float | Fraction,
-    ) -> Fraction | float:
-        """Convert numbers to Fraction when possible.
-
-        Args:
-            num: A numeric value.
-
-        Returns:
-            A Fraction if the input is Rational, otherwise the original value.
-        """
-        if isinstance(num, Rational):
-            res = Fraction(num, 1)
-            return Fraction(res.numerator, res.denominator)
-        else:
-            return num
+    def _terms(
+        value: int | float | Fraction | Monomial | Polynomial,
+    ) -> Iterable[Monomial]:
+        if isinstance(value, Polynomial):
+            return value.monomials
+        if isinstance(value, Monomial):
+            return (value,)
+        if isinstance(value, (int, float, Fraction)):
+            return (Monomial({}, value),)
+        raise ValueError("Expected a polynomial, monomial or number")
 
     def __add__(
         self, other: int | float | Fraction | Monomial | Polynomial
@@ -400,40 +326,7 @@ class Polynomial:
         Raises:
             ValueError: If other is not a valid type.
         """
-        if isinstance(other, (int, float, Fraction)):
-            return self.__add__(
-                Monomial({}, Polynomial._rationalize_if_possible(other))
-            )
-        elif isinstance(other, Monomial):
-            monos = {m.clone() for m in self.monomials}
-
-            for _own_monos in monos:
-                if _own_monos.equal_upto_scalar(other):
-                    scalar = _own_monos.coeff
-                    monos -= {_own_monos}
-                    temp_variables = {i: other.variables[i] for i in other.variables}
-                    monos |= {
-                        Monomial(
-                            temp_variables,
-                            Polynomial._rationalize_if_possible(scalar + other.coeff),
-                        )
-                    }
-                    return Polynomial([z for z in monos])
-
-            monos |= {other.clone()}
-            return Polynomial([z for z in monos])
-        elif isinstance(other, Polynomial):
-            temp = list(z for z in {m.clone() for m in self.all_monomials()})
-
-            p = Polynomial(temp)
-            for o in other.all_monomials():
-                p = p.__add__(o.clone())
-            return p
-        else:
-            raise ValueError(
-                "Can only add int, float, Fraction, Monomials, "
-                "or Polynomials to Polynomials."
-            )
+        return Polynomial(chain(self.monomials, self._terms(other)))
 
     def __sub__(
         self, other: int | float | Fraction | Monomial | Polynomial
@@ -449,42 +342,8 @@ class Polynomial:
         Raises:
             ValueError: If other is not a valid type.
         """
-        if isinstance(other, (int, float, Fraction)):
-            return self.__sub__(
-                Monomial({}, Polynomial._rationalize_if_possible(other))
-            )
-        elif isinstance(other, Monomial):
-            monos = {m.clone() for m in self.all_monomials()}
-            for _own_monos in monos:
-                if _own_monos.equal_upto_scalar(other):
-                    scalar = _own_monos.coeff
-                    monos -= {_own_monos}
-                    temp_variables = {i: other.variables[i] for i in other.variables}
-                    monos |= {
-                        Monomial(
-                            temp_variables,
-                            Polynomial._rationalize_if_possible(scalar - other.coeff),
-                        )
-                    }
-                    return Polynomial([z for z in monos])
-
-            to_insert = other.clone()
-            to_insert.coeff *= -1
-
-            monos |= {to_insert}
-            return Polynomial([z for z in monos])
-
-        elif isinstance(other, Polynomial):
-            p = Polynomial(list(z for z in {m.clone() for m in self.all_monomials()}))
-            for o in other.all_monomials():
-                p = p.__sub__(o.clone())
-            return p
-
-        else:
-            raise ValueError(
-                "Can only subtract int, float, Fraction, "
-                "Monomials, or Polynomials from Polynomials."
-            )
+        negatives = (term * -1 for term in self._terms(other))
+        return Polynomial(chain(self.monomials, negatives))
 
     def __mul__(
         self, other: int | float | Fraction | Monomial | Polynomial
@@ -500,28 +359,8 @@ class Polynomial:
         Raises:
             ValueError: If other is not a valid type.
         """
-        if isinstance(other, (int, float, Fraction, Monomial)):
-            result = Polynomial([])
-            monos = {m.clone() for m in self.all_monomials()}
-            for m in monos:
-                result = result.__add__(m.clone() * other)
-            return result
-        elif isinstance(other, Polynomial):
-            temp_self = {m.clone() for m in self.all_monomials()}
-            temp_other = {m.clone() for m in other.all_monomials()}
-
-            result = Polynomial([])
-
-            for i in temp_self:
-                for j in temp_other:
-                    result = result.__add__(i * j)
-
-            return result
-        else:
-            raise ValueError(
-                "Can only multiple int, float, Fraction, "
-                "Monomials, or Polynomials with Polynomials."
-            )
+        terms = self._terms(other)
+        return Polynomial(left * right for left in self.monomials for right in terms)
 
     def __floordiv__(
         self, other: int | float | Fraction | Monomial | Polynomial
@@ -550,23 +389,13 @@ class Polynomial:
         Raises:
             ValueError: If other is not a valid type.
         """
+        if isinstance(other, Polynomial):
+            return self.poly_long_division(other)[0]
         if isinstance(other, (int, float, Fraction)):
-            return self.__truediv__(Monomial({}, other))
-        elif isinstance(other, Monomial):
-            poly_temp = reduce(
-                lambda acc, val: acc + val,
-                map(lambda x: x / other, [z for z in self.all_monomials()]),
-                Polynomial([Monomial({}, 0)]),
-            )
-            return poly_temp
-        elif isinstance(other, Polynomial):
-            quotient, remainder = self.poly_long_division(other)
-            return quotient
-
-        raise ValueError(
-            "Can only divide a polynomial by an int, float, "
-            "Fraction, Monomial, or Polynomial."
-        )
+            other = Monomial({}, other)
+        if not isinstance(other, Monomial):
+            raise ValueError("Expected a polynomial, monomial or number")
+        return self * other.inverse()
 
     def clone(self) -> Polynomial:
         """Create a deep copy of this polynomial.
@@ -574,7 +403,7 @@ class Polynomial:
         Returns:
             A new Polynomial with cloned monomials.
         """
-        return Polynomial(list({m.clone() for m in self.all_monomials()}))
+        return Polynomial(self.monomials)
 
     def variables(self) -> set[int]:
         """Get all variable indices present in this polynomial.
@@ -590,7 +419,7 @@ class Polynomial:
         Returns:
             A set of Monomial terms.
         """
-        return {m for m in self.monomials if m != Monomial({}, 0)}
+        return self.monomials.copy()
 
     def __eq__(self, other: object) -> bool:
         """Check equality of two polynomials.
@@ -604,18 +433,11 @@ class Polynomial:
         Raises:
             ValueError: If other is not a valid type.
         """
-        if isinstance(other, (int, float, Fraction)):
-            other_poly = Polynomial([Monomial({}, other)])
-            return self.__eq__(other_poly)
-        elif isinstance(other, Monomial):
-            return self.__eq__(Polynomial([other]))
-        elif isinstance(other, Polynomial):
-            return self.all_monomials() == other.all_monomials()
-        else:
-            raise ValueError(
-                "Can only compare a polynomial with an int, "
-                "float, Fraction, Monomial, or another Polynomial."
-            )
+        if isinstance(other, (int, float, Fraction, Monomial)):
+            other = Polynomial([other])
+        if not isinstance(other, Polynomial):
+            raise ValueError("Expected a polynomial, monomial or number")
+        return self.monomials == other.monomials
 
     def subs(
         self,
@@ -634,20 +456,16 @@ class Polynomial:
             ValueError: If some variables are not given values.
         """
         if isinstance(substitutions, (int, float, Fraction)):
-            substitutions = {
-                i: Polynomial._rationalize_if_possible(substitutions)
-                for i in set(self.variables())
-            }
-            return self.subs(substitutions)
-        elif not isinstance(substitutions, dict):
+            substitutions = dict.fromkeys(self.variables(), substitutions)
+        if not isinstance(substitutions, dict):
             raise ValueError("The substitutions should be a dictionary.")
-        if not self.variables().issubset(set(substitutions.keys())):
+        if not self.variables() <= substitutions.keys():
             raise ValueError("Some variables didn't receive their values.")
 
         ans: Fraction | float = Fraction(0)
         for m in self.all_monomials():
-            ans += Polynomial._rationalize_if_possible(m.substitute(substitutions))
-        return Polynomial._rationalize_if_possible(ans)
+            ans += Monomial._rationalize_if_possible(m.substitute(substitutions))
+        return Monomial._rationalize_if_possible(ans)
 
     def __str__(self) -> str:
         """Get a formatted string representation of the polynomial.
@@ -672,44 +490,39 @@ class Polynomial:
             A tuple (quotient, remainder).
 
         Raises:
-            ValueError: If other is not a Polynomial or is zero.
+            ValueError: For zero divisors, non-polynomials or negative powers.
         """
         if not isinstance(other, Polynomial):
             raise ValueError("Can only divide by another Polynomial.")
 
-        if len(other.all_monomials()) == 0:
+        if not other.monomials:
             raise ValueError("Cannot divide by zero polynomial.")
+        if any(
+            power < 0
+            for poly in (self, other)
+            for term in poly.monomials
+            for power in term.variables.values()
+        ):
+            raise ValueError("Long division requires nonnegative powers")
 
-        quotient = Polynomial([])
-        remainder = self.clone()
+        def order(term: Monomial) -> list[tuple[int, int]]:
+            return sorted(term.variables.items(), reverse=True)
 
-        divisor_monos = sorted(
-            other.all_monomials(),
-            key=lambda m: sorted(m.variables.items(), reverse=True),
-            reverse=True,
-        )
-        divisor_lead = divisor_monos[0]
-
-        while remainder.all_monomials() and max(
-            remainder.variables(), default=-1
-        ) >= max(other.variables(), default=-1):
-            remainder_monos = sorted(
-                remainder.all_monomials(),
-                key=lambda m: sorted(m.variables.items(), reverse=True),
-                reverse=True,
-            )
-            remainder_lead = remainder_monos[0]
-
-            if not all(
-                remainder_lead.variables.get(var, 0)
-                >= divisor_lead.variables.get(var, 0)
-                for var in divisor_lead.variables
+        lead = max(other.monomials, key=order)
+        tail = other - lead
+        pending = self.clone()
+        quotient = []
+        remainder = []
+        while pending.monomials:
+            term = max(pending.monomials, key=order)
+            # Cancel the leading term explicitly, even with floating coefficients.
+            pending.monomials.remove(term)
+            if all(
+                term.variables.get(v, 0) >= power for v, power in lead.variables.items()
             ):
-                break
-
-            lead_quotient = remainder_lead / divisor_lead
-            quotient = quotient + Polynomial([lead_quotient])
-
-            remainder = remainder - (Polynomial([lead_quotient]) * other)
-
-        return quotient, remainder
+                factor = term / lead
+                quotient.append(factor)
+                pending -= tail * factor
+            else:
+                remainder.append(term)
+        return Polynomial(quotient), Polynomial(remainder)

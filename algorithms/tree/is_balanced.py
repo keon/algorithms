@@ -13,10 +13,11 @@ Complexity:
 
 from __future__ import annotations
 
-from algorithms.tree.tree import TreeNode
+from algorithms.data_structures.tree import BinaryNode, TreeInput, tree_root
+from algorithms.data_structures.tree import TreeNode as TreeNode
 
 
-def is_balanced(root: TreeNode | None) -> bool:
+def is_balanced(root: TreeInput) -> bool:
     """Check whether a binary tree is height-balanced.
 
     Args:
@@ -29,10 +30,11 @@ def is_balanced(root: TreeNode | None) -> bool:
         >>> is_balanced(None)
         True
     """
+    root = tree_root(root)
     return _get_depth(root) != -1
 
 
-def _get_depth(root: TreeNode | None) -> int:
+def _get_depth(root: BinaryNode | None) -> int:
     """Compute the depth of a tree, returning -1 if unbalanced.
 
     Args:

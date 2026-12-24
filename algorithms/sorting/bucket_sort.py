@@ -19,7 +19,7 @@ def bucket_sort(array: list[int]) -> list[int]:
     """Sort an array in ascending order using bucket sort.
 
     Args:
-        array: List of non-negative integers to sort.
+        array: List of integers to sort.
 
     Returns:
         A sorted list.
@@ -33,9 +33,10 @@ def bucket_sort(array: list[int]) -> list[int]:
     num_buckets = len(array)
     buckets: list[list[int]] = [[] for _ in range(num_buckets)]
 
-    max_value = max(array) + 1
+    minimum = min(array)
+    span = max(array) - minimum + 1
     for value in array:
-        index = value * num_buckets // max_value
+        index = (value - minimum) * num_buckets // span
         buckets[index].append(value)
 
     sorted_list: list[int] = []

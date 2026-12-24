@@ -9,13 +9,19 @@ Reference: https://en.wikipedia.org/wiki/Bellman%E2%80%93Ford_algorithm
 
 Complexity:
     Time:  O(V * E)
-    Space: O(V)
+    Space: O(V + E)
 """
 
 from __future__ import annotations
 
+from typing import cast
 
-def bellman_ford(graph: dict[str, dict[str, float]], source: str) -> bool:
+from algorithms.data_structures.graph.protocols import V
+
+from ._views import WeightedInput, arcs, vertices_of
+
+
+def bellman_ford(graph: WeightedInput[V], source: V) -> bool:
     """Compute shortest paths from *source* and detect negative cycles.
 
     Args:
@@ -32,99 +38,52 @@ def bellman_ford(graph: dict[str, dict[str, float]], source: str) -> bool:
         >>> bellman_ford(g, 'a')
         True
     """
-    distance: dict[str, float] = {}
-    predecessor: dict[str, str | None] = {}
-
-    _initialize_single_source(graph, source, distance, predecessor)
-
-    num_vertices = len(distance)
-    for _ in range(1, num_vertices):
-        for current_node in graph:
-            for neighbor in graph[current_node]:
-                edge_weight = graph[current_node][neighbor]
-                if distance[neighbor] > distance[current_node] + edge_weight:
-                    distance[neighbor] = distance[current_node] + edge_weight
-                    predecessor[neighbor] = current_node
-
-    for current_node in graph:
-        for neighbor in graph[current_node]:
-            edge_weight = graph[current_node][neighbor]
-            if distance[neighbor] > distance[current_node] + edge_weight:
-                return False
-
-    return True
-
-
-def _initialize_single_source(
-    graph: dict[str, dict[str, float]],
-    source: str,
-    distance: dict[str, float],
-    predecessor: dict[str, str | None],
-) -> None:
-    """Set up initial distances and predecessors.
-
-    Args:
-        graph: The weighted directed graph dictionary.
-        source: The source vertex.
-        distance: Dictionary to store shortest distances (modified in place).
-        predecessor: Dictionary to store path predecessors (modified in place).
-    """
-    all_nodes: set[str] = set(graph.keys())
-    for neighbors in graph.values():
-        all_nodes.update(neighbors.keys())
-    for node in all_nodes:
-        distance[node] = float("inf")
-        predecessor[node] = None
-    distance[source] = 0
-
+    _, _, has_cycle = bellman_ford_paths(graph, source)
+    return not has_cycle
 
 
 def bellman_ford_paths(
-    graph: dict[str, dict[str, float]], source: str
-) -> tuple[dict[str, float] | None, dict[str, str | None] | None, bool]:
+    graph: WeightedInput[V], source: V
+) -> tuple[dict[V, float] | None, dict[V, V | None] | None, bool]:
     """Compute shortest-path distances and predecessors via Bellman-Ford."""
-    distance: dict[str, float] = {}
-    predecessor: dict[str, str | None] = {}
+    edges = list(arcs(graph))
+    distance = dict.fromkeys(vertices_of(graph), float("inf"))
+    distance[source] = 0
+    # When None is a real label, missing keys distinguish unreachable
+    # vertices from vertices reached directly via None.
+    predecessor: dict[V, V | None] = (
+        {source: None} if None in distance else dict.fromkeys(distance)
+    )
+    for _ in range(len(distance) - 1):
+        changed = False
+        for u, v, weight in edges:
+            if distance[u] + weight < distance[v]:
+                distance[v] = distance[u] + weight
+                predecessor[v] = u
+                changed = True
+        if not changed:
+            break
 
-    _initialize_single_source(graph, source, distance, predecessor)
-
-    num_vertices = len(distance)
-    for _ in range(1, num_vertices):
-        for current_node in graph:
-            if distance[current_node] == float("inf"):
-                continue
-            for neighbor, edge_weight in graph[current_node].items():
-                if distance[neighbor] > distance[current_node] + edge_weight:
-                    distance[neighbor] = distance[current_node] + edge_weight
-                    predecessor[neighbor] = current_node
-
-    for current_node in graph:
-        if distance[current_node] == float("inf"):
-            continue
-        for neighbor, edge_weight in graph[current_node].items():
-            if distance[neighbor] > distance[current_node] + edge_weight:
-                return None, None, True
-
+    if any(distance[u] + weight < distance[v] for u, v, weight in edges):
+        return None, None, True
     return distance, predecessor, False
 
 
 def reconstruct_shortest_path(
-    predecessor: dict[str, str | None], source: str, target: str
-) -> list[str]:
+    predecessor: dict[V, V | None], source: V, target: V
+) -> list[V]:
     """Rebuild the shortest path from *source* to *target*."""
-    path: list[str] = []
-    visited: set[str] = set()
-    node: str | None = target
-
-    while node is not None and node not in visited:
-        visited.add(node)
-        path.append(node)
-        if node == source:
-            break
-        node = predecessor.get(node)
-
-    if not path or path[-1] != source:
-        return []
-
+    path = [target]
+    seen = {target}
+    while path[-1] != source:
+        if path[-1] not in predecessor:
+            return []
+        parent = predecessor[path[-1]]
+        if parent in seen or (parent is None and None not in predecessor):
+            return []
+        # Membership above ensures a None parent is itself a vertex.
+        vertex = cast(V, parent)
+        path.append(vertex)
+        seen.add(vertex)
     path.reverse()
     return path

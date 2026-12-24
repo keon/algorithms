@@ -25,7 +25,7 @@ def recursive_binomial_coefficient(n: int, k: int) -> int:
         The binomial coefficient C(n, k).
 
     Raises:
-        ValueError: If k > n.
+        ValueError: Unless 0 <= k <= n.
 
     Examples:
         >>> recursive_binomial_coefficient(5, 0)
@@ -33,10 +33,10 @@ def recursive_binomial_coefficient(n: int, k: int) -> int:
         >>> recursive_binomial_coefficient(8, 2)
         28
     """
-    if k > n:
-        raise ValueError("Invalid Inputs, ensure that n >= k")
+    if not 0 <= k <= n:
+        raise ValueError("Expected 0 <= k <= n")
     if k == 0 or n == k:
         return 1
-    if k > n / 2:
+    if k > n // 2:
         return recursive_binomial_coefficient(n, n - k)
-    return int((n / k) * recursive_binomial_coefficient(n - 1, k - 1))
+    return n * recursive_binomial_coefficient(n - 1, k - 1) // k

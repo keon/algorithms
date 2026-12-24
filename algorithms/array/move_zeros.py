@@ -13,10 +13,12 @@ Complexity:
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TypeVar
+
+T = TypeVar("T")
 
 
-def move_zeros(array: list[Any]) -> list[Any]:
+def move_zeros(array: list[T]) -> list[T]:
     """Move all integer zeros to the end, preserving order of other elements.
 
     Boolean False is not treated as zero.
@@ -31,14 +33,10 @@ def move_zeros(array: list[Any]) -> list[Any]:
         >>> move_zeros([False, 1, 0, 1, 2, 0, 1, 3, "a"])
         [False, 1, 1, 2, 1, 3, 'a', 0, 0]
     """
-    result = []
-    zeros = 0
-
+    result: list[T] = []
+    zeros: list[T] = []
     for element in array:
-        if element == 0 and type(element) is not bool:
-            zeros += 1
-        else:
-            result.append(element)
-
-    result.extend([0] * zeros)
+        destination = zeros if type(element) is int and element == 0 else result
+        destination.append(element)
+    result.extend(zeros)
     return result

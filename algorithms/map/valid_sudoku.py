@@ -27,12 +27,23 @@ def is_valid_sudoku(board: list[list[str]]) -> bool:
         >>> is_valid_sudoku([['.' for _ in range(9)] for _ in range(9)])
         True
     """
+    if len(board) != 9 or any(len(row) != 9 for row in board):
+        return False
+    return valid_cells(board)
+
+
+def valid_cells(board: list[list[str]]) -> bool:
+    """Check the row, column and box rules even on a partial solver grid."""
     digits = set("123456789")
-    seen: list[tuple[str | int, ...]] = []
+    seen = set()
     for i, row in enumerate(board):
         for j, cell in enumerate(row):
-            if cell != ".":
-                if cell not in digits:
+            if cell == ".":
+                continue
+            if cell not in digits:
+                return False
+            for group in (("row", i), ("col", j), ("box", i // 3 * 3 + j // 3)):
+                if (group, cell) in seen:
                     return False
-                seen += [(cell, j), (i, cell), (i // 3, j // 3, cell)]
-    return len(seen) == len(set(seen))
+                seen.add((group, cell))
+    return True

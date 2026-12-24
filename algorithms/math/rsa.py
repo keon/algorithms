@@ -12,8 +12,8 @@ Warning:
 Reference: https://en.wikipedia.org/wiki/RSA_(cryptosystem)
 
 Complexity:
-    Time:  O(k^3) for key generation (k = bit length)
-    Space: O(k)
+    Time:  O(2^(k/2)) trial divisions per k-bit candidate in the worst case
+    Space: O(k) bits for the working integers
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ def generate_key(k: int, seed: int | None = None) -> tuple[int, int, int]:
     """Generate an RSA key triplet (n, e, d).
 
     Args:
-        k: The number of bits in the modulus n.
+        k: The number of bits in the modulus n, at least 5.
         seed: Optional random seed for reproducibility
             (ignored, kept for API compatibility).
 
@@ -55,6 +55,9 @@ def generate_key(k: int, seed: int | None = None) -> tuple[int, int, int]:
     Examples:
         >>> n, e, d = generate_key(16)
     """
+
+    if k < 5:
+        raise ValueError("Expected at least 5 bits for two distinct odd primes")
 
     def _gen_prime(k: int, seed: int | None = None) -> int:
         """Generate a random prime with k bits.
@@ -85,17 +88,15 @@ def generate_key(k: int, seed: int | None = None) -> tuple[int, int, int]:
 
     e = _gen_prime(k, seed)
 
+    # The totient below requires distinct primes. Retry both candidates
+    # because their product can also be one bit shorter than requested.
     while True:
         p = _gen_prime(p_size, seed)
-        if p % e != 1:
-            break
-
-    while True:
         q = _gen_prime(q_size, seed)
-        if q % e != 1:
+        n = p * q
+        if p != q and n.bit_length() == k:
             break
 
-    n = p * q
     totient = (p - 1) * (q - 1)
     d = _modinv(e, totient)
 

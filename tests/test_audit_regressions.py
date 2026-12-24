@@ -7,7 +7,7 @@ import math
 
 import pytest
 
-from algorithms.common import TreeNode
+from algorithms.data_structures import TreeNode
 from algorithms.graph.sudoku_solver import Sudoku
 from algorithms.graph.transitive_closure_dfs import Graph
 from algorithms.math.extended_gcd import extended_gcd

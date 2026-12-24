@@ -13,6 +13,8 @@ Complexity:
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 
 class Interval:
     """A numeric interval [start, end) with merge and comparison support.
@@ -29,7 +31,7 @@ class Interval:
     def __repr__(self) -> str:
         return f"Interval ({self.start}, {self.end})"
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[int]:
         return iter(range(self.start, self.end))
 
     def __getitem__(self, index: int) -> int:
@@ -96,7 +98,7 @@ class Interval:
         return "".join(result)
 
 
-def merge_intervals(intervals: list[list[int]]) -> list[list[int]] | None:
+def merge_intervals(intervals: list[list[int]] | None) -> list[list[int]] | None:
     """Merge overlapping intervals represented as nested lists.
 
     Args:

@@ -35,8 +35,8 @@ def pacific_atlantic(matrix: list[list[int]]) -> list[list[int]]:
     if not m:
         return []
     res: list[list[int]] = []
-    atlantic = [[False for _ in range(n)] for _ in range(m)]
-    pacific = [[False for _ in range(n)] for _ in range(m)]
+    atlantic = [[False] * m for _ in range(n)]
+    pacific = [[False] * m for _ in range(n)]
     for i in range(n):
         _dfs(pacific, matrix, float("-inf"), i, 0)
         _dfs(atlantic, matrix, float("-inf"), i, m - 1)
