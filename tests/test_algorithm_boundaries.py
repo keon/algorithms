@@ -233,7 +233,7 @@ def test_n_sum_handles_arbitrary_comparator_signs_and_duplicates():
     values = [-3, -3, 0, 1, 2, 3, 3]
     for size in range(2, 6):
         expected = sorted({p for p in combinations(values, size) if sum(p) == 0})
-        result = n_sum(size, values[::-1], 0, compare_closure=lambda a, b: a - b)
+        result = n_sum(size, values[::-1], 0, compare_pair=lambda a, b, t: a + b - t)
         assert result == [list(p) for p in expected]
     assert n_sum(1, [0], 0) == []
 
@@ -241,16 +241,37 @@ def test_n_sum_handles_arbitrary_comparator_signs_and_duplicates():
 def test_n_sum_callbacks_apply_to_pairs_after_reducing_the_target():
     from algorithms.array import n_sum
 
+    checked = []
+
+    def compare_pair(a, b, remaining):
+        checked.append((a, b, remaining))
+        return a + b - remaining
+
     values = [3, 2, 1, 2]
-    assert n_sum(
-        3,
-        values,
-        6,
-        sum_closure=lambda a, b: (a + b,),
-        compare_closure=lambda total, target: total[0] - target,
-        same_closure=lambda a, b: a == b,
-    ) == [[1, 2, 3]]
+    assert n_sum(3, values, 6, compare_pair=compare_pair) == [[1, 2, 3]]
+    assert (2, 3, 5) in checked
     assert values == [1, 2, 2, 3]
+
+
+def test_n_sum_can_group_records_by_the_value_used_for_comparison():
+    from algorithms.array import n_sum
+
+    items = [(2, "pen"), (8, "book"), (2, "pad"), (8, "mug")]
+    assert n_sum(
+        2,
+        items,
+        10,
+        compare_pair=lambda a, b, target: a[0] + b[0] - target,
+        same_closure=lambda a, b: a[0] == b[0],
+    ) == [[(2, "pad"), (8, "mug")]]
+
+
+@pytest.mark.parametrize("keyword", ["sum_closure", "compare_closure"])
+def test_n_sum_rejects_removed_callbacks(keyword):
+    from algorithms.array import n_sum
+
+    with pytest.raises(TypeError, match=keyword):
+        n_sum(2, [1, 2], 3, **{keyword: lambda a, b: a + b})
 
 
 def test_zero_negative_and_repeated_terms():

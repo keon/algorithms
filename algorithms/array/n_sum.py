@@ -1,15 +1,17 @@
 """
 N-Sum
 
-Given an array of integers, find all unique n-tuples that sum to a target
-value. Supports custom sum, comparison, and equality closures for advanced
-use cases with non-integer elements.
+Sort the list in place and fix one value at a time, subtracting it from
+the target. For the final pair, move two pointers inward. A negative
+compare_pair result advances the left pointer, a positive result moves
+the right pointer back and zero records a match. Skip duplicate values
+to return each combination once.
 
 Reference: https://leetcode.com/problems/4sum/
 
 Complexity:
-    Time:  O(n log n + n^(k-1)) for fixed tuple size k
-    Space: O(n + k) auxiliary, plus the output
+    Time:  O(m log m + m^(n-1)) for m items and fixed combination size n
+    Space: O(m + n) auxiliary, plus the output
 """
 
 from __future__ import annotations
@@ -21,17 +23,9 @@ from typing import Literal, Protocol, TypeAlias, TypeVar, cast, overload
 from algorithms.data_structures._ordering import Comparable
 
 T = TypeVar("T", bound=Comparable)
-C = TypeVar("C", contravariant=True)
 A = TypeVar("A", bound="_Addable")
 N = TypeVar("N", bound="_Number")
-M = TypeVar("M", bound="_Number")
-S = TypeVar("S")
 U = TypeVar("U")
-
-
-class _ComparableTo(Protocol[C]):
-    def __lt__(self, other: C, /) -> bool: ...
-    def __gt__(self, other: C, /) -> bool: ...
 
 
 class _Addable(Comparable, Protocol):
@@ -42,8 +36,7 @@ class _Number(_Addable, Protocol):
     def __sub__(self: N, other: N, /) -> N: ...
 
 
-_Sum: TypeAlias = Callable[[T, T], S]
-_Compare: TypeAlias = Callable[[S, U], int]
+_ComparePair: TypeAlias = Callable[[T, T, U], int]
 _Same: TypeAlias = Callable[[T, T], bool]
 
 
@@ -53,32 +46,9 @@ def _sort_in_place(nums: Sequence[T]) -> None:
     nums.sort()
 
 
-def _compare(a: _ComparableTo[U], b: U) -> int:
-    return -1 if a < b else 1 if a > b else 0
-
-
-# Recursive sums need subtraction to reduce the target.
-@overload
-def n_sum(
-    n: int,
-    nums: list[N],
-    target: N,
-    *,
-    sum_closure: _Sum[N, S],
-    compare_closure: _Compare[S, N],
-    same_closure: _Same[N] = ...,
-) -> list[list[N]]: ...
-
-
-@overload
-def n_sum(
-    n: int,
-    nums: list[N],
-    target: M,
-    *,
-    sum_closure: _Sum[N, M],
-    same_closure: _Same[N] = ...,
-) -> list[list[N]]: ...
+def _compare_pair(a: A, b: A, target: A) -> int:
+    total = a + b
+    return -1 if total < target else 1 if target < total else 0
 
 
 @overload
@@ -87,33 +57,9 @@ def n_sum(
     nums: list[N],
     target: N,
     *,
-    compare_closure: _Compare[N, N] = ...,
+    compare_pair: _ComparePair[N, N] = ...,
     same_closure: _Same[N] = ...,
 ) -> list[list[N]]: ...
-
-
-# Two-sum needs only an ordered pair sum or a custom comparison.
-@overload
-def n_sum(
-    n: Literal[2],
-    nums: list[T],
-    target: U,
-    *,
-    sum_closure: _Sum[T, _ComparableTo[U]],
-    same_closure: _Same[T] = ...,
-) -> list[list[T]]: ...
-
-
-@overload
-def n_sum(
-    n: Literal[2],
-    nums: list[T],
-    target: U,
-    *,
-    sum_closure: _Sum[T, S],
-    compare_closure: _Compare[S, U],
-    same_closure: _Same[T] = ...,
-) -> list[list[T]]: ...
 
 
 @overload
@@ -122,9 +68,19 @@ def n_sum(
     nums: list[A],
     target: A,
     *,
-    compare_closure: _Compare[A, A] = ...,
     same_closure: _Same[A] = ...,
 ) -> list[list[A]]: ...
+
+
+@overload
+def n_sum(
+    n: Literal[2],
+    nums: list[T],
+    target: U,
+    *,
+    compare_pair: _ComparePair[T, U],
+    same_closure: _Same[T] = ...,
+) -> list[list[T]]: ...
 
 
 def n_sum(
@@ -132,36 +88,38 @@ def n_sum(
     nums: Sequence[T],
     target: U,
     *,
-    sum_closure: _Sum[T, S] | None = None,
-    compare_closure: _Compare[S, U] | None = None,
+    compare_pair: _ComparePair[T, U] | None = None,
     same_closure: _Same[T] = operator.eq,
 ) -> list[list[T]]:
-    """Find all unique n-tuples in nums that sum to target.
+    """Find all unique combinations of n values that sum to target.
 
     Args:
-        n: Size of each tuple to find, at least two.
+        n: Number of values in each combination.
         nums: Elements to search, sorted in place.
-        target: Desired sum. For n > 2, it must support subtracting an element.
-        sum_closure: Combine a pair. Supply compare_closure if the result
-            cannot be compared directly with the target.
-        compare_closure: Return a negative value, zero or a positive value.
-        same_closure: Test whether two elements are equal.
+        target: Desired sum. For n > 2, each fixed value is subtracted from
+            the target before the pair search.
+        compare_pair: Called as compare_pair(left, right, remaining_target).
+            Return a negative integer if the sum is too small, zero if it
+            matches, or a positive integer if it is too large. The default
+            compares left + right with the remaining target. Increasing
+            either value to the next distinct value in sorted order must
+            increase the pair sum.
+        same_closure: Treat adjacent values as duplicates when this returns
+            true. Defaults to equality.
 
     Returns:
-        Sorted list of unique n-tuples (as lists) that sum to target.
+        Sorted combinations as lists, or an empty list if n is less than
+        two or greater than the input length.
 
     Examples:
         >>> n_sum(3, [-1, 0, 1, 2, -1, -4], 0)
         [[-1, -1, 2], [-1, 0, 1]]
-        >>> n_sum(2, [[1], [2]], 3, sum_closure=lambda a, b: a[0] + b[0])
+        >>> n_sum(2, [[1], [2]], 3, compare_pair=lambda a, b, t: a[0] + b[0] - t)
         [[[1], [2]]]
     """
 
-    # The overloads check which operations can use their defaults.
-    if sum_closure is None:
-        sum_closure = cast(_Sum[T, S], operator.add)
-    if compare_closure is None:
-        compare_closure = cast(_Compare[S, U], _compare)
+    if compare_pair is None:
+        compare_pair = cast(_ComparePair[T, U], _compare_pair)
     subtract = cast(Callable[[U, T], U], operator.sub)
 
     _sort_in_place(nums)
@@ -182,7 +140,7 @@ def n_sum(
         left, right = start, len(nums) - 1
         while left < right:
             a, b = nums[left], nums[right]
-            comparison = compare_closure(sum_closure(a, b), remaining)
+            comparison = compare_pair(a, b, remaining)
             if comparison < 0:
                 left += 1
             elif comparison > 0:

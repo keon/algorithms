@@ -11,7 +11,7 @@ const CATALOG = {
     "merge_intervals": "combine overlapping intervals",
     "missing_ranges": "find gaps between a low and high bound",
     "move_zeros": "move all zeros to the end, preserving order",
-    "n_sum": "find all unique n-tuples that sum to a target",
+    "n_sum": "find unique combinations with a target sum using an optional compare_pair callback",
     "plus_one": "add one to a number represented as a digit array",
     "remove_duplicates": "remove duplicate elements preserving order",
     "rotate": "rotate an array right by k positions",

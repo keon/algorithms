@@ -403,7 +403,7 @@ def test_sequence_and_callback_types() -> None:
     words: list[str] = permute("ab")
     pairs: list[list[int]] = list(permute_iter([1, 2]))
     assert words == ["ab", "ba"] and pairs == [[1, 2], [2, 1]]
-    assert n_sum(2, [1, 3], 4, sum_closure=lambda a, b: a + b) == [[1, 3]]
+    assert n_sum(2, [1, 3], 4, compare_pair=lambda a, b, t: a + b - t) == [[1, 3]]
     assert knuth_morris_pratt([1, 2, 1], (1,)) == [0, 2]
     assert invert_matrix(((1, 0), (0, 1))) == [[1, 0], [0, 1]]
 
@@ -421,14 +421,13 @@ def test_array_item_types() -> None:
     assert moved == [1, 2, 0]
     letters = n_sum(2, ["a", "b"], "ab")
     assert letters == [["a", "b"]]
-    pairs = n_sum(2, [[1], [2]], 3, sum_closure=lambda a, b: a[0] + b[0])
+    pairs = n_sum(2, [[1], [2]], 3, compare_pair=lambda a, b, t: a[0] + b[0] - t)
     assert pairs == [[[1], [2]]]
     compared = n_sum(
         2,
         [[1], [2]],
-        3,
-        sum_closure=lambda a, b: [a[0] + b[0]],
-        compare_closure=lambda total, target: total[0] - target,
+        [3],
+        compare_pair=lambda a, b, target: a[0] + b[0] - target[0],
     )
     assert compared == pairs
     if TYPE_CHECKING:
@@ -439,7 +438,8 @@ def test_array_item_types() -> None:
         assert_type(letters, list[list[str]])
         assert_type(compared, list[list[list[int]]])
         assert_type(
-            n_sum(3, [1, 2, 3], 6, sum_closure=lambda a, b: a + b), list[list[int]]
+            n_sum(3, [1, 2, 3], 6, compare_pair=lambda a, b, t: a + b - t),
+            list[list[int]],
         )
 
 

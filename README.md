@@ -174,6 +174,43 @@ ordering, memory and mutation rules for each algorithm.
 
 ### Examples
 
+**Array &mdash; find combinations with a target sum**
+
+`n_sum` sorts the input list in place. For pairs of records, use
+`compare_pair` to compare a field such as price while keeping the full records
+in the result.
+
+```python
+from algorithms.array import n_sum
+
+print(n_sum(3, [3, 1, 2, 2], 6))
+# => [[1, 2, 3]]
+
+items = [(8, "book"), (5, "mug"), (2, "pen")]
+print(n_sum(2, items, 10, compare_pair=lambda a, b, target: a[0] + b[0] - target))
+# => [[(2, 'pen'), (8, 'book')]]
+```
+
+Return a negative integer for a sum below the target, zero for a match and
+a positive integer for a sum above it. The two-pointer search relies on
+the list's sort order agreeing with the comparison. For more than two items,
+`n_sum` subtracts each fixed value before passing the remaining target to
+`compare_pair`. Use the same numeric type for the values and target. For
+example, pair `Decimal` values with a `Decimal` target.
+
+**Migrating callbacks**
+
+Replace the old keywords with one `compare_pair` callback. Calls using
+ordinary addition and comparison need no changes. `same_closure` still
+controls which adjacent values count as duplicates. For one match per
+price pair, pass `same_closure=lambda a, b: a[0] == b[0]` in the example above.
+
+| Previous arguments | Replacement |
+|---|---|
+| `sum_closure=combine` for integer sums | `compare_pair=lambda a, b, t: combine(a, b) - t` |
+| `compare_closure=compare` | `compare_pair=lambda a, b, t: compare(a + b, t)` |
+| `sum_closure=combine, compare_closure=compare` | `compare_pair=lambda a, b, t: compare(combine(a, b), t)` |
+
 **Graph &mdash; Dijkstra's shortest path:**
 
 ```python
@@ -345,7 +382,7 @@ All core data structures live in [`algorithms/data_structures/`](algorithms/data
 - [merge_intervals](algorithms/array/merge_intervals.py) &mdash; combine overlapping intervals
 - [missing_ranges](algorithms/array/missing_ranges.py) &mdash; find gaps between a low and high bound
 - [move_zeros](algorithms/array/move_zeros.py) &mdash; move all zeros to the end, preserving order
-- [n_sum](algorithms/array/n_sum.py) &mdash; find all unique n-tuples that sum to a target
+- [n_sum](algorithms/array/n_sum.py) &mdash; find unique combinations with a target sum using an optional `compare_pair` callback
 - [plus_one](algorithms/array/plus_one.py) &mdash; add one to a number represented as a digit array
 - [remove_duplicates](algorithms/array/remove_duplicates.py) &mdash; remove duplicate elements preserving order
 - [rotate](algorithms/array/rotate.py) &mdash; rotate an array right by k positions
