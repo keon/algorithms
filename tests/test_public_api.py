@@ -1,6 +1,7 @@
 """Consumer examples. CI also runs this file against the installed wheel."""
 
 from collections import deque
+from decimal import Decimal
 from typing import TYPE_CHECKING
 
 from algorithms import Graph, ListNode, TreeNode, common, data_structures
@@ -443,6 +444,25 @@ def test_array_item_types() -> None:
         )
 
 
+def test_n_sum_target_types() -> None:
+    decimals = n_sum(3, [Decimal(1), Decimal(2), Decimal(3)], Decimal(6))
+    floats = n_sum(3, [1.0, 2.0, 3.0], 6.0)
+    # A custom two-sum comparison can handle a different target type.
+    pairs = n_sum(
+        2,
+        [Decimal(1), Decimal(2)],
+        3.0,
+        compare_pair=lambda a, b, t: (a + b > t) - (a + b < t),
+    )
+    assert decimals == [[Decimal(1), Decimal(2), Decimal(3)]]
+    assert floats == [[1.0, 2.0, 3.0]]
+    assert pairs == [[Decimal(1), Decimal(2)]]
+    if TYPE_CHECKING:
+        assert_type(decimals, list[list[Decimal]])
+        assert_type(floats, list[list[float]])
+        assert_type(pairs, list[list[Decimal]])
+
+
 def test_labelled_graph_results() -> None:
     rows = {"s": ["t"]}
     graph = Graph.unweighted(rows)
@@ -526,6 +546,7 @@ def test_collection_payload_types() -> None:
 
 if __name__ == "__main__":
     test_array_item_types()
+    test_n_sum_target_types()
     test_labelled_graph_results()
     test_weighted_graph_types()
     test_collection_payload_types()

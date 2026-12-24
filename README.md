@@ -195,8 +195,10 @@ Return a negative integer for a sum below the target, zero for a match and
 a positive integer for a sum above it. The two-pointer search relies on
 the list's sort order agreeing with the comparison. For more than two items,
 `n_sum` subtracts each fixed value before passing the remaining target to
-`compare_pair`. Use the same numeric type for the values and target. For
-example, pair `Decimal` values with a `Decimal` target.
+`compare_pair`. For these recursive calls, use the same numeric type for
+the values and target. For example, pass `6.0` for a list of floats and
+`Decimal(6)` for a list of decimals. A custom two-sum comparison can use
+a different target type because two-sum skips subtraction.
 
 **Migrating callbacks**
 

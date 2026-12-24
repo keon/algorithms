@@ -36,6 +36,12 @@ class _Number(_Addable, Protocol):
     def __sub__(self: N, other: N, /) -> N: ...
 
 
+class _Target(Protocol[T]):
+    """Subtracting a list item must yield another value of the item type."""
+
+    def __sub__(self, other: T, /) -> T: ...
+
+
 _ComparePair: TypeAlias = Callable[[T, T, U], int]
 _Same: TypeAlias = Callable[[T, T], bool]
 
@@ -55,7 +61,7 @@ def _compare_pair(a: A, b: A, target: A) -> int:
 def n_sum(
     n: int,
     nums: list[N],
-    target: N,
+    target: _Target[N],
     *,
     compare_pair: _ComparePair[N, N] = ...,
     same_closure: _Same[N] = ...,
@@ -86,7 +92,7 @@ def n_sum(
 def n_sum(
     n: int,
     nums: Sequence[T],
-    target: U,
+    target: U | _Target[T],
     *,
     compare_pair: _ComparePair[T, U] | None = None,
     same_closure: _Same[T] = operator.eq,
@@ -120,27 +126,31 @@ def n_sum(
 
     if compare_pair is None:
         compare_pair = cast(_ComparePair[T, U], _compare_pair)
-    subtract = cast(Callable[[U, T], U], operator.sub)
 
     _sort_in_place(nums)
     if n < 2 or n > len(nums):
         return []
 
-    def search(start: int, size: int, remaining: U) -> list[list[T]]:
+    def search(start: int, size: int, remaining: U | _Target[T] | T) -> list[list[T]]:
         results: list[list[T]] = []
         if size > 2:
+            # Only the numeric overload can reach this branch.
+            subtotal = cast(_Target[T], remaining)
             # Fix each distinct first element and search only the suffix.
             for i in range(start, len(nums) - size + 1):
                 if i > start and same_closure(nums[i - 1], nums[i]):
                     continue
-                for tail in search(i + 1, size - 1, subtract(remaining, nums[i])):
+                for tail in search(i + 1, size - 1, subtotal - nums[i]):
                     results.append([nums[i], *tail])
             return results
 
+        # For two-sum the caller supplies U directly. Otherwise U is the
+        # item type produced by subtraction.
+        pair_target = cast(U, remaining)
         left, right = start, len(nums) - 1
         while left < right:
             a, b = nums[left], nums[right]
-            comparison = compare_pair(a, b, remaining)
+            comparison = compare_pair(a, b, pair_target)
             if comparison < 0:
                 left += 1
             elif comparison > 0:
