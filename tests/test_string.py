@@ -315,6 +315,22 @@ class TestMergeStringChecker(unittest.TestCase):
     def test_is_merge_iterative(self):
         self.assertTrue(is_merge_iterative("codewars", "cdw", "oears"))
 
+    def test_merge_ambiguous_prefix(self):
+        # The first "a" can come from either part, but only one choice works.
+        self.assertTrue(is_merge_iterative("acab", "ab", "ac"))
+        self.assertTrue(is_merge_iterative("acab", "ac", "ab"))
+
+    def test_merge_repeated_characters(self):
+        prefix = "a" * 40
+        self.assertTrue(is_merge_iterative(prefix * 2 + "bc", prefix + "bc", prefix))
+        self.assertFalse(is_merge_iterative(prefix * 2 + "cb", prefix + "bc", prefix))
+
+    def test_merge_empty_parts_and_length_mismatch(self):
+        self.assertTrue(is_merge_iterative("", "", ""))
+        self.assertTrue(is_merge_iterative("ab", "", "ab"))
+        self.assertFalse(is_merge_iterative("ab", "a", "bc"))
+        self.assertFalse(is_merge_iterative("abc", "a", "b"))
+
 
 class TestMultiplyStrings(unittest.TestCase):
     """[summary]
