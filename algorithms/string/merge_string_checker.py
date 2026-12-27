@@ -6,9 +6,9 @@ preserving the character order from each part.
 
 Reference: https://leetcode.com/problems/interleaving-string/
 
-Complexity:
-    Time:  O(2^n) worst case for recursive, similar for iterative
-    Space: O(n) for recursion depth / stack
+Complexity for input parts of lengths m and n:
+    Recursive: exponential worst-case time, O(m + n) recursion depth.
+    Iterative: O((m + 1) * (n + 1)) time, O(min(m, n) + 1) space.
 """
 
 from __future__ import annotations
@@ -56,15 +56,22 @@ def is_merge_iterative(text: str, part1: str, part2: str) -> bool:
         >>> is_merge_iterative("codewars", "cdw", "oears")
         True
     """
-    tuple_list = [(text, part1, part2)]
-    while tuple_list:
-        string, first_part, second_part = tuple_list.pop()
-        if string:
-            if first_part and string[0] == first_part[0]:
-                tuple_list.append((string[1:], first_part[1:], second_part))
-            if second_part and string[0] == second_part[0]:
-                tuple_list.append((string[1:], first_part, second_part[1:]))
-        else:
-            if not first_part and not second_part:
-                return True
-    return False
+    if len(text) != len(part1) + len(part2):
+        return False
+
+    # After k characters, taking i from part1 implies taking k - i from part2.
+    # Different interleavings reaching the same pair have identical suffixes.
+    reachable = {0}
+    for k, char in enumerate(text):
+        next_reachable: set[int] = set()
+        for i in reachable:
+            j = k - i
+            if i < len(part1) and part1[i] == char:
+                next_reachable.add(i + 1)
+            if j < len(part2) and part2[j] == char:
+                next_reachable.add(i)
+        if not next_reachable:
+            return False
+        reachable = next_reachable
+
+    return True
