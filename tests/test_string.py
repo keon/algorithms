@@ -155,6 +155,38 @@ class TestDomainExtractor(unittest.TestCase):
     def test_invalid(self):
         self.assertEqual(domain_name_2("http://google.com"), "google")
 
+    def test_paths_queries_fragments_and_ports(self):
+        cases = [
+            ("https://example.com/index.html", "example"),
+            ("https://example.com?file=a.b", "example"),
+            ("https://example.com#section.1", "example"),
+            ("https://example.com:8443/v1.0/index.html", "example"),
+            ("https://example.com/path/www.other.com", "example"),
+            ("https://example.com?next=https://other.com", "example"),
+            ("example.com?next=https://other.com", "example"),
+        ]
+        for url, expected in cases:
+            for fn in (domain_name_1, domain_name_2):
+                with self.subTest(fn=fn.__name__, url=url):
+                    self.assertEqual(fn(url), expected)
+
+    def test_multi_label_tlds_and_www_edge_cases(self):
+        cases = [
+            ("http://google.co.jp", "google"),
+            ("https://www.google.co.jp", "google"),
+            ("https://www.mywww.com", "mywww"),
+            ("http://mywww.org/path", "mywww"),
+            ("http://www.com", "www"),
+            ("http://www.www.com", "www"),
+            ("www.xakep.ru", "xakep"),
+            ("//www.example.com/a.b", "example"),
+            ("https://WWW.Example.com/path", "Example"),
+        ]
+        for url, expected in cases:
+            for fn in (domain_name_1, domain_name_2):
+                with self.subTest(fn=fn.__name__, url=url):
+                    self.assertEqual(fn(url), expected)
+
 
 class TestEncodeDecode(unittest.TestCase):
     """[summary]
