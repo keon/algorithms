@@ -14,6 +14,33 @@ Complexity:
 from __future__ import annotations
 
 
+def _hostname(url: str) -> str:
+    """Strip the scheme, userinfo, path, query, fragment, and port from a URL.
+
+    Args:
+        url: The full URL string.
+
+    Returns:
+        The host part of the URL.
+
+    Examples:
+        >>> _hostname("https://www.example.com:8080/index.html?q=1")
+        'www.example.com'
+    """
+    if url.startswith("//"):
+        host = url[2:]
+    else:
+        scheme_parts = url.split("://", 1)
+        if len(scheme_parts) == 2 and not any(sep in scheme_parts[0] for sep in "/?#"):
+            host = scheme_parts[1]
+        else:
+            host = url
+    for separator in "/?#":
+        host = host.split(separator, 1)[0]
+    host = host.split("@")[-1]
+    return host.split(":", 1)[0].rstrip(".")
+
+
 def domain_name_1(url: str) -> str:
     """Extract the domain name from a URL by splitting on protocol and dots.
 
@@ -27,11 +54,10 @@ def domain_name_1(url: str) -> str:
         >>> domain_name_1("https://github.com/SaadBenn")
         'github'
     """
-    full_domain_name = url.split("//")[-1]
-    actual_domain = full_domain_name.split(".")
-    if len(actual_domain) > 2:
-        return actual_domain[1]
-    return actual_domain[0]
+    labels = _hostname(url).split(".")
+    if len(labels) > 2 and labels[0].lower() == "www":
+        return labels[1]
+    return labels[0]
 
 
 def domain_name_2(url: str) -> str:
@@ -47,4 +73,7 @@ def domain_name_2(url: str) -> str:
         >>> domain_name_2("http://google.com")
         'google'
     """
-    return url.split("//")[-1].split("www.")[-1].split(".")[0]
+    host = _hostname(url)
+    if host.lower().startswith("www.") and host.count(".") > 1:
+        host = host[len("www.") :]
+    return host.split(".")[0]
